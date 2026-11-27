@@ -1,2 +1,65 @@
-# Site2027
-Nouveau site ALPE pour l'année 2027
+# Site 2027 — ALPE Plaisance du Touch
+
+Refonte complète du site [alpe-plaisance.org](https://alpe-plaisance.org/) (actuellement sous WordPress), développée en interne et sans CMS pour l'année 2027.
+
+ALPE est l'Association Locale de Parents d'Élèves de Plaisance du Touch (loi 1901, fondée en 1987), présente dans douze établissements, de la maternelle au lycée.
+
+## Objectifs
+
+- Un site vitrine que les bénévoles mettent à jour eux-mêmes depuis un back-office maison.
+- Un socle capable de devenir l'outil de gestion de l'association : adhésions, comptabilité, listes de diffusion.
+- Sécurité, accessibilité, performance, mobile et protection des données traités dès la conception.
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | Vision, décisions, paliers, lots, questions ouvertes |
+| [docs/objectifs-techniques.md](docs/objectifs-techniques.md) | Cibles de sécurité, d'accessibilité, de performance, de RGPD et leur vérification |
+| [docs/site-actuel.md](docs/site-actuel.md) | Inventaire du WordPress à remplacer |
+| [design-system/README.md](design-system/README.md) | Charte : ton éditorial, couleurs, typographie, composants |
+
+## Structure du dépôt
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/frontend/` | Site public et back-office : Astro en rendu serveur, React pour les parties interactives |
+| `src/backend/` | API REST : Fastify, description OpenAPI |
+| `design-system/` | Copie figée du design system ALPE (v1.1) : tokens, sources des composants, kit UI, logos |
+| `docs/` | Documents de conception |
+
+Les deux applications sont indépendantes : chacune a son `package.json` et son fichier de verrouillage.
+
+## Développement
+
+Prérequis : Node 24 et pnpm.
+
+```bash
+# Backend, sur http://127.0.0.1:4000
+cd src/backend
+pnpm install
+cp .env.example .env
+pnpm dev
+
+# Frontend, sur http://localhost:4321
+cd src/frontend
+pnpm install
+pnpm dev
+```
+
+Vérifications avant de proposer une modification :
+
+```bash
+cd src/backend && pnpm typecheck && pnpm test
+cd src/frontend && pnpm build
+```
+
+La politique CSP n'est pas active avec `pnpm dev` : pour la vérifier, lancer `pnpm build` puis `pnpm start` dans `src/frontend`.
+
+## Design system
+
+La source de vérité est l'artefact « ALPE Design System ». Le dossier `design-system/` en est une copie figée : ne pas le modifier à la main, le resynchroniser depuis l'artefact quand une nouvelle version est publiée.
+
+## Licence
+
+Apache 2.0, voir [LICENSE](LICENSE).

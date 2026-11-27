@@ -1,0 +1,102 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Grandstander:wght@400..700&family=Quicksand:wght@400..700&family=Nunito:ital,wght@0,300..900;1,300..900&display=swap");
+
+/* ALPE type stack.
+   No original font binaries were supplied with the brand assets — the logo lettering
+   is a rounded geometric sans and the descriptor line a friendly humanist sans.
+   Nearest Google Fonts matches are used as SUBSTITUTES (see readme.md → Typography).
+   Loaded from the Google Fonts CDN because no .woff2 binaries exist in this project. */
+/* --font-logo (Grandstander) : réservé à la piste de logo 2026, non retenue, non utilisé en production. */
+/* Les familles (--font-*), les couleurs, les espacements, les rayons et les ombres sont déclarés
+   par tokens.css, compilé depuis tokens.json. Cette feuille garde ce que tokens.css ne déclare pas. */
+
+/* Échelle typographique, interlignages, approches, graisses */
+:root {
+  /* Scale — 1.25 major-third-ish, generous at the top for poster/print use */
+  --text-3xs: 0.6875rem;  /* 11px  — legal, print small print */
+  --text-2xs: 0.75rem;    /* 12px  — meta, dates */
+  --text-xs: 0.8125rem;   /* 13px  — labels, chips */
+  --text-sm: 0.875rem;    /* 14px  — UI secondary */
+  --text-base: 1rem;      /* 16px  — body */
+  --text-md: 1.0625rem;   /* 17px  — long-form body on the website */
+  --text-lg: 1.25rem;     /* 20px  — lead paragraph */
+  --text-xl: 1.5rem;      /* 24px  — card title / h4 */
+  --text-2xl: 1.75rem;    /* 28px  — h3 */
+  --text-3xl: 2.25rem;    /* 36px  — h2 */
+  --text-4xl: 3rem;       /* 48px  — h1 */
+  --text-5xl: 4rem;       /* 64px  — hero */
+  --text-6xl: 5.5rem;     /* 88px  — poster / affiche */
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.2;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.65;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.12em; /* the "PLAISANCE DU TOUCH" treatment */
+
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+}
+
+/* Alias de mise en page */
+:root {
+  --gutter: var(--space-6);
+  --section-y: var(--space-20);
+  --section-y-tight: var(--space-12);
+}
+
+/* Épaisseurs de bordure */
+:root {
+  --border-hairline: 1px;
+  --border-thick: 2px;
+  --border-brand: 3px; /* the logo's outline weight, used for emphasis frames */
+}
+
+/* Mouvement */
+:root {
+  --duration-instant: 90ms; /* @kind other */
+  --duration-fast: 150ms; /* @kind other */
+  --duration-base: 220ms; /* @kind other */
+  --duration-slow: 360ms; /* @kind other */
+
+  /* Friendly but never cartoonish: standard ease-out for entrances,
+     one soft overshoot reserved for confirmations. */
+  --ease-out: cubic-bezier(0.22, 0.72, 0.24, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.5, 0, 0.5, 1); /* @kind other */
+  --ease-soft-back: cubic-bezier(0.34, 1.4, 0.64, 1); /* @kind other */
+
+  --transition-base: all var(--duration-base) var(--ease-out);
+  --press-scale: 0.98; /* @kind other */
+}
+
+/* Focus et valeurs par défaut des composants */
+:root {
+  --focus-ring: var(--shadow-focus);
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-lg);
+  --control-height-sm: 34px;
+  --control-height-md: 42px;
+  --control-height-lg: 52px;
+  --control-radius: var(--radius-pill);
+}
+
+/* Styles de base */
+/* Minimal element defaults so specimens, cards and kits share one baseline. */
+body{margin:0;font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-relaxed);color:var(--text-body);background:var(--surface-page);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6{margin:0;font-family:var(--font-heading);color:var(--text-heading);font-weight:var(--weight-bold);line-height:var(--leading-snug)}
+h1{font-family:var(--font-display);font-size:var(--text-4xl);line-height:var(--leading-tight)}
+h2{font-size:var(--text-3xl)}h3{font-size:var(--text-2xl)}h4{font-size:var(--text-xl)}
+p{margin:0 0 var(--space-4)}
+a{color:var(--text-link);text-decoration:none;border-bottom:1px solid transparent;transition:color var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out)}
+a:hover{color:var(--text-link-hover);border-bottom-color:currentColor}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+strong{color:var(--text-strong);font-weight:var(--weight-bold)}
+small{font-size:var(--text-2xs)}
+*,*::before,*::after{box-sizing:border-box}

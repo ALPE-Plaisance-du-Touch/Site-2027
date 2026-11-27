@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import logo from '@/assets/logo-alpe.png';
+---
+
+<BaseLayout>
+  <div class="placeholder">
+    <Image
+      src={logo}
+      alt="ALPE — Association Locale de Parents d'Élèves, Plaisance du Touch"
+      width={280}
+      loading="eager"
+    />
+    <h1>Le bien-être de l'élève, <span>depuis 1987</span></h1>
+    <p>Le nouveau site de l'association est en cours de construction.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .placeholder {
+    max-width: var(--container-narrow);
+    margin: 0 auto;
+    padding: var(--space-20) var(--gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  h1 span {
+    color: var(--text-accent);
+  }
+
+  p {
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+  }
+</style>

@@ -1,0 +1,87 @@
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
+import type { AppConfig } from './config.js';
+import { healthRoutes } from './routes/health.js';
+import { API_VERSION } from './version.js';
+
+const RATE_LIMIT_WINDOW = '1 minute';
+const MAX_BODY_BYTES = 1024 * 1024;
+const HSTS_MAX_AGE_SECONDS = 63_072_000;
+const INTERNAL_ERROR_STATUS = 500;
+
+export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
+  const isProduction = config.NODE_ENV === 'production';
+
+  const app = Fastify({
+    logger: {
+      level: config.NODE_ENV === 'test' ? 'silent' : config.LOG_LEVEL,
+      // Credentials and session material must never reach the logs.
+      redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+    },
+    bodyLimit: MAX_BODY_BYTES,
+  });
+
+  // The API only ever answers with JSON, so nothing may be loaded, framed or embedded from it.
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'none'"],
+      },
+    },
+    hsts: isProduction
+      ? { maxAge: HSTS_MAX_AGE_SECONDS, includeSubDomains: true, preload: true }
+      : false,
+    referrerPolicy: { policy: 'no-referrer' },
+    crossOriginResourcePolicy: { policy: 'same-site' },
+  });
+
+  await app.register(rateLimit, {
+    max: config.RATE_LIMIT_MAX,
+    timeWindow: RATE_LIMIT_WINDOW,
+  });
+
+  await app.register(swagger, {
+    openapi: {
+      openapi: '3.1.0',
+      info: {
+        title: 'ALPE Plaisance du Touch API',
+        description: 'REST API of the ALPE website.',
+        version: API_VERSION,
+      },
+      servers: [{ url: config.PUBLIC_SITE_URL }],
+    },
+  });
+
+  app.setNotFoundHandler((_request, reply) => {
+    void reply.code(404).send({ error: 'not_found', message: 'Resource not found' });
+  });
+
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    const status = error.statusCode ?? INTERNAL_ERROR_STATUS;
+    if (status >= INTERNAL_ERROR_STATUS) {
+      // Internal details stay in the logs; the client gets a generic message.
+      request.log.error({ err: error }, 'Unhandled error');
+      void reply.code(INTERNAL_ERROR_STATUS).send({
+        error: 'internal_error',
+        message: 'Internal server error',
+      });
+      return;
+    }
+    void reply.code(status).send({
+      error: error.code ?? 'bad_request',
+      message: error.message,
+    });
+  });
+
+  await app.register(healthRoutes, { prefix: '/api' });
+
+  app.get('/api/openapi.json', { schema: { hide: true } }, () => app.swagger());
+
+  return app;
+}

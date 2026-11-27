@@ -1,0 +1,124 @@
+# Objectifs techniques
+
+Sécurité, accessibilité, performance, mobile et protection des données sont des contraintes de conception : chaque lot les respecte dès sa première version, elles ne font pas l'objet d'un chantier de rattrapage. Ce document fixe les cibles et la façon de les vérifier.
+
+Légende : **En place** = déjà vrai dans le dépôt. **À faire** = à livrer avec le lot indiqué.
+
+## Sécurité
+
+Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
+
+| Exigence | État |
+| --- | --- |
+| Politique CSP stricte, sans `unsafe-inline` : scripts et styles autorisés par empreinte | En place (frontend) |
+| En-têtes : HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`, COOP, CORP | En place (frontend et backend) |
+| Aucune ressource tierce chargée par le navigateur du visiteur | En place |
+| Configuration validée au démarrage, secrets fournis par l'environnement, jamais dans le dépôt ni dans les journaux | En place (backend) |
+| Erreurs internes journalisées, jamais renvoyées au client | En place (backend) |
+| Limite de débit globale, taille des requêtes bornée | En place (backend) |
+| Vérification de l'origine sur les requêtes de formulaire | En place (frontend) |
+| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | À faire, lot 1 puis à chaque route |
+| Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | À faire, lot 1 |
+| Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | À faire, lot 1 |
+| Journal d'audit des écritures et des connexions | À faire, lot 1 |
+| Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | À faire, lots 1 et 3 |
+| Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 2 |
+| `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | À faire, lot 1 |
+| Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | À faire, lot 1 |
+| Fichier `security.txt` et procédure de signalement | À faire, lot 5 |
+
+## Accessibilité
+
+Cible : **RGAA 4.1**, soit WCAG 2.1 niveau AA, en visant les critères ajoutés par WCAG 2.2. Le public est large (parents de tous âges, sur téléphone), et l'accessibilité fait partie de la mission d'une association de parents d'élèves.
+
+- HTML sémantique d'abord, ARIA seulement quand le HTML ne suffit pas.
+- Lien d'évitement, zones de page nommées, un seul `h1`, hiérarchie de titres sans saut. **En place** pour le lien d'évitement et la zone principale.
+- Navigation complète au clavier, focus toujours visible, ordre logique.
+- Contrastes : 4,5:1 pour le texte, 3:1 pour les grands titres et les composants.
+- Cibles tactiles de 24 px au minimum, 44 px pour les actions principales.
+- Respect de `prefers-reduced-motion` (**en place**), zoom à 200 % et reflow à 320 px sans perte de contenu.
+- Formulaires : libellé visible, erreur rattachée au champ et annoncée, aucune information portée par la couleur seule.
+- Le site reste lisible et navigable sans JavaScript ; les îlots interactifs enrichissent, ils ne conditionnent pas l'accès au contenu.
+- Le back-office suit les mêmes règles que le site public.
+
+Vérification : axe-core en intégration continue sur les pages clés, revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 5.
+
+### Points de vigilance du design system
+
+Ratios calculés sur fond blanc, à partir des valeurs de `tokens.css` :
+
+| Couleur | Ratio | Texte courant (4,5:1) | Grand texte et composants (3:1) |
+| --- | --- | --- | --- |
+| `--orange-500` | 2,67 | non | non |
+| `--orange-600` | 3,36 | non | oui |
+| `--orange-700` | 4,79 | oui | oui |
+| `--blue-500` | 3,03 | non | oui, de justesse |
+| `--blue-600` | 4,16 | non | oui |
+| `--blue-700` | 5,98 | oui | oui |
+| `--blue-800` | 8,82 | oui | oui |
+| `--grey-500` | 4,53 | oui, de justesse | oui |
+
+Conséquences pour le site :
+
+- **Boutons** : un libellé blanc sur `--blue-500` (3,03) ou sur `--orange-500` (2,67) ne passe pas en texte de 14 px. Les boutons pleins prendront `--blue-700` et `--orange-700` comme fond, ou un libellé foncé.
+- **Liens** : `--text-link` vaut `--blue-600` (4,16), insuffisant dans un paragraphe. Les liens prendront `--blue-700`.
+- **Sur-titres et accents orange** : `--orange-700` pour tout texte, `--orange-500` réservé aux aplats sans texte et aux filets.
+- Le jaune ne porte jamais d'information, ce que le design system impose déjà.
+
+Ces écarts sont à remonter dans le design system (nouvelle version) plutôt qu'à corriger localement : en attendant, le site applique les substitutions ci-dessus par des alias dans `foundations.css`.
+
+## Performance
+
+| Indicateur | Cible |
+| --- | --- |
+| Lighthouse (performance, accessibilité, bonnes pratiques, SEO) | ≥ 95 sur mobile |
+| LCP | < 2,5 s sur un téléphone d'entrée de gamme en 4G |
+| INP | < 200 ms |
+| CLS | < 0,1 |
+| JavaScript envoyé sur une page publique | 0 Ko par défaut, 50 Ko compressés au maximum avec îlots |
+| Poids total d'une page publique | < 500 Ko au premier chargement |
+
+- Rendu serveur avec cache, invalidé par étiquette à chaque écriture dans le back-office.
+- Images redimensionnées et converties en WebP ou AVIF, dimensions déclarées, chargement différé hors écran. **En place** pour le logo.
+- Polices auto-hébergées, variables, sous-ensemble latin, préchargées. **En place.**
+- Ressources statiques à empreinte, cache long, compression Brotli.
+- Budget vérifié par Lighthouse en intégration continue, sur des pages remplies de données de démonstration.
+
+## Mobile
+
+- Conception en mobile d'abord : la mise en page de base est celle du téléphone, les écrans larges l'enrichissent.
+- Aucun défilement horizontal à 320 px de large.
+- Le back-office est utilisable sur téléphone : publier une actualité depuis un événement est un cas d'usage réel.
+- Unités relatives, tailles de texte respectant les réglages de l'utilisateur.
+
+## Protection des données (RGPD)
+
+- **Minimisation** : on ne collecte que ce qui sert une finalité déclarée. Le palier 1 ne traite que les comptes des bénévoles et les messages de contact.
+- **Aucun traceur** : ni cookie publicitaire ni mesure d'audience tierce. Le seul cookie est celui de session du back-office.
+- **Mesure d'audience** par Umami auto-hébergé : sans cookie, sans identifiant persistant, script et collecte servis depuis le domaine du site, conservation limitée à 13 mois, mention dans la politique de confidentialité avec possibilité de refus. La conformité aux conditions d'exemption de consentement de la CNIL est à vérifier avant la mise en production ; sans elle, un bandeau devient nécessaire.
+- **Aucun transfert implicite** : pas de police, de script, de carte ni de vidéo chargés depuis un tiers. Un contenu externe s'affiche derrière un clic explicite.
+- **Hébergement** en Union européenne, sauvegardes comprises.
+- **Durées de conservation** définies par type de donnée et appliquées par une tâche de purge.
+- **Droits des personnes** : accès, rectification, effacement et export prévus dans le modèle de données dès leur création, pas ajoutés ensuite.
+- **Sous-traitants** recensés : HelloAsso (adhésion), service d'envoi d'e-mails, Google pour la connexion des bénévoles qui la choisissent.
+- **Données de mineurs** à partir du palier 2 : analyse d'impact à mener avant tout développement, accès restreint et journalisé.
+- Mentions légales, politique de confidentialité et registre des traitements rédigés au lot 5. Ces pages n'existent pas sur le site actuel.
+
+## Référencement
+
+- Titre et description uniques par page, adresse canonique. **En place** dans le gabarit de base.
+- Adresses lisibles, redirections 301 depuis toutes les adresses du WordPress.
+- Plan de site XML, `robots.txt` qui bloque l'indexation hors production.
+- Données structurées Schema.org : `Organization`, `Event`, `Article`, `BreadcrumbList`.
+- Balises Open Graph et image de partage par type de contenu.
+
+## Sobriété
+
+Le Référentiel général d'écoconception de services numériques (RGESN) sert de guide : pages légères, pas de lecture automatique, pas de défilement infini, pas de fonctionnalité sans usage identifié. Les cibles de performance ci-dessus en sont la traduction mesurable.
+
+## Qualité et outillage
+
+- TypeScript strict dans les deux applications. **En place.**
+- Tests automatisés du backend sur chaque règle de sécurité et chaque règle métier. **En place** pour le socle.
+- Intégration continue : types, tests, build, audit des dépendances, Lighthouse, axe-core. **À faire, lot 1.**
+- Documentation des bibliothèques consultée avant usage, versions épinglées par les fichiers de verrouillage.

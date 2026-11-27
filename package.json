@@ -1,0 +1,11 @@
+{
+  "name": "alpe-site-2027",
+  "private": true,
+  "description": "ALPE Plaisance du Touch website (2027 rewrite) — monorepo root",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev:frontend": "pnpm --dir src/frontend dev",
+    "dev:backend": "pnpm --dir src/backend dev",
+    "check": "pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend build"
+  }
+}
