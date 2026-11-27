@@ -1,0 +1,21 @@
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-inverse);
+  color: var(--text-on-brand);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-bold);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  color: var(--text-on-brand);
+  transform: translateY(0);
+}
+
+.main:focus {
+  outline: none;
+}

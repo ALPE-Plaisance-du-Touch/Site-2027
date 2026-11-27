@@ -1,0 +1,57 @@
+import type { NextConfig } from 'next';
+
+const isDev = process.env.NODE_ENV === 'development';
+const backendUrl = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
+
+const HSTS_MAX_AGE_SECONDS = 63_072_000;
+
+// Browser features the site never uses are switched off for the page and any embedded frame.
+const PERMISSIONS_POLICY = [
+  'accelerometer=()',
+  'camera=()',
+  'geolocation=()',
+  'gyroscope=()',
+  'magnetometer=()',
+  'microphone=()',
+  'payment=()',
+  'usb=()',
+  'browsing-topics=()',
+].join(', ');
+
+const nextConfig: NextConfig = {
+  // No `X-Powered-By: Next.js`: it names the stack to whoever probes it.
+  poweredByHeader: false,
+  reactStrictMode: true,
+  async rewrites() {
+    return [
+      // The browser only ever talks to this origin; the API is relayed to the backend.
+      { source: '/api/:path*', destination: `${backendUrl}/api/:path*` },
+    ];
+  },
+  async headers() {
+    // The Content-Security-Policy is set per request, with a nonce, by src/proxy.ts.
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: PERMISSIONS_POLICY },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+          ...(isDev
+            ? []
+            : [
+                {
+                  key: 'Strict-Transport-Security',
+                  value: `max-age=${HSTS_MAX_AGE_SECONDS}; includeSubDomains; preload`,
+                },
+              ]),
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

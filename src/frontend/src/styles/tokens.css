@@ -1,0 +1,135 @@
+/* ALPE Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --blue-50: #e8f6fc;
+  --blue-100: #c7ebf7;
+  --blue-200: #93dbf1;
+  --blue-300: #4ec3e6;
+  --blue-400: #17aedb;
+  --blue-500: #00a0d0;
+  --blue-600: #0086b2;
+  --blue-700: #006b91;
+  --blue-800: #005070;
+  --blue-900: #033b53;
+  --orange-50: #fef2ea;
+  --orange-100: #fde0cd;
+  --orange-200: #fbc19c;
+  --orange-300: #f7a06c;
+  --orange-400: #f38b52;
+  --orange-500: #f08040;
+  --orange-600: #dd6c2b;
+  --orange-700: #b95520;
+  --orange-800: #8e401a;
+  --orange-900: #6b3115;
+  --yellow-300: #fff08a;
+  --yellow-400: #ffe74d;
+  --yellow-500: #ffe000;
+  --yellow-600: #e6c800;
+  --white: #ffffff;
+  --grey-25: #fafbfc;
+  --grey-50: #f4f7f9;
+  --grey-100: #e9eef2;
+  --grey-200: #d7dfe6;
+  --grey-300: #b7c3cc;
+  --grey-400: #8d9aa5;
+  --grey-500: #6b7883;
+  --grey-600: #4f5a64;
+  --grey-700: #3a444c;
+  --grey-800: #262e34;
+  --grey-900: #161c20;
+  --green-500: #3aa650;
+  --green-50: #eaf6ec;
+  --red-500: #d64545;
+  --red-50: #fdecec;
+  --amber-500: #e0a100;
+  --amber-50: #fdf5e0;
+  --brand-primary: var(--blue-500);
+  --brand-primary-hover: var(--blue-600);
+  --brand-primary-active: var(--blue-700);
+  --brand-secondary: var(--orange-500);
+  --brand-secondary-hover: var(--orange-600);
+  --brand-secondary-active: var(--orange-700);
+  --brand-accent: var(--yellow-500);
+  --text-strong: var(--grey-900);
+  --text-body: var(--grey-700);
+  --text-muted: var(--grey-500);
+  --text-subtle: var(--grey-400);
+  --text-on-brand: var(--white);
+  --text-link: var(--blue-600);
+  --text-link-hover: var(--orange-600);
+  --text-heading: var(--blue-800);
+  --surface-page: var(--white);
+  --surface-muted: var(--grey-50);
+  --surface-card: var(--white);
+  --surface-card-muted: var(--grey-25);
+  --surface-brand: var(--blue-500);
+  --surface-brand-soft: var(--blue-50);
+  --surface-secondary-soft: var(--orange-50);
+  --surface-accent-soft: var(--yellow-300);
+  --surface-inverse: var(--blue-800);
+  --border-subtle: var(--grey-100);
+  --border-default: var(--grey-200);
+  --border-strong: var(--grey-300);
+  --border-brand-color: var(--blue-500);
+  --success-fg: var(--green-500);
+  --success-bg: var(--green-50);
+  --danger-fg: var(--red-500);
+  --danger-bg: var(--red-50);
+  --warning-fg: var(--amber-500);
+  --warning-bg: var(--amber-50);
+  --info-fg: var(--blue-600);
+  --info-bg: var(--blue-50);
+  --shadow-xs: 0 1px 2px rgba(3, 59, 83, 0.06);
+  --shadow-sm: 0 1px 3px rgba(3, 59, 83, 0.08), 0 1px 2px rgba(3, 59, 83, 0.04);
+  --shadow-md: 0 4px 12px rgba(3, 59, 83, 0.09);
+  --shadow-lg: 0 10px 28px rgba(3, 59, 83, 0.12);
+  --shadow-xl: 0 20px 48px rgba(3, 59, 83, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(0, 160, 208, 0.35);
+  --shadow-focus-orange: 0 0 0 3px rgba(240, 128, 64, 0.35);
+  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --container-max: 1200px;
+  --container-narrow: 760px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --font-display: "Baloo 2", "Quicksand", system-ui, sans-serif;
+  --font-heading: "Quicksand", "Baloo 2", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  --font-logo: "Grandstander", "Quicksand", system-ui, sans-serif;
+}
+.display-affiche { font-family: var(--font-display); font-size: 5.5rem; line-height: 1.08; font-weight: 800; }
+.display-hero { font-family: var(--font-display); font-size: 4rem; line-height: 1.08; font-weight: 800; }
+.display-h1 { font-family: var(--font-display); font-size: 3rem; line-height: 1.08; font-weight: 700; }
+.heading-h2 { font-family: var(--font-heading); font-size: 2.25rem; line-height: 1.2; font-weight: 700; }
+.heading-h3 { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.2; font-weight: 700; }
+.heading-h4 { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+.body-lead { font-family: var(--font-body); font-size: 1.25rem; line-height: 1.65; font-weight: 400; }
+.body-long { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.65; font-weight: 400; }
+.body-base { font-family: var(--font-body); font-size: 1rem; line-height: 1.65; font-weight: 400; }
+.body-ui { font-family: var(--font-body); font-size: 0.875rem; }
+.body-label { font-family: var(--font-body); font-size: 0.8125rem; }
+.body-meta { font-family: var(--font-body); font-size: 0.75rem; }
+.body-legal { font-family: var(--font-body); font-size: 0.6875rem; }
+.caps-valeurs { font-family: var(--font-heading); font-size: 24px; font-weight: 700; letter-spacing: 0.12em; }
+.caps-signature { font-family: var(--font-heading); font-size: 22px; font-weight: 400; letter-spacing: 0.12em; }

@@ -1,7 +1,7 @@
 /*
  * Foundations that tokens.css does not declare: type scale, motion, component defaults, base elements.
  * Ported from design-system/components/bundle.css (v1.1), minus its Google Fonts CDN import:
- * fonts are self-hosted through the Astro fonts API (see astro.config.mjs).
+ * fonts are self-hosted by next/font (see src/app/fonts.ts).
  */
 
 :root {

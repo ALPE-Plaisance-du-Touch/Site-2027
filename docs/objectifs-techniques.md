@@ -10,15 +10,16 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 
 | Exigence | État |
 | --- | --- |
-| Politique CSP stricte, sans `unsafe-inline` : scripts et styles autorisés par empreinte | En place (frontend) |
+| Politique CSP par nonce : aucun script en ligne sans nonce, `strict-dynamic`, aucune origine tierce | En place (frontend) |
+| Attributs `style` en ligne autorisés (`style-src-attr 'unsafe-inline'`) | Concession assumée : React et `next/image` en dépendent, et un attribut ne peut pas porter de nonce |
 | En-têtes : HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`, COOP, CORP | En place (frontend et backend) |
 | Aucune ressource tierce chargée par le navigateur du visiteur | En place |
 | Configuration validée au démarrage, secrets fournis par l'environnement, jamais dans le dépôt ni dans les journaux | En place (backend) |
 | Erreurs internes journalisées, jamais renvoyées au client | En place (backend) |
 | Limite de débit globale, taille des requêtes bornée | En place (backend) |
-| Vérification de l'origine sur les requêtes de formulaire | En place (frontend) |
 | Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | À faire, lot 1 puis à chaque route |
 | Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | À faire, lot 1 |
+| Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | À faire, lot 1 |
 | Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | À faire, lot 1 |
 | Journal d'audit des écritures et des connexions | À faire, lot 1 |
 | Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | À faire, lots 1 et 3 |
@@ -38,7 +39,7 @@ Cible : **RGAA 4.1**, soit WCAG 2.1 niveau AA, en visant les critères ajoutés 
 - Cibles tactiles de 24 px au minimum, 44 px pour les actions principales.
 - Respect de `prefers-reduced-motion` (**en place**), zoom à 200 % et reflow à 320 px sans perte de contenu.
 - Formulaires : libellé visible, erreur rattachée au champ et annoncée, aucune information portée par la couleur seule.
-- Le site reste lisible et navigable sans JavaScript ; les îlots interactifs enrichissent, ils ne conditionnent pas l'accès au contenu.
+- Le contenu des pages publiques est rendu côté serveur et reste lisible sans JavaScript : liens et formulaires fonctionnent en HTML simple, le JavaScript enrichit sans conditionner l'accès.
 - Le back-office suit les mêmes règles que le site public.
 
 Vérification : axe-core en intégration continue sur les pages clés, revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 5.
@@ -71,16 +72,17 @@ Ces écarts sont à remonter dans le design system (nouvelle version) plutôt qu
 
 | Indicateur | Cible |
 | --- | --- |
-| Lighthouse (performance, accessibilité, bonnes pratiques, SEO) | ≥ 95 sur mobile |
+| Lighthouse (performance, accessibilité, bonnes pratiques, SEO) | ≥ 90 sur mobile |
 | LCP | < 2,5 s sur un téléphone d'entrée de gamme en 4G |
 | INP | < 200 ms |
 | CLS | < 0,1 |
-| JavaScript envoyé sur une page publique | 0 Ko par défaut, 50 Ko compressés au maximum avec îlots |
+| JavaScript envoyé sur une page publique | ≤ 200 Ko compressés ; socle Next.js mesuré à 138 Ko sur la page d'accueil provisoire |
 | Poids total d'une page publique | < 500 Ko au premier chargement |
 
-- Rendu serveur avec cache, invalidé par étiquette à chaque écriture dans le back-office.
+- Rendu serveur à chaque requête (imposé par la CSP par nonce). Les appels à l'API sont mis en cache côté frontend et invalidés par étiquette à chaque écriture dans le back-office : une page se recompose sans réinterroger la base.
+- Composants serveur par défaut ; `"use client"` seulement là où il y a un état ou une interaction.
 - Images redimensionnées et converties en WebP ou AVIF, dimensions déclarées, chargement différé hors écran. **En place** pour le logo.
-- Polices auto-hébergées, variables, sous-ensemble latin, préchargées. **En place.**
+- Polices auto-hébergées par `next/font`, variables, sous-ensemble latin, avec police de repli à métriques ajustées. **En place.**
 - Ressources statiques à empreinte, cache long, compression Brotli.
 - Budget vérifié par Lighthouse en intégration continue, sur des pages remplies de données de démonstration.
 

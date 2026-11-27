@@ -2,27 +2,26 @@
   "name": "alpe-frontend",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "description": "ALPE Plaisance du Touch — public site and back-office (Astro)",
+  "description": "ALPE Plaisance du Touch — public site and back-office (Next.js)",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "astro preview",
-    "start": "node ./dist/server/entry.mjs",
-    "check": "astro check"
+    "dev": "next dev",
+    "build": "node scripts/check-tokens.mjs && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check:tokens": "node scripts/check-tokens.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
-    "@astrojs/react": "^7.1.9",
-    "astro": "^7.4.13",
+    "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sharp": "^0.35.5"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "typescript": "^6.0.3"
   }
 }

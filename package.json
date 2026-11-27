@@ -6,6 +6,6 @@
   "scripts": {
     "dev:frontend": "pnpm --dir src/frontend dev",
     "dev:backend": "pnpm --dir src/backend dev",
-    "check": "pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend build"
+    "check": "pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build"
   }
 }

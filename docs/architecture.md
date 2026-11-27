@@ -13,12 +13,12 @@ Deux conséquences structurent tout le reste :
 
 ```mermaid
 flowchart LR
-    visitor([Visiteur]) --> fe["Frontend Astro · rendu serveur"]
+    visitor([Visiteur]) --> fe["Frontend Next.js · rendu serveur"]
     volunteer([Bénévole]) --> fe
     fe -- "HTTP · BACKEND_URL" --> be["Backend Fastify · API REST"]
     agent([Client MCP]) --> be
     be --> db[("PostgreSQL")]
-    be -- "invalidation du cache par étiquette" --> fe
+    be -- "invalidation du cache de données par étiquette" --> fe
     be --> ext["Services externes · HelloAsso, e-mail, Google"]
 ```
 
@@ -29,7 +29,8 @@ Deux applications indépendantes sous `src/`, chacune avec son `package.json` et
 | Sujet | Décision | Raison |
 | --- | --- | --- |
 | Langage | TypeScript strict de bout en bout, pnpm | Un seul langage, typage partagé entre API et interface |
-| Frontend | Astro en rendu serveur, React pour les seules parties interactives | Pages publiques presque sans JavaScript ; les composants du design system sont en React |
+| Frontend | Next.js (App Router, Server Components), CSS Modules sur les tokens du design system | Le site doit devenir une application de gestion ; même stack que le site DevFest, dont le back-office et les procédures sont réutilisables |
+| CSP | Par nonce, posée à chaque requête par `src/proxy.ts` | Seule voie sans `unsafe-inline` pour les scripts avec Next.js ; impose le rendu à chaque requête |
 | Backend | Fastify | Validation par schéma, OpenAPI générée depuis les routes, écosystème de plugins de sécurité |
 | Données | PostgreSQL via Prisma, possédés par le backend seul | Le frontend passe toujours par l'API : une seule porte d'entrée à sécuriser et à auditer |
 | Authentification | better-auth : lien magique par e-mail et connexion Google | Aucun mot de passe à stocker ; adapté à un bureau qui change chaque année |
@@ -37,7 +38,7 @@ Deux applications indépendantes sous `src/`, chacune avec son `package.json` et
 | E-mail | Serveur SMTP configuré par variables d'environnement | Aucun service imposé : Mailpit en local et en dev, serveur réel en beta et en production |
 | API | REST, décrite en OpenAPI 3.1 (`/api/openapi.json`) | Interopérabilité, base du serveur MCP |
 | MCP | Serveur MCP adossé aux mêmes routes et aux mêmes droits que l'API | Aucun chemin d'accès parallèle aux données |
-| Cache | Pages publiques mises en cache côté frontend, invalidées par étiquette à chaque écriture | Rapidité sans attendre un délai d'expiration |
+| Cache | Pages rendues à chaque requête ; ce sont les appels à l'API qui sont mis en cache côté frontend, invalidés par étiquette à chaque écriture | Conséquence de la CSP par nonce : une page en cache ne peut pas porter un nonce neuf |
 | Contenu | Saisi dans le back-office maison, texte riche assaini côté serveur | Les bénévoles publient sans passer par un développeur |
 | Paiement | HelloAsso reste le prestataire | Aucune donnée bancaire ne transite par le site |
 | Hébergement | VPS de l'association, Coolify, données en Union européenne | Maîtrise des données et des coûts |
@@ -46,7 +47,9 @@ Deux applications indépendantes sous `src/`, chacune avec son `package.json` et
 
 Points repris du site DevFest Toulouse : séparation frontend / backend, backend seul propriétaire de la base, invalidation à la demande, rôle explicite à la création d'un compte, objectifs mesurés en intégration continue.
 
-Écarts assumés : Astro au lieu de Next.js (moins de JavaScript côté visiteur), site en français uniquement, pas d'historique d'éditions.
+Écarts assumés : CSP par nonce là où le DevFest autorise `unsafe-inline`, donc pas de cache de pages entières ; CSS Modules au lieu de Tailwind ; site en français uniquement ; pas d'historique d'éditions.
+
+Astro a été essayé puis écarté : meilleur pour une vitrine seule (aucun JavaScript côté visiteur), moins adapté à un back-office riche et sans réutilisation possible du DevFest.
 
 ## Rôles
 
@@ -106,7 +109,7 @@ Le palier 1 pose les fondations des suivants : authentification, rôles, journal
 
 ## État actuel
 
-- `src/frontend` : socle Astro en rendu serveur, tokens du design system, polices auto-hébergées, en-têtes de sécurité, page d'accueil provisoire.
+- `src/frontend` : socle Next.js 16, tokens du design system, polices auto-hébergées, CSP par nonce et en-têtes de sécurité, relais de `/api` vers le backend, `robots.txt` fermé hors production, page d'accueil provisoire.
 - `src/backend` : socle Fastify avec configuration validée, en-têtes de sécurité, limite de débit, gestion d'erreurs sans fuite, description OpenAPI, sonde `/api/health`, tests.
 - Pas encore de base de données, d'authentification ni de déploiement.
 

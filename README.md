@@ -23,7 +23,7 @@ ALPE est l'Association Locale de Parents d'Élèves de Plaisance du Touch (loi 1
 
 | Dossier | Contenu |
 | --- | --- |
-| `src/frontend/` | Site public et back-office : Astro en rendu serveur, React pour les parties interactives |
+| `src/frontend/` | Site public et back-office : Next.js (App Router) |
 | `src/backend/` | API REST : Fastify, description OpenAPI |
 | `design-system/` | Copie figée du design system ALPE (v1.1) : tokens, sources des composants, kit UI, logos |
 | `docs/` | Documents de conception |
@@ -41,20 +41,20 @@ pnpm install
 cp .env.example .env
 pnpm dev
 
-# Frontend, sur http://localhost:4321
+# Frontend, sur http://localhost:3000
 cd src/frontend
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
 
 Vérifications avant de proposer une modification :
 
 ```bash
-cd src/backend && pnpm typecheck && pnpm test
-cd src/frontend && pnpm build
+pnpm check   # depuis la racine : types, tests, lint et build des deux applications
 ```
 
-La politique CSP n'est pas active avec `pnpm dev` : pour la vérifier, lancer `pnpm build` puis `pnpm start` dans `src/frontend`.
+La politique CSP est assouplie avec `pnpm dev` (rechargement à chaud) : pour vérifier la politique réelle, lancer `pnpm build` puis `pnpm start` dans `src/frontend`.
 
 ## Design system
 
