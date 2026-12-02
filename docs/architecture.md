@@ -75,7 +75,7 @@ Cinq niveaux, volontairement simples pour démarrer. Chaque niveau inclut les dr
 | Rôle | Qui | Droits |
 | --- | --- | --- |
 | Anonyme | Visiteur non connecté | Lit le contenu publié |
-| Lecteur | Compte connecté sans droit particulier | Lit le contenu réservé aux comptes connectés |
+| Lecteur | Compte connecté sans droit particulier | Lit le contenu réservé aux comptes connectés. Aucun contenu de ce type à la mise en ligne : le rôle est conservé pour un usage futur, par exemple autour de la bourse |
 | Adhérent | Famille à jour de cotisation | Accède aux contenus et services réservés aux adhérents |
 | Éditeur | Bénévole qui publie | Crée, modifie et publie le contenu depuis le back-office |
 | Admin technique | Responsable du site | Gère les comptes, les rôles, les réglages et consulte le journal d'audit |
@@ -101,7 +101,7 @@ Repris du site DevFest Toulouse.
 - Chaîne de branches : `feature/*` → `dev-j` (merge classique) → `dev` (squash) → `main` (squash). `main` et `dev` sont protégées : modification par pull request uniquement.
 - La branche `dev` déploie la **beta**, pas un environnement de développement.
 - Une même image pour tous les environnements : seuls changent les données initiales, le SMTP et `NODE_ENV`.
-- Les environnements partagent le VPS : chaque backend porte un alias réseau unique (`ENV_NAME`) pour qu'un frontend ne puisse pas joindre le backend d'un autre environnement.
+- Le dev personnel (`dev-j.site.alpe-plaisance.org`) tourne sur le VPS Coolify personnel de Julien ; la beta (`beta.site.alpe-plaisance.org`) et la production n'ont pas encore d'hébergement arrêté. Quand des environnements partagent un VPS : chaque backend porte un alias réseau unique (`ENV_NAME`) pour qu'un frontend ne puisse pas joindre le backend d'un autre environnement.
 - `robots.txt` interdit l'indexation partout sauf en production.
 - Sauvegarde chiffrée de la base de production chaque nuit, copiée hors du VPS, et avant toute mise en production qui migre le schéma.
 - Version exposée par `/api/health`, pour vérifier ce qui tourne après un déploiement.
@@ -122,6 +122,8 @@ Authentification, rôles, journal d'audit, API et MCP sont construits dès le d�
 
 La conception n'est considérée comme terminée qu'après une étape de **maquettes validées** : les écrans du site public et du back-office sont présentés sous forme d'artefacts Claude, à partir du design system, et validés un par un avant tout développement d'interface.
 
+**Conception validée le 2 décembre 2026.** Les 24 maquettes de `arborescence-ecrans.md` et ses points à valider sont validés ; l'artefact « ALPE Site 2027 — Maquettes » (https://claude.ai/artifact/8f7ih11S64tBi3mn11aMjD) fait référence pour les écrans. Le développement peut commencer par le lot 1. Les questions encore ouvertes, listées en fin de document, ne le bloquent pas.
+
 ## Lots
 
 1. **Fondations** — base de données, authentification, rôles, journal d'audit, intégration continue, déploiement sur un environnement de recette.
@@ -140,9 +142,14 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## Questions ouvertes
 
-- Les neuf points à valider de `modele-donnees.md`.
-- Date visée en 2027, et événement qui la fixe s'il y en a un.
-- Contrat exact du webhook n8n qui reçoit HelloAsso (messages, réponses, contrôles d'authenticité), à relever dans le workflow.
-- Noms de domaine de la beta et du dev personnel (par analogie avec le DevFest : `beta.site.alpe-plaisance.org` et `dev-j.site.alpe-plaisance.org`).
-- Portée exacte du rôle Lecteur : quels contenus sont réservés aux comptes connectés sans être réservés aux adhérents ?
-- Écrans de gestion : lesquels sont indispensables le jour de la bascule, lesquels peuvent attendre ?
+- Hébergement de la beta et de la production : VPS de l'association ou autre, à arrêter.
+- Liste exacte des décomptes de l'archive annuelle (voir `modele-donnees.md`).
+
+Tranché le 2 décembre 2026 :
+
+- Mise en ligne début 2027, sans date fixée ni événement qui l'impose.
+- Noms de domaine : `beta.site.alpe-plaisance.org` pour la recette, `dev-j.site.alpe-plaisance.org` pour le dev personnel.
+- Rôle Lecteur conservé, sans contenu réservé à la mise en ligne.
+- Écrans de gestion de la bascule : ceux de `arborescence-ecrans.md` ; l'écran « Forum des métiers » suit en première évolution mineure.
+- Menu principal fixé dans le code.
+- Identifiants de l'API HelloAsso fournis par variable d'environnement, comme tous les secrets, et non saisis dans l'administration.

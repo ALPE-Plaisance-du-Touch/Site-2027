@@ -83,7 +83,7 @@ Ce workflow ne lit ni n'écrit directement dans la base : tout passe par le work
 
 ### Points d'attention
 
-- **Aucune vérification d'authenticité.** À trancher pour le site : HelloAsso propose-t-il une signature des notifications, et sinon quel secret mettre dans l'URL.
+- **Aucune vérification d'authenticité.** Décidé pour le site : un jeton dans l'URL de notification, généré côté backend.
 - **Aucun filtre sur le formulaire.** Une commande d'un autre formulaire HelloAsso (bourse, don, événement) produit une ligne dans le tableur et un message « Nouvelle adhésion », puis une alerte d'erreur, le sous-workflow refusant un `formSlug` inconnu.
 - Une commande composée seulement d'un don produit aussi une ligne et un message « Nouvelle adhésion » (le tableur lit `items[0]` sans regarder son `type`), alors que rien n'est écrit en base.
 - Une commande de plusieurs adhésions ne donne qu'une ligne dans le tableur (la première), mais autant d'adhésions en base.
@@ -169,7 +169,7 @@ Sous-workflow appelé par le workflow 1 pour chaque `Order` et chaque `Payment`.
 - `Nom` est remplacé à la moindre différence, casse comprise : la dernière saisie HelloAsso gagne.
 - L'e-mail n'est jamais remplacé : un parent qui change d'e-mail garde l'ancien en base.
 - Un rejeu d'une ancienne notification `Order` peut faire régresser un statut (règle A.6 sans garde), par exemple de `Remboursée` vers `Validée`.
-- `Registered` donne `Validée` : à confirmer, si cet état correspond chez HelloAsso à un paiement hors ligne (chèque) pas encore reçu.
+- `Registered` donne `Validée` dans le workflow actuel. Décidé pour le site : pour un chèque ou des espèces, c'est la trésorière qui valide l'adhésion en marquant le règlement comme reçu.
 - `Payé en ligne` reçoit le montant de l'article même quand le mode de règlement déduit est `Chèque` ou `Espèces`.
 - Remboursement partiel et remboursement du don seul ne sont pas distingués.
 - Le plafond de 20 000 lignes et la lecture intégrale de quatre tables à chaque notification sont des contraintes de l'outil, pas des règles à reprendre.
@@ -469,10 +469,10 @@ Actif, 17 nœuds. `dryRun` = `false` dans la définition. Aucun déclencheur pé
 | 7 | Don = somme des articles `Donation`, porté par la première adhésion de la commande | 2 | Montants HelloAsso en centimes. |
 | 8 | Famille retrouvée par adhésion connue, puis e-mail, puis téléphone ; sinon créée avec `Nom du foyer` = nom du parent 1 | 2 | Traiter l'ambiguïté quand la clé existe dans plusieurs familles. |
 | 9 | Responsable retrouvé dans la famille par e-mail, puis téléphone (prénoms compatibles), puis prénom | 2 | |
-| 10 | Mise à jour : `Nom`, `Téléphone`, `Métier` remplacés ; `Prénom`, `Email` complétés seulement | 2 | À confirmer avec l'association. |
+| 10 | Mise à jour : `Nom`, `Téléphone`, `Métier` remplacés ; `Prénom`, `Email` complétés seulement | 2 | Remplacée par la décision du 1er décembre 2026 sur la mise à jour des fiches (voir f.3). |
 | 11 | Normalisations : e-mail en minuscules, clé de téléphone, `fold` pour les noms d'établissement et les prénoms | 2, 3, 5, 6, 7 | Une seule implémentation ; envisager de stocker le téléphone normalisé. |
 | 12 | Établissements déduits des quatre questions, réponse « non » ignorée, rapprochement insensible à la casse et aux accents | 2 | Rendre visible une réponse non reconnue. |
-| 13 | `Mode de règlement` déduit de la question dédiée ou du libellé du tarif | 2 | Voir question ouverte. |
+| 13 | `Mode de règlement` déduit de la question dédiée ou du libellé du tarif | 2 | |
 | 14 | Détection de doublons : même e-mail ou téléphone avec prénoms compatibles, ou même prénom + nom ; groupes transitifs ; `Force`, `Type`, `Correspondance` | 3 | |
 | 15 | Fusion : choix de la fiche et de la famille gardées, complétion des champs vides, déplacement des liens, blocage si présence à un événement | 4 | À faire dans une transaction, avec trace. |
 | 16 | Définition d'une personne conforme à une `Population attendue` (`Adhérents`, `CA`, `Bureau`, `Têtes de liste`, `Tous`) et motif associé | 5, 6 | Règle unique, exposée par l'API. Préciser quels statuts d'adhésion comptent. |
@@ -545,6 +545,6 @@ Le site doit seulement **remplacer NocoDB dans ces workflows** : mêmes données
 
 ### f. Questions encore ouvertes
 
-1. **Accès à l'API HelloAsso** : le rapprochement hebdomadaire demande des identifiants d'API, à créer côté HelloAsso et à garder dans la configuration du backend.
-2. **Droit de la trésorière** : marquer un règlement comme reçu demande un accès au back-office de gestion. Proposition : le déduire du mandat de trésorier de l'année en cours, sans rôle supplémentaire.
+1. **Accès à l'API HelloAsso** : le rapprochement hebdomadaire demande des identifiants d'API, à créer côté HelloAsso. Décidé le 2 décembre 2026 : ils sont fournis au backend par variable d'environnement, jamais saisis dans l'administration ni stockés en base. Reste à les créer.
+2. **Droit de la trésorière** : décidé, il se déduit du mandat de trésorier ou de trésorier adjoint de l'année en cours, sans rôle supplémentaire.
 3. **Mise à jour des fiches par une nouvelle adhésion** : décidé le 1er décembre 2026 — si l'e-mail du payeur est celui d'un parent de la fiche, les différences s'appliquent directement, avec trace au journal d'audit ; sinon, une notification ne modifie aucun champ déjà rempli et toute différence apparaît dans le back-office comme une modification proposée, à accepter ou refuser.

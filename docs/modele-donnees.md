@@ -94,7 +94,7 @@ Sert à la fiche publique, au rattachement des enfants, des mandats et des liste
 
 - **nom court**, utilisé dans les menus et les listes (« Dissard-Françoise »), et **nom complet**, affiché en titre de la fiche (« Lycée Polyvalent Marie-Louise Dissard-Françoise »)
 - adresse web (« slug »), commune, actif
-- type : maternelle, élémentaire, **primaire** (une école qui réunit maternelle et élémentaire, comme La Rivière), collège, lycée
+- type : maternelle, élémentaire, **primaire** (une école qui réunit maternelle et élémentaire, comme La Rivière), collège, lycée. Une école primaire apparaît dans les listes filtrées sur « maternelle » comme dans celles filtrées sur « élémentaire ».
 - établissement de rattachement, pour une école liée à un collège ou un collège à un lycée
 - **libellé HelloAsso** : le texte exact de la réponse dans le formulaire d'adhésion, qui sert de clé de rapprochement. Séparé du nom affiché, pour qu'on puisse corriger l'un sans casser l'autre.
 - fiche publique : photo, adresse postale, téléphone, e-mail, site web, nom de la direction, horaires, effectifs
@@ -277,7 +277,7 @@ Fin juin, avant l'ouverture des adhésions de l'année suivante, le site fige un
 
 Les années antérieures au site pourront être saisies dans le même format, à partir des données que l'association reconstituera.
 
-Point de vigilance : un décompte très faible (une seule famille dans un établissement) peut suffire à reconnaître quelqu'un. Les décomptes inférieurs à un seuil seront regroupés.
+Point de vigilance : un décompte très faible (une seule famille dans un établissement) peut suffire à reconnaître quelqu'un. Les décomptes inférieurs à **5** sont regroupés dans une ligne « autres » (décidé le 2 décembre 2026 ; 5 est le seuil le plus courant pour ce type de statistique, et il pourra être relevé).
 
 ### Modification proposée
 
@@ -373,9 +373,9 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Demandes et écarts des canaux | 12 mois | Base actuelle |
 | Archive des notifications HelloAsso | 12 mois après réception | Décision du 29 novembre 2026 |
 | Messages de contact | 12 mois après traitement | Décision du 2 décembre 2026 |
-| Présence aux événements | Avec la fiche du responsable | Proposition |
-| Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Proposition |
-| Journal d'audit | 3 ans | Proposition |
+| Présence aux événements | Avec la fiche du responsable | Validé le 30 novembre 2026 |
+| Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Validé le 30 novembre 2026 |
+| Journal d'audit | 3 ans | Validé le 30 novembre 2026 |
 | Résultats des élections, mandats (fonctions) | Sans limite : archive de l'association, sans donnée de contact | Validé |
 | Archive annuelle anonymisée | Sans limite : ne contient aucune donnée personnelle | Décision du 30 novembre 2026 |
 
@@ -396,9 +396,9 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 
 ## Points encore ouverts
 
-1. **Navigation** : le menu principal est-il fixé dans le code, ou modifiable par un éditeur ? À trancher avec les maquettes.
-2. **Fiches à fusionner en type « Primaire »** : le site actuel a deux fiches pour La Rivière (maternelle et élémentaire) et deux pour Marcel Pagnol. Lesquelles deviennent une seule fiche primaire ? À décider à la reprise, fiche par fiche.
-3. **Seuil de regroupement** de l'archive annuelle, et liste exacte des décomptes à conserver.
+1. ~~Navigation~~ : décidé le 2 décembre 2026, le menu principal est fixé dans le code.
+2. ~~Fiches à fusionner en type « Primaire »~~ : décidé le 2 décembre 2026, les deux fiches de La Rivière deviennent une seule fiche primaire, de même pour Marcel Pagnol. Elles ressortent dans les listes des maternelles comme dans celles des élémentaires.
+3. **Archive annuelle** : le seuil de regroupement est fixé à 5. Reste à arrêter la liste exacte des décomptes à conserver.
 
 ## Source pour la reprise du WordPress
 

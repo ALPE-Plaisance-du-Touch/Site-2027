@@ -39,7 +39,7 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - Accessibility target is RGAA 4.1 / WCAG 2.1 AA, back-office included.
 - Collect no personal data without a declared purpose and a retention period.
 - Rich content is stored as structured JSON (Tiptap 3), never as raw HTML, and rendered by our own components from a closed list of block types.
-- The project is in its design phase: do not change application code until the design is validated (see `docs/architecture.md`, « Validation de la conception »).
+- The design was validated on 2 December 2026 (see `docs/architecture.md`, « Validation de la conception »). Implementation follows the work packages in order; the validated mock-ups (artifact linked there) and `docs/arborescence-ecrans.md` are the reference for every screen.
 
 ## Design system
 
