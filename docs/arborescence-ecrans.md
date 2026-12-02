@@ -29,7 +29,7 @@ Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique 
 
 **Accueil.** Accroche et appel à l'adhésion ; chiffres clés ; les actions ; prochains rendez-vous ; dernières actualités ; les établissements ; bandeau d'adhésion.
 
-**Fiche établissement.** Nom complet, type, commune ; photo ; direction, adresse, téléphone, e-mail, site web, horaires, effectifs ; informations complémentaires ; les représentants ALPE de l'année, selon ce que la liste a choisi de publier (rien, la tête de liste, ou la liste complète ; noms complets ou prénom et initiale) ; les résultats de la dernière élection (participation, sièges par liste) ; bouton « Contacter la liste ALPE », qui ouvre le formulaire de contact prérempli ; dernières actualités de l'établissement.
+**Fiche établissement.** Nom complet, type, commune ; photo ; direction, adresse, téléphone, e-mail, site web, horaires, effectifs ; informations complémentaires ; les représentants ALPE de l'année, selon ce que la liste a choisi de publier (rien, la tête de liste, ou la liste complète ; noms complets ou prénom et initiale) ; bouton « Contacter la liste ALPE », qui ouvre le formulaire de contact prérempli ; dernières actualités de l'établissement.
 
 **Fiche action.** Résumé et page descriptive ; chiffres clés ; prochains rendez-vous de l'action ; dernières actualités de l'action ; bouton « Contacter la commission », qui ouvre le formulaire de contact prérempli.
 
@@ -83,7 +83,7 @@ Sous `/admin`, en français, utilisable sur téléphone. Dans l'interface, cet e
 | Tête de liste | Mandat de tête de liste de l'année | Fiche, liste et délégués de son établissement ; messages reçus pour lui |
 | Admin technique | Rôle attribué | Tout, plus l'administration |
 
-Les trois derniers profils déduits (bureau, responsable d'action, tête de liste) sont une proposition : seuls l'éditeur, la trésorerie et l'admin technique ont été décidés.
+Les trois profils déduits (bureau, responsable d'action, tête de liste) ont été validés le 2 décembre 2026.
 
 ### Contenu éditorial
 
@@ -110,8 +110,8 @@ L'**éditeur de contenu** est commun aux actualités, pages, actions et événem
 | Doublons | Groupes détectés, sens de fusion proposé, décision. La fiche conservée l'emporte quand une information diffère ; une fusion ne s'annule pas et s'inscrit au journal d'audit |
 | Relances | Familles à renouveler ou non réadhérentes ; candidats d'une liste sans cotisation |
 | Équipe et mandats | Mandats de l'année par instance, accord d'affichage, ordre, photo, reconduction d'une année sur l'autre. Sans accord d'affichage, la personne garde ses droits mais n'apparaît pas sur le site |
-| Élections | Par établissement et par année : liste, candidats, résultats, adresses de contact, réglage de publication sur le site |
-| Forum des métiers | Métiers déclarés par les parents et suivi des prises de contact |
+| Élections | Par établissement et par année : liste, candidats, résultats, adresses de contact, réglage de publication des élus sur le site. Les résultats ne sont pas publiés sur la fiche : ils sont annoncés par une actualité |
+| Forum des métiers | Métiers déclarés par les parents et suivi des prises de contact. Hors première version : première évolution mineure après la mise en ligne |
 | Présences | Émargement d'un événement interne |
 | Années scolaires | Dates, cotisation, campagne HelloAsso |
 | Archive annuelle | Consulter une année, générer celle qui s'achève, saisir une année passée |
@@ -170,10 +170,10 @@ Les maquettes sont dans l'artefact « ALPE Site 2027 — Maquettes » : https://
 
 ## Points à valider
 
-1. **Le menu principal** : six entrées, avec « Agenda » et « Actualités » au premier niveau et « Contact » en pied de page.
+1. **Le menu principal** : six entrées, avec « Agenda » et « Actualités » au premier niveau et « Contact » en pied de page. Validé le 2 décembre 2026.
 2. ~~Aucun espace adhérent à la mise en ligne~~ : décidé le 30 novembre 2026, une page « Ma famille » est livrée dès la mise en ligne.
-3. **Les profils déduits** : bureau (toute la gestion), responsable d'action et tête de liste (leur périmètre seulement).
-4. **Résultats des élections sur la fiche publique** d'un établissement.
-5. **Agenda en liste seule**, sans vues mois et jour, et **recherche reportée**.
-6. **Écran « Forum des métiers »** dès la mise en ligne, ou plus tard avec les outils des temps forts.
-7. **L'ordre des maquettes** et la liste des 23.
+3. **Les profils déduits** : bureau (toute la gestion), responsable d'action et tête de liste (leur périmètre seulement). Validé le 2 décembre 2026.
+4. ~~Résultats des élections sur la fiche publique d'un établissement~~ : décidé le 2 décembre 2026, la fiche ne les affiche pas. Les résultats sont annoncés par une actualité rattachée à l'établissement, qui remonte donc dans les dernières actualités de sa fiche. Ils restent saisis dans l'écran « Élections » pour l'archive de l'association.
+5. **Agenda en liste seule**, sans vues mois et jour, et **recherche reportée**. Validé le 2 décembre 2026.
+6. ~~Écran « Forum des métiers » dès la mise en ligne~~ : décidé le 2 décembre 2026, l'écran n'est pas dans la première version. Il est prévu comme première évolution mineure, juste après la mise en ligne, sans attendre les autres outils des temps forts. D'ici là, le métier et le suivi se lisent et se modifient sur la fiche de chaque famille.
+7. **L'ordre des maquettes** et la liste des 23. Validé le 2 décembre 2026.

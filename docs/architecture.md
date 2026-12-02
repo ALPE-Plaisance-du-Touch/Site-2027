@@ -113,6 +113,7 @@ Une seule mise en ligne, **en 2027**. Elle remplace le WordPress et reprend d'un
 | Étape | Contenu | Données sensibles |
 | --- | --- | --- |
 | Version de mise en ligne | **Vitrine** : pages, actualités, agenda, établissements, équipe, contact, back-office éditorial, reprise du contenu du WordPress, redirections des anciennes adresses. **Gestion** : familles, responsables, enfants, adhésions, années scolaires, mandats, élections, communautés et canaux ; traitement des notifications HelloAsso ; API pour les workflows externes ; écrans de gestion indispensables ; reprise des données de NocoDB | Comptes des bénévoles, messages de contact, coordonnées des parents, numéros de téléphone, enfants sans identité |
+| Première évolution mineure, juste après la mise en ligne | Écran « Forum des métiers » de l'administration : parents par métier et suivi des prises de contact. Les données sont déjà reprises à la mise en ligne et restent modifiables sur la fiche de chaque famille en attendant | Métier des parents |
 | Plus tard, non travaillé pour l'instant | Refonte du parcours d'adhésion et de réadhésion pour l'année suivante, comptabilité, listes de diffusion, outils des temps forts (bourse, forum) | Données financières, consentements d'envoi |
 
 Authentification, rôles, journal d'audit, API et MCP sont construits dès le départ : la reprise du WordPress comme celle de NocoDB passent par eux.

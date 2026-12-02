@@ -372,7 +372,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Candidat non rattaché à un responsable | 1 an après la fin de l'année de sa liste | Base actuelle |
 | Demandes et écarts des canaux | 12 mois | Base actuelle |
 | Archive des notifications HelloAsso | 12 mois après réception | Décision du 29 novembre 2026 |
-| Messages de contact | 12 mois après traitement | Proposition |
+| Messages de contact | 12 mois après traitement | Décision du 2 décembre 2026 |
 | Présence aux événements | Avec la fiche du responsable | Proposition |
 | Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Proposition |
 | Journal d'audit | 3 ans | Proposition |
