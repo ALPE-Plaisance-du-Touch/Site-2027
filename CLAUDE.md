@@ -6,13 +6,15 @@ Read before making assumptions:
 
 - `docs/architecture.md` — decisions, tiers, work packages, open questions
 - `docs/objectifs-techniques.md` — security, accessibility, performance, mobile and GDPR targets; normative
+- `docs/modele-donnees.md` — data model (editorial content and association management)
+- `docs/regles-metier-workflows.md` — business rules found in the current n8n workflows, and decisions taken
 - `docs/site-actuel.md` — inventory of the WordPress site being replaced
 
 ## Layout
 
 Two independent apps under `src/`, each with its own `package.json` and lockfile (no pnpm workspace).
 
-- `src/frontend` — Next.js 16 (App Router, Server Components), styled with CSS Modules on the design system tokens. No Tailwind.
+- `src/frontend` — Next.js 16 (App Router, Server Components). Decided styling is Tailwind configured from the design system tokens; the current scaffold still uses CSS Modules and is to be migrated when implementation starts.
 - `src/backend` — Fastify REST API. Sole owner of the database: the frontend always goes through HTTP.
 
 ## Commands
@@ -36,6 +38,8 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - Server Components by default; `"use client"` only where there is state or interaction. Public page content must be readable without JavaScript. Mobile first, 320 px minimum width.
 - Accessibility target is RGAA 4.1 / WCAG 2.1 AA, back-office included.
 - Collect no personal data without a declared purpose and a retention period.
+- Rich content is stored as structured JSON (Tiptap 3), never as raw HTML, and rendered by our own components from a closed list of block types.
+- The project is in its design phase: do not change application code until the design is validated (see `docs/architecture.md`, « Validation de la conception »).
 
 ## Design system
 
@@ -43,6 +47,6 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - Read `design-system/README.md` before any UI or copy work: it is normative (tone of voice, colour ratios, the yellow swoosh used once per page, no `backdrop-filter`, no one-sided coloured borders, sentence case).
 - Style only with the tokens from `tokens.css` and `src/frontend/src/styles/foundations.css`. No hard-coded colours, sizes or radii.
 - Several brand colours fail contrast for text on white (`--orange-500`, `--blue-500`, `--blue-600`): see the table in `docs/objectifs-techniques.md` and use the `-700` shades for text, links and filled buttons.
-- The JSX files in `design-system/components/` are visual references using inline styles and JS hover state. Reimplement them as React components styled with CSS Modules (`:hover`, `:focus-visible` in CSS, not in state), as Server Components unless they hold state.
+- The JSX files in `design-system/components/` are visual references using inline styles and JS hover state. Reimplement them as React components (`:hover`, `:focus-visible` in CSS, not in state), as Server Components unless they hold state.
 - Official logo is the 1987 one (`logo-alpe-*.png`). The "Logo 2026" exploration was rejected: do not use it.
 - UI copy is in French; code, comments and commits are in English.

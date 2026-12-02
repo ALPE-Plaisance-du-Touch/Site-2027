@@ -95,7 +95,7 @@ Ces écarts sont à remonter dans le design system (nouvelle version) plutôt qu
 
 ## Protection des données (RGPD)
 
-- **Minimisation** : on ne collecte que ce qui sert une finalité déclarée. Le palier 1 ne traite que les comptes des bénévoles et les messages de contact.
+- **Minimisation** : on ne collecte que ce qui sert une finalité déclarée. Dès sa mise en ligne, le site traite les comptes des bénévoles, les messages de contact et les données de gestion reprises de NocoDB (familles, responsables, adhésions, mandats, canaux).
 - **Aucun traceur** : ni cookie publicitaire ni mesure d'audience tierce. Le seul cookie est celui de session du back-office.
 - **Mesure d'audience** par Umami auto-hébergé : sans cookie, sans identifiant persistant, script et collecte servis depuis le domaine du site, conservation limitée à 13 mois, mention dans la politique de confidentialité avec possibilité de refus. La conformité aux conditions d'exemption de consentement de la CNIL est à vérifier avant la mise en production ; sans elle, un bandeau devient nécessaire.
 - **Aucun transfert implicite** : pas de police, de script, de carte ni de vidéo chargés depuis un tiers. Un contenu externe s'affiche derrière un clic explicite.
@@ -103,7 +103,7 @@ Ces écarts sont à remonter dans le design system (nouvelle version) plutôt qu
 - **Durées de conservation** définies par type de donnée et appliquées par une tâche de purge.
 - **Droits des personnes** : accès, rectification, effacement et export prévus dans le modèle de données dès leur création, pas ajoutés ensuite.
 - **Sous-traitants** recensés : HelloAsso (adhésion), service d'envoi d'e-mails, Google pour la connexion des bénévoles qui la choisissent.
-- **Données de mineurs** à partir du palier 2 : analyse d'impact à mener avant tout développement, accès restreint et journalisé.
+- **Enfants** : aucune identité n'est stockée. Un enfant est un rang dans la famille (« enfant 1 », « enfant 2 »), un établissement et un niveau ; ni âge ni année de naissance ne sont collectés. Ces lignes restent des données personnelles, puisqu'elles sont rattachées à une famille identifiée : accès restreint et journalisé, même durée de conservation que la famille, et vérification de la nécessité d'une analyse d'impact avant tout développement.
 - Mentions légales, politique de confidentialité et registre des traitements rédigés au lot 5. Ces pages n'existent pas sur le site actuel.
 
 ## Référencement

@@ -16,6 +16,10 @@ ALPE est l'Association Locale de Parents d'Élèves de Plaisance du Touch (loi 1
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | Vision, décisions, paliers, lots, questions ouvertes |
 | [docs/objectifs-techniques.md](docs/objectifs-techniques.md) | Cibles de sécurité, d'accessibilité, de performance, de RGPD et leur vérification |
+| [docs/modele-donnees.md](docs/modele-donnees.md) | Modèle de données du site : contenu éditorial et gestion |
+| [docs/regles-metier-workflows.md](docs/regles-metier-workflows.md) | Règles relevées dans les workflows n8n actuels, décisions prises |
+| [docs/modele-donnees-existant.md](docs/modele-donnees-existant.md) | Structure de la base NocoDB à reprendre |
+| [docs/etude-editeurs.md](docs/etude-editeurs.md) | Comparatif des éditeurs de texte riche |
 | [docs/site-actuel.md](docs/site-actuel.md) | Inventaire du WordPress à remplacer |
 | [design-system/README.md](design-system/README.md) | Charte : ton éditorial, couleurs, typographie, composants |
 

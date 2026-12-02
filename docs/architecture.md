@@ -20,6 +20,7 @@ flowchart LR
     be --> db[("PostgreSQL")]
     be -- "invalidation du cache de données par étiquette" --> fe
     be --> ext["Services externes · HelloAsso, e-mail, Google"]
+    auto["Workflows n8n"] -- "API REST · jetons" --> be
 ```
 
 Deux applications indépendantes sous `src/`, chacune avec son `package.json` et son fichier de verrouillage, déployées en conteneurs par Coolify sur le VPS de l'association.
@@ -29,25 +30,41 @@ Deux applications indépendantes sous `src/`, chacune avec son `package.json` et
 | Sujet | Décision | Raison |
 | --- | --- | --- |
 | Langage | TypeScript strict de bout en bout, pnpm | Un seul langage, typage partagé entre API et interface |
-| Frontend | Next.js (App Router, Server Components), CSS Modules sur les tokens du design system | Le site doit devenir une application de gestion ; même stack que le site DevFest, dont le back-office et les procédures sont réutilisables |
+| Frontend | Next.js (App Router, Server Components) | Le site doit devenir une application de gestion ; même stack que le site DevFest, dont le back-office et les procédures sont réutilisables |
+| Styles | Tailwind, configuré à partir des tokens du design system, qui reste la source des valeurs. Le socle actuel est en CSS Modules et sera repris à l'implémentation | Cohérence avec le site DevFest : réutiliser ses composants de back-office, raison même du choix de Next.js |
 | CSP | Par nonce, posée à chaque requête par `src/proxy.ts` | Seule voie sans `unsafe-inline` pour les scripts avec Next.js ; impose le rendu à chaque requête |
 | Backend | Fastify | Validation par schéma, OpenAPI générée depuis les routes, écosystème de plugins de sécurité |
 | Données | PostgreSQL via Prisma, possédés par le backend seul | Le frontend passe toujours par l'API : une seule porte d'entrée à sécuriser et à auditer |
 | Authentification | better-auth : lien magique par e-mail et connexion Google | Aucun mot de passe à stocker ; adapté à un bureau qui change chaque année |
-| Comptes | Créés par un administrateur, jamais par inscription libre | Le back-office n'est pas ouvert au public |
+| Comptes des bénévoles | Créés par un administrateur, jamais par inscription libre | L'administration n'est pas ouverte au public |
+| Comptes des adhérents | Dès la mise en ligne, sans formulaire d'inscription : un parent saisit son e-mail sur la page de connexion ; si l'adresse est celle d'un responsable connu de la gestion, il reçoit un lien magique et son compte est créé à cette première connexion, rattaché à sa famille. La page répond toujours la même chose, que l'adresse soit connue ou non | Aucun compte à créer à la main pour 170 familles, et rien qui révèle qui est adhérent |
+| Espace adhérent | Une page « Ma famille » dès la mise en ligne : état de l'adhésion (sans le montant payé), parents et enfants. Les parents modifient eux-mêmes leurs coordonnées et leurs enfants, sans validation par un bénévole ; chaque modification est tracée dans le journal d'audit | Autonomie des familles ; base du futur parcours de réadhésion |
+| Deux parents, deux comptes | Les deux parents accèdent à la même page, chacun avec son compte. Le parent connecté peut inviter l'autre, qui reçoit un lien de connexion ; la page affiche le compte associé à chaque parent. Tant que le parent 2 n'a pas de compte, le parent 1 peut modifier les deux fiches ; ensuite, chacun ne modifie que la sienne, et les enfants restent modifiables par les deux. Si le parent 2 n'a pas d'e-mail enregistré, l'invitation le demande d'abord ; si son adresse est déjà connue, il peut aussi se connecter seul, l'invitation sert à le prévenir | Les données de la famille appartiennent aux deux parents, mais personne ne change les coordonnées de l'autre |
+| Changement d'e-mail | Un parent qui modifie son e-mail reçoit un lien de confirmation à la nouvelle adresse ; l'ancienne reste valable pour se connecter tant qu'il n'a pas confirmé | L'e-mail est l'identifiant de connexion : une faute de frappe ne doit pas faire perdre l'accès |
 | E-mail | Serveur SMTP configuré par variables d'environnement | Aucun service imposé : Mailpit en local et en dev, serveur réel en beta et en production |
 | API | REST, décrite en OpenAPI 3.1 (`/api/openapi.json`) | Interopérabilité, base du serveur MCP |
 | MCP | Serveur MCP adossé aux mêmes routes et aux mêmes droits que l'API | Aucun chemin d'accès parallèle aux données |
 | Cache | Pages rendues à chaque requête ; ce sont les appels à l'API qui sont mis en cache côté frontend, invalidés par étiquette à chaque écriture | Conséquence de la CSP par nonce : une page en cache ne peut pas porter un nonce neuf |
-| Contenu | Saisi dans le back-office maison, texte riche assaini côté serveur | Les bénévoles publient sans passer par un développeur |
+| Contenu | Saisi dans le back-office maison par les bénévoles, stocké en **JSON structuré** (arbre de blocs) et non en HTML. Le site public le rend avec ses propres composants, en ne reconnaissant que les blocs prévus | Aucun HTML brut injecté dans une page : rien à assainir, pas de tension avec la CSP, mise en page toujours conforme au design system |
+| Éditeur | Tiptap 3 (MIT). Barre d'outils et trois blocs à écrire : encart, image avec légende, colonnes. L'API accepte aussi du Markdown, converti en JSON côté serveur, pour les reprises de contenu | Déjà connu, porté par une société, versions régulières ; voir `etude-editeurs.md` |
 | Paiement | HelloAsso reste le prestataire | Aucune donnée bancaire ne transite par le site |
+| Données de gestion | Le site devient la seule source : la base NocoDB actuelle (adhésions, familles, mandats, élections, canaux WhatsApp) est reprise puis supprimée | Un seul propriétaire des données, une seule politique de droits et de conservation ; voir `modele-donnees-existant.md` |
+| Bascule NocoDB | En une seule fois, **juste avant la mise en ligne du site** : NocoDB reste la source jusque-là, puis est éteint. Reprise par script via l'API ou par un agent IA via le MCP, comme pour le WordPress. Aucune synchronisation, aucune période de double saisie | Ne jamais avoir à maintenir deux sources en parallèle |
+| Écrans de gestion | Les vues NocoDB ne sont pas reproduites telles quelles : le back-office propose des écrans conçus pour chaque usage (suivi des adhésions, relances, composition des listes). Aucun écran pour les canaux WhatsApp à ce stade | Une vue de tableur montre des données ; un écran dédié guide une tâche |
+| Trésorerie | Le droit de marquer un règlement comme reçu se déduit du mandat de trésorier de l'année en cours, sans rôle supplémentaire | Les droits suivent les fonctions réellement exercées, qui changent chaque année |
+| Mise à jour des fiches | Quand l'e-mail du payeur est celui d'un parent de la fiche, une nouvelle adhésion met la fiche à jour directement, avec trace au journal d'audit. Dans les autres cas (famille rapprochée par un nom ou un téléphone), elle ne modifie aucun champ déjà rempli : chaque différence devient une modification proposée, à accepter ou refuser dans le back-office | On fait confiance aux adhérents, qui peuvent déjà modifier leur fiche depuis « Ma famille », et on allège le travail des bénévoles. La file ne protège plus que le cas où l'on n'est pas sûr que le payeur soit un parent de la fiche. Décidé le 1er décembre 2026 |
+| Enfants | Aucune identité : « enfant 1 », « enfant 2 »… avec l'établissement et le niveau. Ni nom, ni prénom, ni âge, ni année de naissance pour l'instant. Établissement et niveau sont proposés à la mise à jour lors de la réadhésion | Minimisation : on ne garde que ce qui sert à rattacher une famille à ses établissements |
+| Automatisation | Le site traite lui-même tout ce qu'il peut : réception des notifications HelloAsso, détection des doublons, passage d'une année scolaire à la suivante, purges de conservation. Les workflows n8n actuels servent de spécification de ces règles. n8n ne garde que ce qui doit rester hors du site, comme client de l'API authentifié par jeton ; une instance pourra être installée sur le même VPS si nécessaire | Moins de pièces à maintenir, et des règles métier testées dans le code plutôt que dispersées dans des workflows |
+| Flux d'adhésion | Inchangé à la mise en ligne : HelloAsso encaisse, les notifications sont traitées comme aujourd'hui, seule la destination change (le site au lieu de NocoDB). La refonte du parcours d'adhésion et de réadhésion pour l'année suivante n'est pas travaillée pour l'instant | Livrer d'abord, repenser le parcours ensuite |
+| Notifications HelloAsso | En deux temps. À la mise en ligne, le workflow n8n actuel est redirigé vers l'API du site. Ensuite, HelloAsso appelle le site directement, par simple changement de l'adresse de notification. Le point d'entrée du site se comporte donc comme le webhook n8n actuel : mêmes messages acceptés, mêmes réponses, même tolérance aux renvois. Trois ajouts par rapport à l'existant : un jeton dans l'adresse, l'archivage de toute notification reçue, et un contrôle a posteriori par l'API HelloAsso quand une confirmation manque | Rendre le second changement trivial : une adresse à modifier chez HelloAsso, rien d'autre |
+| WhatsApp | Hors conception pour l'instant : les règles, les écrans et les automatismes liés aux canaux restent gérés en dehors du site, dans les workflows existants. Le site a une seule obligation : **remplacer NocoDB pour ces workflows**. Il stocke donc les mêmes données (communautés, canaux, demandes, écarts) et offre par son API les lectures et écritures dont les workflows ont besoin, sans y ajouter de logique. Cette API suit le modèle du site et n'imite pas celle de NocoDB : les workflows seront adaptés | Ne pas concevoir ce qui est géré ailleurs, sans bloquer l'extinction de NocoDB |
 | Hébergement | VPS de l'association, Coolify, données en Union européenne | Maîtrise des données et des coûts |
 | Mesure d'audience | Umami auto-hébergé, sans cookie, servi depuis le domaine du site | Un conteneur sur le PostgreSQL existant, là où Plausible exige ClickHouse ; aucune requête tierce |
 | Environnements | Même fonctionnement que le site DevFest : production, beta, dev personnel, local | Voir « Environnements et branches » |
 
 Points repris du site DevFest Toulouse : séparation frontend / backend, backend seul propriétaire de la base, invalidation à la demande, rôle explicite à la création d'un compte, objectifs mesurés en intégration continue.
 
-Écarts assumés : CSP par nonce là où le DevFest autorise `unsafe-inline`, donc pas de cache de pages entières ; CSS Modules au lieu de Tailwind ; site en français uniquement ; pas d'historique d'éditions.
+Écarts assumés : CSP par nonce là où le DevFest autorise `unsafe-inline`, donc pas de cache de pages entières ; contenu stocké en JSON là où le DevFest stocke du HTML ; site en français uniquement ; pas d'historique d'éditions.
 
 Astro a été essayé puis écarté : meilleur pour une vitrine seule (aucun JavaScript côté visiteur), moins adapté à un back-office riche et sans réutilisation possible du DevFest.
 
@@ -59,7 +76,7 @@ Cinq niveaux, volontairement simples pour démarrer. Chaque niveau inclut les dr
 | --- | --- | --- |
 | Anonyme | Visiteur non connecté | Lit le contenu publié |
 | Lecteur | Compte connecté sans droit particulier | Lit le contenu réservé aux comptes connectés |
-| Adhérent | Famille à jour de cotisation | Accède aux contenus et services réservés aux adhérents (palier 2) |
+| Adhérent | Famille à jour de cotisation | Accède aux contenus et services réservés aux adhérents |
 | Éditeur | Bénévole qui publie | Crée, modifie et publie le contenu depuis le back-office |
 | Admin technique | Responsable du site | Gère les comptes, les rôles, les réglages et consulte le journal d'audit |
 
@@ -89,23 +106,30 @@ Repris du site DevFest Toulouse.
 - Sauvegarde chiffrée de la base de production chaque nuit, copiée hors du VPS, et avant toute mise en production qui migre le schéma.
 - Version exposée par `/api/health`, pour vérifier ce qui tourne après un déploiement.
 
-## Paliers
+## Périmètre et échéance
 
-| Palier | Contenu | Données sensibles |
+Une seule mise en ligne, **en 2027**. Elle remplace le WordPress et reprend d'un coup tout ce qui vit aujourd'hui dans NocoDB, qui est éteint ce jour-là.
+
+| Étape | Contenu | Données sensibles |
 | --- | --- | --- |
-| 1. Vitrine | Pages, actualités, agenda, établissements, équipe, contact, back-office, import du WordPress, redirections des anciennes adresses | Comptes des bénévoles, messages de contact |
-| 2. Adhésions | Familles adhérentes, rapprochement avec HelloAsso, reçus, relances | Parents et enfants : données de mineurs |
-| 3. Gestion | Comptabilité, listes de diffusion, outils des temps forts (bourse, forum) | Données financières, consentements d'envoi |
+| Version de mise en ligne | **Vitrine** : pages, actualités, agenda, établissements, équipe, contact, back-office éditorial, reprise du contenu du WordPress, redirections des anciennes adresses. **Gestion** : familles, responsables, enfants, adhésions, années scolaires, mandats, élections, communautés et canaux ; traitement des notifications HelloAsso ; API pour les workflows externes ; écrans de gestion indispensables ; reprise des données de NocoDB | Comptes des bénévoles, messages de contact, coordonnées des parents, numéros de téléphone, enfants sans identité |
+| Plus tard, non travaillé pour l'instant | Refonte du parcours d'adhésion et de réadhésion pour l'année suivante, comptabilité, listes de diffusion, outils des temps forts (bourse, forum) | Données financières, consentements d'envoi |
 
-Le palier 1 pose les fondations des suivants : authentification, rôles, journal d'audit, API et MCP sont construits dès le départ pour ne pas être rajoutés après coup.
+Authentification, rôles, journal d'audit, API et MCP sont construits dès le départ : la reprise du WordPress comme celle de NocoDB passent par eux.
 
-## Lots du palier 1
+## Validation de la conception
+
+La conception n'est considérée comme terminée qu'après une étape de **maquettes validées** : les écrans du site public et du back-office sont présentés sous forme d'artefacts Claude, à partir du design system, et validés un par un avant tout développement d'interface.
+
+## Lots
 
 1. **Fondations** — base de données, authentification, rôles, journal d'audit, intégration continue, déploiement sur un environnement de recette.
-2. **Contenu** — modèle de données éditorial, API et back-office des pages, actualités, événements, établissements, équipe ; médiathèque.
-3. **Site public** — composants du design system, gabarits de pages, navigation, agenda avec export iCalendar, recherche, formulaire de contact.
-4. **Migration** — script d'import depuis l'API REST de WordPress, reprise des images, redirections 301.
-5. **Mise en production** — pages légales, audits (sécurité, accessibilité, performance), bascule du domaine.
+2. **Référentiel** — années scolaires, établissements, mandats : communs au site public et à la gestion.
+3. **Contenu** — modèle de données éditorial, API et back-office des pages, actualités, événements ; médiathèque.
+4. **Site public** — composants du design system, gabarits de pages, navigation, agenda avec export iCalendar, recherche, formulaire de contact.
+5. **Gestion** — familles, responsables, enfants, adhésions, élections, canaux ; traitement des notifications HelloAsso ; API des workflows externes ; écrans de gestion ; purges de conservation.
+6. **Reprises** — contenu du WordPress et données de NocoDB, par un agent IA au moyen de scripts ponctuels ou du serveur MCP, et non par une fonctionnalité d'import du produit. Les redirections 301 des anciennes adresses restent, elles, une fonctionnalité du site.
+7. **Mise en production** — pages légales, audits (sécurité, accessibilité, performance), bascule du domaine et extinction de NocoDB.
 
 ## État actuel
 
@@ -115,5 +139,9 @@ Le palier 1 pose les fondations des suivants : authentification, rôles, journal
 
 ## Questions ouvertes
 
+- Les neuf points à valider de `modele-donnees.md`.
+- Date visée en 2027, et événement qui la fixe s'il y en a un.
+- Contrat exact du webhook n8n qui reçoit HelloAsso (messages, réponses, contrôles d'authenticité), à relever dans le workflow.
 - Noms de domaine de la beta et du dev personnel (par analogie avec le DevFest : `beta.site.alpe-plaisance.org` et `dev-j.site.alpe-plaisance.org`).
 - Portée exacte du rôle Lecteur : quels contenus sont réservés aux comptes connectés sans être réservés aux adhérents ?
+- Écrans de gestion : lesquels sont indispensables le jour de la bascule, lesquels peuvent attendre ?

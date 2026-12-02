@@ -54,4 +54,4 @@ Adresses par rôle (président, trésorier, secrétaire, communication, site web
 - Pied de page : copyright 2022.
 - Agenda : un événement passé reste affiché comme à venir.
 - Bannière cookies sans choix réel (bouton « OK » seul).
-- Nom du lycée : « Françoise » sur le site, « Dissart-Françoise » dans le design system — à trancher.
+- Nom du lycée : « Françoise » sur le site ; le nom complet est « Lycée Polyvalent Marie-Louise Dissard-Françoise ».
