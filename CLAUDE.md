@@ -43,10 +43,10 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 
 ## Design system
 
-- `design-system/` is a frozen copy of the "ALPE Design System" artifact (v1.1). Never edit it by hand; resync it from the artifact.
+- `design-system/` is a frozen copy of the "ALPE Design System" artifact (v1.2). Never edit it by hand; resync it from the artifact.
 - Read `design-system/README.md` before any UI or copy work: it is normative (tone of voice, colour ratios, the yellow swoosh used once per page, no `backdrop-filter`, no one-sided coloured borders, sentence case).
 - Style only with the tokens from `tokens.css` and `src/frontend/src/styles/foundations.css`. No hard-coded colours, sizes or radii.
-- Several brand colours fail contrast for text on white (`--orange-500`, `--blue-500`, `--blue-600`): see the table in `docs/objectifs-techniques.md` and use the `-700` shades for text, links and filled buttons.
+- The brand shades `--blue-500`, `--blue-600`, `--orange-500` and `--orange-600` fail contrast for text on white. Since v1.2 the semantic tokens are compliant: use `--brand-primary`, `--brand-secondary`, `--text-link`, `--text-accent`, `--text-muted` and the `-fg` tokens, never those raw shades, for text, links and filled buttons (table in `docs/objectifs-techniques.md`).
 - The JSX files in `design-system/components/` are visual references using inline styles and JS hover state. Reimplement them as React components (`:hover`, `:focus-visible` in CSS, not in state), as Server Components unless they hold state.
 - Official logo is the 1987 one (`logo-alpe-*.png`). The "Logo 2026" exploration was rejected: do not use it.
 - UI copy is in French; code, comments and commits are in English.

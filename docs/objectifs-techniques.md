@@ -53,20 +53,26 @@ Ratios calculés sur fond blanc, à partir des valeurs de `tokens.css` :
 | `--orange-500` | 2,67 | non | non |
 | `--orange-600` | 3,36 | non | oui |
 | `--orange-700` | 4,79 | oui | oui |
+| `--orange-800` | 7,25 | oui | oui |
 | `--blue-500` | 3,03 | non | oui, de justesse |
 | `--blue-600` | 4,16 | non | oui |
 | `--blue-700` | 5,98 | oui | oui |
 | `--blue-800` | 8,82 | oui | oui |
 | `--grey-500` | 4,53 | oui, de justesse | oui |
+| `--grey-600` | 7,05 | oui | oui |
 
-Conséquences pour le site :
+Ces écarts ont été corrigés dans le design system lui-même, en version 1.2 (3 décembre 2026) : les alias sémantiques pointent vers des teintes conformes, et le site n'a plus de substitution locale à faire.
 
-- **Boutons** : un libellé blanc sur `--blue-500` (3,03) ou sur `--orange-500` (2,67) ne passe pas en texte de 14 px. Les boutons pleins prendront `--blue-700` et `--orange-700` comme fond, ou un libellé foncé.
-- **Liens** : `--text-link` vaut `--blue-600` (4,16), insuffisant dans un paragraphe. Les liens prendront `--blue-700`.
-- **Sur-titres et accents orange** : `--orange-700` pour tout texte, `--orange-500` réservé aux aplats sans texte et aux filets.
+- **Boutons** : `--brand-primary` vaut `--blue-700` (libellé blanc à 5,98) et `--brand-secondary` vaut `--orange-700` (4,79).
+- **Liens** : `--text-link` vaut `--blue-700` ; au survol, `--text-link-hover` vaut `--orange-800`.
+- **Texte orange** (sur-titres, pastilles) : `--text-accent`, soit `--orange-800`. `--orange-700` passe sur blanc mais descend à 4,45 sur `--grey-50`.
+- **Texte secondaire** : `--text-muted` vaut `--grey-600` ; `--text-subtle` vaut `--grey-500` et ne s'emploie que sur fond blanc.
+- **États** : `--success-fg`, `--warning-fg` et `--danger-fg` pointent vers des teintes `-700` ajoutées pour cela (5,9:1 au moins sur leur fond).
+- **Focus** : `--shadow-focus` est un liseré blanc de 2 px suivi d'un anneau `--blue-700` plein de 3 px, au lieu d'un anneau à 35 % d'opacité.
+- `--blue-500` et `--orange-500` restent les couleurs de marque, pour les aplats sans texte courant, les filets et le print. Sur un aplat `--surface-brand`, seul un titre blanc de 24 px ou plus est admis.
 - Le jaune ne porte jamais d'information, ce que le design system impose déjà.
 
-Ces écarts sont à remonter dans le design system (nouvelle version) plutôt qu'à corriger localement : en attendant, le site applique les substitutions ci-dessus par des alias dans `foundations.css`.
+Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600` pour du texte, un lien ou un fond de bouton ; passer par les alias ci-dessus.
 
 ## Performance
 

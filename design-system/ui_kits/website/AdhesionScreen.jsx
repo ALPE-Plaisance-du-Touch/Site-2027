@@ -22,7 +22,7 @@ function AdhesionScreen() {
               <Input label="Adresse e-mail" type="email" icon="fa-solid fa-envelope" required hint="Nous ne diffusons jamais votre adresse." />
               <Input label="Téléphone" icon="fa-solid fa-phone" placeholder="06 00 00 00 00" />
               <Select label="Établissement principal" placeholder="Choisissez…" value={ecole} onChange={(e) => setEcole(e.target.value)}
-                options={['Le Blé en Herbe', 'La Rivière (maternelle)', 'Marcel Pagnol (maternelle)', 'Pauline Kergomard', 'Trois Pommes', 'Alphonse Daudet', 'Jacques Prévert', 'La Rivière (élémentaire)', 'Marcel Pagnol (élémentaire)', 'Jules Verne', 'Galilée', 'Dissart-Françoise']} />
+                options={['Le Blé en Herbe', 'La Rivière (maternelle)', 'Marcel Pagnol (maternelle)', 'Pauline Kergomard', 'Trois Pommes', 'Alphonse Daudet', 'Jacques Prévert', 'La Rivière (élémentaire)', 'Marcel Pagnol (élémentaire)', 'Jules Verne', 'Galilée', 'Dissard-Françoise']} />
               <Input label="Nombre d'enfants scolarisés" type="number" defaultValue="2" />
               <div style={{ gridColumn: '1 / -1' }}>
                 <Radio name="paiement" legend="Règlement de la cotisation" inline options={['Chèque', 'Espèces', 'Virement']} value={paiement} onChange={setPaiement} />

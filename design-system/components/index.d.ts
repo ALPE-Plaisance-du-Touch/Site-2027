@@ -34,6 +34,22 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 }
 export function IconButton(props: IconButtonProps): JSX.Element;
 
+/**
+ * Portrait rond d'une personne (membre du bureau, parent élu, bénévole).
+ * Sans photo, ou si elle ne se charge pas, l'initiale du prénom sur aplat bleu profond.
+ */
+export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** Prénom puis nom : l'initiale affichée est la première lettre */
+  name: string;
+  /** URL de la photo, recadrée en carré */
+  src?: string;
+  /** sm 32px · md 44px (défaut) · lg 72px · xl 96px */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Nom lu par les lecteurs d'écran. À omettre quand le nom est écrit à côté : l'Avatar est alors décoratif */
+  label?: string;
+}
+export function Avatar(props: AvatarProps): JSX.Element;
+
 /** Pastille d'état en capitales (« COMPLET », « NOUVEAU », « MATERNELLE »). Libellé de 1–2 mots. */
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: 'blue' | 'orange' | 'yellow' | 'neutral' | 'success' | 'warning' | 'danger' | 'solid';

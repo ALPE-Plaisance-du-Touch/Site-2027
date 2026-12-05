@@ -392,7 +392,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 - Messages de contact concernant un établissement acheminés aux adresses de sa liste ALPE.
 - Archive annuelle anonymisée générée fin juin.
 - Type « Primaire » conservé, pour une école qui réunit maternelle et élémentaire.
-- Le lycée s'appelle « Lycée Polyvalent Marie-Louise Dissard-Françoise ». Le design system écrit « Dissart » avec un t : faute à corriger à sa prochaine version.
+- Le lycée s'appelle « Lycée Polyvalent Marie-Louise Dissard-Françoise ». Le design system écrivait « Dissart » avec un t : corrigé dans sa version 1.2.
 
 ## Points encore ouverts
 

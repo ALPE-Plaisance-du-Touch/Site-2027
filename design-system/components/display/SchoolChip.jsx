@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 const alpeSchoolLevels = {
-  maternelle: { label: 'Maternelle', bg: 'var(--surface-secondary-soft)', fg: 'var(--orange-700)' },
+  maternelle: { label: 'Maternelle', bg: 'var(--surface-secondary-soft)', fg: 'var(--text-accent)' },
   elementaire: { label: 'Élémentaire', bg: 'var(--surface-brand-soft)', fg: 'var(--blue-700)' },
   college: { label: 'Collège', bg: 'var(--yellow-300)', fg: 'var(--grey-800)' },
   lycee: { label: 'Lycée', bg: 'var(--grey-100)', fg: 'var(--grey-700)' },

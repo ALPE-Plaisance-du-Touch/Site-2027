@@ -47,7 +47,7 @@ function AssociationScreen() {
           <StatTile tone="orange" value="1987" label="année de dépôt des statuts" />
         </div>
         <Card muted style={{ marginTop: 'var(--space-8)', display: 'flex', gap: 'var(--space-5)', alignItems: 'center' }}>
-          <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--surface-brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue-300)', fontSize: 10, fontWeight: 700, textAlign: 'center', flex: '0 0 auto' }}>PHOTO</div>
+          <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--surface-brand-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue-700)', fontSize: 10, fontWeight: 700, textAlign: 'center', flex: '0 0 auto' }}>PHOTO</div>
           <div>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--text-heading)' }}>Charlotte Watier</div>
             <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>Présidente du conseil d'administration</div>

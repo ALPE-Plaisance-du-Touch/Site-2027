@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 const alpeButtonPalette = {
   primary: { bg: 'var(--brand-primary)', hover: 'var(--brand-primary-hover)', active: 'var(--brand-primary-active)', fg: 'var(--text-on-brand)', border: 'transparent' },
   secondary: { bg: 'var(--brand-secondary)', hover: 'var(--brand-secondary-hover)', active: 'var(--brand-secondary-active)', fg: 'var(--text-on-brand)', border: 'transparent' },
-  outline: { bg: 'transparent', hover: 'var(--surface-brand-soft)', active: 'var(--blue-100)', fg: 'var(--blue-600)', border: 'var(--brand-primary)' },
-  ghost: { bg: 'transparent', hover: 'var(--surface-brand-soft)', active: 'var(--blue-100)', fg: 'var(--blue-600)', border: 'transparent' },
+  outline: { bg: 'transparent', hover: 'var(--surface-brand-soft)', active: 'var(--blue-100)', fg: 'var(--blue-700)', border: 'var(--brand-primary)' },
+  ghost: { bg: 'transparent', hover: 'var(--surface-brand-soft)', active: 'var(--blue-100)', fg: 'var(--blue-700)', border: 'transparent' },
   inverse: { bg: 'var(--white)', hover: 'var(--blue-50)', active: 'var(--blue-100)', fg: 'var(--blue-700)', border: 'transparent' },
 };
 

@@ -13,7 +13,7 @@ Douze établissements couverts, de la petite section à la terminale :
 | Maternelles (5) | Le Blé en Herbe, La Rivière, Marcel Pagnol, Pauline Kergomard, Trois Pommes |
 | Élémentaires (4) | Alphonse Daudet, Jacques Prévert, La Rivière, Marcel Pagnol |
 | Collèges (2) | Jules Verne, Galilée (La Salvetat) |
-| Lycée (1) | Dissart-Françoise (Tournefeuille) |
+| Lycée (1) | Dissard-Françoise (Tournefeuille) |
 
 **Identité revendiquée :** LOCALE · INDÉPENDANTE et AUTONOME · APOLITIQUE. Fil directeur : « le bien-être de l'élève ».
 
@@ -67,12 +67,25 @@ Trois couleurs de marque, échantillonnées dans le logo. Elles suffisent — la
 
 | Rôle | Token | Hex | Usage |
 | --- | --- | --- | --- |
-| Primaire | `--blue-500` | `#00A0D0` | Structure, titres, boutons principaux, liens, aplats de section |
-| Secondaire | `--orange-500` | `#F08040` | Appels à l'action, temps forts, accents chauds, survol de lien |
+| Primaire | `--blue-500` | `#00A0D0` | Couleur de marque : aplats, filets, bandeaux, tout le print. À l'écran, boutons et liens prennent `--blue-700` (voir Contraste) |
+| Secondaire | `--orange-500` | `#F08040` | Couleur de marque : temps forts, accents chauds, date et lieu en print. À l'écran, le bouton d'action principale prend `--orange-700` |
 | Accent | `--yellow-500` | `#FFE000` | **Jamais du texte, jamais un fond de bloc.** Uniquement le « swoosh » : soulignement, filet, pastille, trait de séparation |
 | Encre | `--blue-800` `#005070` | | Titres longs et texte sur fond clair quand le bleu 500 manque de contraste |
 
 Ratio d'emploi visé : **bleu 70 % / orange 25 % / jaune 5 %**. Deux couleurs de fond maximum par support. Les neutres sont légèrement froids pour cohabiter avec le bleu (`--grey-50` `#F4F7F9` est le gris de fond de référence).
+
+**Contraste à l'écran (depuis la v1.2).** Les trois couleurs du logo restent la marque, mais elles sont trop claires pour porter du texte : le blanc sur `--blue-500` fait 3,0:1 et sur `--orange-500` 2,7:1, quand le RGAA demande 4,5:1. À l'écran, les alias sémantiques pointent donc vers des teintes plus foncées de la même famille :
+
+| Usage | Token | Teinte | Contraste |
+| --- | --- | --- | --- |
+| Bouton plein, contrôle coché, onglet actif | `--brand-primary` | `--blue-700` | blanc à 6,0:1 |
+| Bouton de l'action principale | `--brand-secondary` | `--orange-700` | blanc à 4,8:1 |
+| Lien | `--text-link` | `--blue-700` | 6,0:1 sur blanc |
+| Texte orange (sur-titre, pastille), lien survolé | `--text-accent`, `--text-link-hover` | `--orange-800` | 7,3:1 sur blanc |
+| Texte secondaire | `--text-muted` | `--grey-600` | 7,1:1 sur blanc |
+| Succès, alerte, erreur | `--success-fg`, `--warning-fg`, `--danger-fg` | `--green-700`, `--amber-700`, `--red-700` | 5,9:1 au moins sur leur fond |
+
+`--blue-500` et `--orange-500` ne servent plus qu'aux aplats sans texte courant, aux filets et au print, qui n'est pas concerné : une affiche garde le bleu et l'orange du logo. Sur un aplat `--surface-brand` (bleu 500), on ne pose qu'un titre blanc de 24 px ou plus ; pour du texte courant sur fond bleu, prendre `--surface-inverse` (bleu 800).
 
 ### Typographie
 Le logo combine deux caractères : un **rond géométrique à contour** pour « ALPE » et un **humaniste amical** pour la ligne descriptive. Aucun binaire fourni → substitutions Google Fonts, à valider :
@@ -94,7 +107,7 @@ Ombres douces et **teintées de bleu profond** (`rgba(3,59,83,·)`), jamais de n
 ### Fonds et motifs
 1. Blanc, par défaut.
 2. `--grey-50`, pour alterner les sections.
-3. Aplat bleu `--blue-500` ou bleu profond `--blue-800`, pour une section d'appel à l'action ou un bandeau print.
+3. Aplat bleu profond `--blue-800` pour une section d'appel à l'action à l'écran ; aplat bleu `--blue-500` pour un bandeau print ou un bandeau d'écran qui ne porte qu'un grand titre.
 4. **Le swoosh jaune** : une courbe unique, ample, passant derrière un titre ou un bloc — c'est le seul ornement graphique de la marque, directement issu du logo. À utiliser une fois par support, pas plus.
 
 Pas de dégradé multicolore, pas de dégradé violet-bleu, pas de texture, pas de grain, pas de motif répété. L'imagerie est **photographique et documentaire** : photos réelles d'événements (bourse, forum, stands), lumière naturelle, tonalité chaude, cadrage large sur les groupes. Pas d'illustration vectorielle, pas de banque d'images corporate. Aucune illustration de marque n'existe hors du logo.
@@ -103,9 +116,9 @@ Pas de dégradé multicolore, pas de dégradé violet-bleu, pas de texture, pas 
 Discret et utile. Entrées en fondu + translation 8px vers le haut, `--duration-base` (220 ms), `--ease-out`. Survols en `--duration-fast` (150 ms). `--ease-soft-back` réservé à une confirmation (badge d'inscription validée). Pas de parallaxe, pas d'apparition au défilement en cascade sur toute une page, pas de rebond décoratif. Respecter `prefers-reduced-motion`.
 
 ### États
-- **Survol** — boutons pleins : couleur d'un cran plus foncée (`-600`) ; boutons fantômes : fond `--surface-brand-soft` ; cartes : ombre + `translateY(-2px)` ; liens : passage au **orange** avec soulignement 1px.
-- **Pression** — `scale(var(--press-scale))` = 0.98 + couleur `-700`. Pas de déplacement vers le bas.
-- **Focus** — jamais supprimé : `--shadow-focus` (anneau bleu 3px, 35 % d'opacité). Anneau orange sur les surfaces bleues.
+- **Survol** — boutons pleins : couleur d'un cran plus foncée (`-800`) ; boutons fantômes : fond `--surface-brand-soft` ; cartes : ombre + `translateY(-2px)` ; liens : passage au **orange** avec soulignement 1px.
+- **Pression** — `scale(var(--press-scale))` = 0.98 + couleur `-900`. Pas de déplacement vers le bas.
+- **Focus** — jamais supprimé : `--shadow-focus`, un liseré blanc de 2px puis un anneau plein `--blue-700` de 3px. Sur les surfaces bleues, `--shadow-focus-orange` : même liseré blanc, anneau orange.
 - **Désactivé** — opacité 0.45, `cursor: not-allowed`, aucune ombre.
 - **Sélectionné / actif** — pastille pleine dans la couleur de marque, texte blanc.
 
@@ -225,7 +238,7 @@ Le logo de 1987 est remplacé par la refonte validée le 25 juillet 2026. Tous l
 - `components/` — primitives React : `bundle.js` (compilé), `index.d.ts`, et par composant `<Composant>/README.md`, `<Composant>.d.ts` et `preview.html`. Sources :
   - `actions/` — `Button`, `IconButton`
   - `forms/` — `Input`, `Select`, `Checkbox`, `Radio`, `Switch`
-  - `display/` — `Card`, `Badge`, `Tag`, `StatTile`, `SectionTitle`, `EventCard`, `SchoolChip`, `Swoosh`
+  - `display/` — `Avatar`, `Card`, `Badge`, `Tag`, `StatTile`, `SectionTitle`, `EventCard`, `SchoolChip`, `Swoosh`
   - `navigation/` — `Tabs`, `Breadcrumb`
   - `feedback/` — `Dialog`, `Toast`, `Tooltip`, `Callout`
 - `ui_kits/website/` — recréation du site alpe-plaisance.org (accueil, association, bourse, adhésion).
@@ -234,4 +247,4 @@ Le logo de 1987 est remplacé par la refonte validée le 25 juillet 2026. Tous l
 - `assets/notes/SKILL.from-standalone.md` — enveloppe Agent Skill (téléchargeable pour Claude Code).
 
 ### Additions volontaires
-Aucune source ne définissait d'inventaire de composants (site sous thème générique, pas de Figma, pas de code). Le jeu de primitives est donc un **jeu standard** dimensionné aux besoins réels de l'association, plus quatre pièces spécifiques à ALPE : `EventCard` (bourse / forum), `StatTile` (chiffres clés), `SchoolChip` (les 12 établissements), `Swoosh` (le trait jaune du logo).
+Aucune source ne définissait d'inventaire de composants (site sous thème générique, pas de Figma, pas de code). Le jeu de primitives est donc un **jeu standard** dimensionné aux besoins réels de l'association, plus quatre pièces spécifiques à ALPE : `EventCard` (bourse / forum), `StatTile` (chiffres clés), `SchoolChip` (les 12 établissements), `Swoosh` (le trait jaune du logo). `Avatar` (portrait ou initiale du prénom) a été ajouté en v1.2 pour la page de l'équipe du site.

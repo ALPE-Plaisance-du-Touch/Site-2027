@@ -16,7 +16,7 @@ export function IconButton({ icon, label, variant = 'ghost', size = 'md', disabl
       onMouseDown={() => setPress(true)} onMouseUp={() => setPress(false)}
       style={{ width: d, height: d, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         fontSize: size === 'sm' ? 14 : size === 'lg' ? 20 : 16,
-        color: solid ? 'var(--text-on-brand)' : 'var(--blue-600)',
+        color: solid ? 'var(--text-on-brand)' : 'var(--blue-700)',
         background: hover && !disabled ? hoverBg : base,
         border: variant === 'outline' ? '2px solid var(--brand-primary)' : '2px solid transparent',
         borderRadius: 'var(--radius-circle)', cursor: disabled ? 'not-allowed' : 'pointer',

@@ -2,7 +2,7 @@ import React from 'react';
 
 const alpeBadgeTones = {
   blue: { bg: 'var(--surface-brand-soft)', fg: 'var(--blue-700)' },
-  orange: { bg: 'var(--surface-secondary-soft)', fg: 'var(--orange-700)' },
+  orange: { bg: 'var(--surface-secondary-soft)', fg: 'var(--text-accent)' },
   yellow: { bg: 'var(--yellow-300)', fg: 'var(--grey-800)' },
   neutral: { bg: 'var(--grey-100)', fg: 'var(--grey-700)' },
   success: { bg: 'var(--success-bg)', fg: 'var(--success-fg)' },

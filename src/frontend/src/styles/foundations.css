@@ -1,6 +1,6 @@
 /*
  * Foundations that tokens.css does not declare: type scale, motion, component defaults, base elements.
- * Ported from design-system/components/bundle.css (v1.1), minus its Google Fonts CDN import:
+ * Ported from design-system/components/bundle.css (v1.2), minus its Google Fonts CDN import:
  * fonts are self-hosted by next/font (see src/app/fonts.ts).
  */
 
@@ -9,15 +9,6 @@
   --font-display: var(--font-baloo), var(--font-quicksand), system-ui, sans-serif;
   --font-heading: var(--font-quicksand), var(--font-baloo), system-ui, sans-serif;
   --font-body: var(--font-nunito), system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  /*
-   * Accessible aliases: the brand -500 and -600 shades fail WCAG AA for text on white.
-   * See docs/objectifs-techniques.md; to be folded back into the design system.
-   */
-  --text-link: var(--blue-700);
-  --text-accent: var(--orange-700);
-  --action-primary-bg: var(--blue-700);
-  --action-secondary-bg: var(--orange-700);
 
   --text-3xs: 0.6875rem;
   --text-2xs: 0.75rem;

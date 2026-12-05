@@ -5,7 +5,7 @@ Recréation cliquable de **https://alpe-plaisance.org/**.
 ## Ce qui vient de la source
 - **Architecture d'information exacte** : barre supérieure (réseaux à gauche, Actualités / Événements / Contact, « Se connecter »), en-tête logo + menu déroulant à 4 entrées (L'association, Les établissements, Nos actions, Adhésion) + loupe de recherche, pied de page à 3 colonnes (« Accès rapide », « Légal », « Restons en contact ») et mention « © 2022. Site web par Julien DEL RIO. »
 - **Copie réelle** reprise des pages `/lassociation/` et `/nos-actions/bourse-aux-vetements/` (valeurs LOCALE / INDÉPENDANTE / APOLITIQUE, chiffres, horaires, avertissement « créneaux complets », signature « L'Équipe Bourse ALPE »).
-- Les douze établissements, avec les villes hors Plaisance (Galilée à La Salvetat, Dissart-Françoise à Tournefeuille).
+- Les douze établissements, avec les villes hors Plaisance (Galilée à La Salvetat, Dissard-Françoise à Tournefeuille).
 
 ## Ce qui a été reconstruit
 Le site en production tourne sous un **thème Avada génériqu**e : sa mise en page n'exprime pas la marque (pas de couleurs ALPE hors logo, typographie par défaut du thème). Les écrans ici appliquent les fondations reconstruites du design system (bleu / orange / jaune, Baloo 2 + Quicksand + Nunito, rayons généreux, ombres bleutées) **à l'architecture réelle du site**. C'est une proposition de refonte cohérente avec la marque, pas une copie pixel du thème.

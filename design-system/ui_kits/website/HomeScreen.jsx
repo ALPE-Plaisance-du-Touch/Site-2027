@@ -7,7 +7,7 @@ const ALPE_SCHOOLS = [
   { name: 'Trois Pommes', level: 'maternelle' }, { name: 'Alphonse Daudet', level: 'elementaire' },
   { name: 'Jacques Prévert', level: 'elementaire' }, { name: 'La Rivière', level: 'elementaire' },
   { name: 'Marcel Pagnol', level: 'elementaire' }, { name: 'Jules Verne', level: 'college' },
-  { name: 'Galilée', level: 'college', city: 'La Salvetat' }, { name: 'Dissart-Françoise', level: 'lycee', city: 'Tournefeuille' },
+  { name: 'Galilée', level: 'college', city: 'La Salvetat' }, { name: 'Dissard-Françoise', level: 'lycee', city: 'Tournefeuille' },
 ];
 
 function Hero({ go }) {
@@ -36,7 +36,7 @@ function Hero({ go }) {
           <div style={{ position: 'relative', background: 'var(--surface-brand-soft)', borderRadius: 'var(--radius-2xl)', aspectRatio: '4 / 3', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'var(--space-8)' }}>
             <div>
               <img src="../../assets/logo-alpe-mark.png" alt="" style={{ width: 190, opacity: 0.9 }} />
-              <div style={{ marginTop: 'var(--space-4)', fontSize: 'var(--text-2xs)', fontWeight: 700, letterSpacing: 'var(--tracking-wide)', textTransform: 'uppercase', color: 'var(--blue-400)' }}>
+              <div style={{ marginTop: 'var(--space-4)', fontSize: 'var(--text-2xs)', fontWeight: 700, letterSpacing: 'var(--tracking-wide)', textTransform: 'uppercase', color: 'var(--blue-700)' }}>
                 Emplacement photo — bourse ou forum
               </div>
               <div style={{ fontSize: 'var(--text-2xs)', color: 'var(--text-subtle)', marginTop: 6 }}>Aucune photothèque fournie</div>
@@ -132,7 +132,7 @@ function JoinBand({ go }) {
   const { Container } = window;
   return (
     <Container>
-      <div style={{ position: 'relative', background: 'var(--surface-brand)', borderRadius: 'var(--radius-2xl)', padding: 'var(--space-16) var(--space-12)', overflow: 'hidden', textAlign: 'center' }}>
+      <div style={{ position: 'relative', background: 'var(--surface-inverse)', borderRadius: 'var(--radius-2xl)', padding: 'var(--space-16) var(--space-12)', overflow: 'hidden', textAlign: 'center' }}>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: -10, opacity: 0.5 }}><Swoosh height={120} thickness={12} /></div>
         <div style={{ position: 'relative' }}>
           <SectionTitle inverse align="center" title="10 € par famille, et vous comptez dans les décisions" lead="La cotisation et les bourses sont nos seules ressources : aucune subvention, aucune fédération, aucune consigne venue d'ailleurs." style={{ margin: '0 auto' }} />
