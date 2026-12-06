@@ -29,7 +29,7 @@ ALPE est l'Association Locale de Parents d'Élèves de Plaisance du Touch (loi 1
 | --- | --- |
 | `src/frontend/` | Site public et back-office : Next.js (App Router) |
 | `src/backend/` | API REST : Fastify, description OpenAPI |
-| `design-system/` | Copie figée du design system ALPE (v1.1) : tokens, sources des composants, kit UI, logos |
+| `design-system/` | Copie figée du design system ALPE (v1.2) : tokens, sources des composants, kit UI, logos |
 | `docs/` | Documents de conception |
 
 Les deux applications sont indépendantes : chacune a son `package.json` et son fichier de verrouillage.
