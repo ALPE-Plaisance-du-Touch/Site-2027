@@ -50,3 +50,15 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - The JSX files in `design-system/components/` are visual references using inline styles and JS hover state. Reimplement them as React components (`:hover`, `:focus-visible` in CSS, not in state), as Server Components unless they hold state.
 - Official logo is the 1987 one (`logo-alpe-*.png`). The "Logo 2026" redesign is a proposal still under review, not adopted: do not use it.
 - UI copy is in French; code, comments and commits are in English.
+
+<!-- aidd_project_memory:start -->
+
+@aidd_docs/memory/architecture.md
+@aidd_docs/memory/codebase-map.md
+@aidd_docs/memory/coding-assertions.md
+@aidd_docs/memory/ecosystem.md
+@aidd_docs/memory/project-brief.md
+@aidd_docs/memory/testing.md
+@aidd_docs/memory/vcs.md
+
+<!-- aidd_project_memory:end -->
