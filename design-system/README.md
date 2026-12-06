@@ -192,8 +192,6 @@ PDF/X-1a, polices incorporées ou vectorisées, une page par support, traits de 
 - **Caractères unicode** comme icônes : `→` autorisé dans les liens « En savoir plus → ». Rien d'autre.
 
 ### `assets/`
-| Fichier | Description |
-| --- | --- |
 **Logo officiel — en vigueur** (logo historique de 1987)
 
 | Fichier | Description |
@@ -206,14 +204,11 @@ PDF/X-1a, polices incorporées ou vectorisées, une page par support, traits de 
 
 **Dette** : pas de vectoriel, ni de variante monochrome ou fond foncé — à demander à l'association.
 
-**Piste « Logo 2026 » — brouillon, NON RETENUE**
+**Proposition « Logo 2026 » — à l'étude, pas en vigueur**
 
-Une refonte a été explorée en juillet 2026 puis écartée. Ses fichiers restent dans `assets/` (`logo-v2-*.svg`, `logo-alpe-v2-*.png`) et sa carte dans l'onglet **Brouillons**, uniquement pour le suivi. **Ne pas les utiliser** : aucun composant, gabarit ni support ne doit y faire référence. Détail dans `versions.md`.
+Une refonte du logo a été proposée en juillet 2026. L'association ne l'a pas encore adoptée : **le logo en vigueur reste celui de 1987**, et aucun composant, gabarit ni support ne doit utiliser la proposition tant qu'elle n'est pas adoptée. Ses fichiers sont dans `assets/` (`logo-v2-*.svg`, `logo-alpe-v2-*.png`) et sa carte dans l'onglet **Brouillons**. Elle garde les principes du logo d'origine et en modernise l'exécution :
 
-### Logo 2026 — en vigueur
-Le logo de 1987 est remplacé par la refonte validée le 25 juillet 2026. Tous les principes d'origine sont conservés — deux visages d'enfants souriants (fille orange, garçon bleu), la courbe jaune, la ligne descriptive + « PLAISANCE DU TOUCH » — l'exécution est modernisée :
-
-| Principe conservé | Modernisation |
+| Principe conservé | Modernisation proposée |
 | --- | --- |
 | Deux visages souriants | Tracé d'**épaisseur constante** (8 unités, terminaisons rondes), cercles parfaits, **inclinés de 14° vers l'extérieur** |
 | Fille orange / garçon bleu | Différenciation réduite à l'essentiel : mèche latérale à gauche, houppe à droite |
@@ -221,6 +216,8 @@ Le logo de 1987 est remplacé par la refonte validée le 25 juillet 2026. Tous l
 | Ombre portée, contour double | **Supprimés** — à plat, une seule couleur pleine par lettre |
 | Courbe jaune | Devient la **ligne de sol du pictogramme** : le picto est autonome sans perdre le swoosh |
 | Une seule version | 5 verrouillages (vertical, horizontal, picto, monochrome, réserve) + formats court / complet en carré et rectangulaire |
+
+Détail dans `versions.md`.
 
 **Manquant** — à fournir par l'association : logo vectoriel (SVG/EPS/AI), variante monochrome et fond foncé, photothèque des événements (bourse, forum), binaires de police officiels.
 

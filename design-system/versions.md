@@ -18,19 +18,19 @@ Périmètre figé : tokens (couleurs échantillonnées du logo, type, espacement
 3. **Ouvrir les 2 gabarits** (`templates/`) et vérifier qu'une affiche et un post réels tiennent dedans sans rien casser.
 4. Dire « v1.0 validée » — je note la date ici et la base devient intangible : les évolutions passent alors par une nouvelle entrée de version.
 
-## Piste « Logo 2026 » — explorée, NON RETENUE
+## Proposition « Logo 2026 » — à l'étude, pas en vigueur
 
-> Le logo officiel de l'association reste celui de **1987** (`logo-alpe-full-transparent.png` et ses dérivés). La refonte ci-dessous est une **piste de travail conservée pour mémoire**, sans valeur normative. Aucun support ne doit l'utiliser.
+> Le logo officiel de l'association reste celui de **1987** (`logo-alpe-full-transparent.png` et ses dérivés). La refonte ci-dessous est une **proposition en attente de décision**, sans valeur normative. Aucun support ne doit l'utiliser tant qu'elle n'est pas adoptée.
 
-Explorée en juillet 2026 en quatre tours (formes de visages → typographies → graisses → verrouillages), elle aboutissait à :
+Élaborée en juillet 2026 en quatre tours (formes de visages → typographies → graisses → verrouillages), elle aboutit à :
 - **Pictogramme** : deux têtes d'enfants au trait rond d'épaisseur constante, inclinées de 14° vers l'extérieur (variante F2), fille orange `#f08040` / garçon bleu `#00a0d0`, courbe jaune `#ffe000` en ligne de sol.
 - **Lettrage** : Grandstander SemiBold 600, le **L** en orange pour *Locale*.
 - **Baseline** : Quicksand — « Association *Locale* de Parents d'Élèves » + « PLAISANCE DU TOUCH ».
 - **Verrouillages** : vertical, horizontal, picto, monochrome, réserve + formats court / complet en carré et rectangulaire.
 
-Traces conservées : les fichiers `assets/logo-v2-*.svg` et `assets/logo-alpe-v2-*.png`, et la carte **Brouillons → « Logo 2026 (brouillon) »**. Le token `--font-logo` (Grandstander) reste déclaré dans `tokens.json` (famille `logo`) mais n'est utilisé par aucun composant ni gabarit.
+Fichiers de la proposition : `assets/logo-v2-*.svg` et `assets/logo-alpe-v2-*.png`, et la carte **Brouillons → « Logo 2026 (brouillon) »**. Le token `--font-logo` (Grandstander) reste déclaré dans `tokens.json` (famille `logo`) mais n'est utilisé par aucun composant ni gabarit.
 
-**Si la piste est reprise un jour** : il faudra vectoriser le lettrage (Grandstander n'est chargée que depuis le CDN Google, donc absente en impression) avant tout déploiement.
+**Si la proposition est adoptée** : il faudra vectoriser le lettrage (Grandstander n'est chargée que depuis le CDN Google, donc absente en impression) avant tout déploiement.
 
 ## Comment travailler les évolutions
 
@@ -107,5 +107,5 @@ Dans les composants : libellé des boutons `outline` et `ghost` et des `IconButt
 
 - **3 décembre 2026 — v1.2 publiée** — correction « Dissard », composant `Avatar`, alias de couleur et anneau de focus mis au niveau de contraste du RGAA.
 - **24 août 2026 — v1.1 publiée** — section Print (7 cartes + readme normatif). Base v1.0 intacte.
-- **25 juillet 2026 — proposition de logo 2026** — 5 déclinaisons SVG soumises à décision, finalement non retenues.
+- **25 juillet 2026 — proposition de logo 2026** — 5 déclinaisons SVG soumises à décision ; la décision n'est pas prise, le logo de 1987 reste en vigueur.
 - **25 juillet 2026 — v1.0 validée** — Construction initiale à partir du logo officiel et du site alpe-plaisance.org. Deux correctifs avant validation : alignement des chiffres du bandeau `StatTile` (`align-items: start`) et non-césure des grands nombres (`white-space: nowrap`).
