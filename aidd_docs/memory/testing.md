@@ -14,7 +14,7 @@
 - Tests run on `alpe_test`, created and migrated by the global setup. `resetDatabase(app.db)` empties it; call it in `beforeEach` when a test writes.
 - `TEST_DATABASE_URL` points elsewhere if needed; a name not ending in `_test` is refused.
 - E-mails: pass a `MemoryMailer` as an override and read `sent`. Writes need `origin: SITE_ORIGIN`.
-- `src/testing/callers.ts` starts on an empty database, inserts accounts, signs in and calls the API. Add every new route to the table of `src/auth/access.test.ts`: a missing one fails the test.
+- `src/testing/callers.ts` starts on an empty database, inserts accounts, signs in, creates API tokens and calls the API. Add every new route to the table of `src/auth/access.test.ts`: a missing one fails the test.
 - Pass configuration as an argument, never by changing `process.env`.
 - Assert the status, body and headers a client sees, not internal calls.
 - Narrowest run: `pnpm --dir src/backend exec vitest run src/app.test.ts`.

@@ -9,12 +9,13 @@ export const AUDIT_ACTIONS = [
   'DISABLE',
   'ENABLE',
   'DELETE',
+  'REVOKE',
 ] as const;
-export const AUDIT_OBJECT_TYPES = ['ACCOUNT'] as const;
+export const AUDIT_OBJECT_TYPES = ['ACCOUNT', 'API_TOKEN'] as const;
 
 export type Transaction = Prisma.TransactionClient;
 
-export type AuditAuthor = { type: 'ACCOUNT'; id: string } | { type: 'SYSTEM' };
+export type AuditAuthor = { type: 'ACCOUNT' | 'TOKEN'; id: string } | { type: 'SYSTEM' };
 
 /** A changed field. Values are left out when they are personal data. */
 export type AuditChange = { field: string; from?: string | null; to?: string | null };

@@ -70,7 +70,7 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Querystring: AuditQuery }>(
     '/',
     {
-      config: { access: 'ADMIN' },
+      config: { access: 'ADMIN', scope: 'audit:read' },
       schema: {
         summary: 'Read the audit log, newest first',
         tags: ['audit'],
@@ -115,17 +115,20 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       ]);
 
       // Names are looked up at reading time: the log itself never holds them.
-      const accountIds = new Set(
-        entries.flatMap((entry) => [
-          ...(entry.authorType === 'ACCOUNT' && entry.authorId ? [entry.authorId] : []),
-          ...(entry.objectType === 'ACCOUNT' ? [entry.objectId] : []),
-        ]),
+      const ids = entries.flatMap(({ authorId, objectId }) =>
+        authorId ? [authorId, objectId] : [objectId],
       );
-      const accounts = await app.db.user.findMany({
-        where: { id: { in: [...accountIds] } },
-        select: { id: true, name: true },
-      });
-      const nameById = new Map(accounts.map(({ id, name }) => [id, name]));
+      const [accounts, tokens] = await Promise.all([
+        app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+        app.db.apiToken.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, label: true },
+        }),
+      ]);
+      const nameById = new Map([
+        ...accounts.map(({ id, name }) => [id, name] as const),
+        ...tokens.map(({ id, label }) => [id, label] as const),
+      ]);
 
       const items = entries.map((entry) => ({
         id: entry.id,

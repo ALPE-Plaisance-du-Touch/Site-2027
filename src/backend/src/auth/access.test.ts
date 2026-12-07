@@ -1,18 +1,28 @@
 import type { InjectOptions } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildTestApp } from '../testing/test-app.js';
-import { call, insertAccount, signIn, startEmpty, type TestContext } from '../testing/callers.js';
+import {
+  call,
+  callWithToken,
+  createToken,
+  insertAccount,
+  signIn,
+  startEmpty,
+  type TestContext,
+} from '../testing/callers.js';
+import { SCOPES } from './scopes.js';
 
-const CALLERS = ['anonymous', 'reader', 'editor', 'admin'] as const;
+const CALLERS = ['anonymous', 'reader', 'editor', 'admin', 'token'] as const;
 type Caller = (typeof CALLERS)[number];
 
-const REFUSED_TO_ALL_BUT_ADMIN = { anonymous: 401, reader: 403, editor: 403 };
+const REFUSED_TO_ALL_BUT_ADMIN = { anonymous: 401, reader: 403, editor: 403, token: 403 };
+const OPEN_TO_TOKENS = { ...REFUSED_TO_ALL_BUT_ADMIN, token: 200 };
 
-/** Expected status of every protected route, for every caller. */
+/** Expected status of every protected route, for every caller. The token holds every scope. */
 const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
-  ['GET /api/session', {}, { anonymous: 401, reader: 200, editor: 200, admin: 200 }],
-  ['GET /api/accounts', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
-  ['GET /api/accounts/target', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['GET /api/session', {}, { anonymous: 401, reader: 200, editor: 200, admin: 200, token: 403 }],
+  ['GET /api/accounts', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
+  ['GET /api/accounts/target', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/accounts/target/export', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   // An empty body: only a caller who passes the access rule learns that it is invalid.
   ['POST /api/accounts', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
@@ -20,7 +30,16 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/accounts/target/disable', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['POST /api/accounts/target/enable', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['DELETE /api/accounts/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['GET /api/audit-log', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['GET /api/audit-log', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
+  ['GET /api/api-tokens', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['POST /api/api-tokens', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['POST /api/api-tokens/unknown/revoke', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  // Tokens only: an empty message passes the access rule and is then refused as invalid.
+  [
+    'POST /api/mcp',
+    { payload: {} },
+    { anonymous: 401, reader: 401, editor: 401, admin: 401, token: 400 },
+  ],
 ];
 
 const PUBLIC_ROUTES = [
@@ -35,12 +54,13 @@ const PUBLIC_ROUTES = [
 
 describe('access rules', () => {
   let context: TestContext;
-  const cookies: Record<Caller, string | null> = {
-    anonymous: null,
-    reader: null,
-    editor: null,
-    admin: null,
-  };
+  const cookies: Partial<Record<Caller, string>> = {};
+  let token: string;
+
+  const callAs = (caller: Caller, request: InjectOptions) =>
+    caller === 'token'
+      ? callWithToken(context, token, request)
+      : call(context, cookies[caller] ?? null, request);
 
   beforeAll(async () => {
     context = await startEmpty();
@@ -53,6 +73,7 @@ describe('access rules', () => {
       await insertAccount(context, id, role);
       cookies[id] = await signIn(context, `${id}@example.org`);
     }
+    ({ token } = await createToken(context, cookies.admin ?? '', [...SCOPES]));
   });
 
   afterAll(async () => {
@@ -63,7 +84,7 @@ describe('access rules', () => {
     const [method, url] = route.split(' ') as ['GET', string];
     const statuses: Partial<Record<Caller, number>> = {};
     for (const caller of CALLERS) {
-      const response = await call(context, cookies[caller], { method, url, ...options });
+      const response = await callAs(caller, { method, url, ...options });
       statuses[caller] = response.statusCode;
     }
 
@@ -86,7 +107,7 @@ describe('access rules', () => {
 
   it('never lets a private answer be cached', async () => {
     for (const caller of CALLERS) {
-      const response = await call(context, cookies[caller], { url: '/api/accounts' });
+      const response = await callAs(caller, { url: '/api/accounts' });
       expect(response.headers['cache-control']).toBe('no-store');
     }
   });
@@ -97,6 +118,9 @@ describe('access rules', () => {
     expect(() => app.get('/api/forgotten', () => 'secret')).toThrowError(
       'Route GET /api/forgotten declares no access rule',
     );
+    expect(() =>
+      app.get('/api/open', { config: { access: 'public', scope: 'audit:read' } }, () => 'secret'),
+    ).toThrowError('declares a scope without a role');
     await app.close();
   });
 });

@@ -1,29 +1,58 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { AuditAuthor } from '../audit/audit.js';
 import type { Role } from '../generated/prisma/client.js';
+import { bearerOf, findTokenCaller, type TokenCaller } from './api-token.js';
+import type { Scope } from './scopes.js';
 import { findSignedInAccount, type SignedInAccount } from './session.js';
 
-/** Who may call a route: anyone, or the accounts of at least this role. */
-export type Access = 'public' | Role;
+/**
+ * Who may call a route: anyone, the accounts of at least this role, or, for the MCP endpoint
+ * alone, any valid API token and no session.
+ */
+export type Access = 'public' | 'token' | Role;
 
 declare module 'fastify' {
   interface FastifyContextConfig {
     access?: Access;
+    /** Opens the route to the API tokens that hold this scope, within their owner's role. */
+    scope?: Scope;
   }
   interface FastifyRequest {
-    /** The caller, on every route that is not public. */
+    /** The caller, on every route that is not public. The owner when a token is used. */
     account: SignedInAccount | null;
+    /** The API token used, if any. */
+    apiToken: TokenCaller['token'] | null;
   }
 }
 
 // Each role includes the previous one.
 const ROLE_RANK: Record<Role, number> = { READER: 1, EDITOR: 2, ADMIN: 3 };
 
+export const INSUFFICIENT_SCOPE = {
+  error: 'insufficient_scope',
+  message: 'This API token does not open this route',
+} as const;
+
 /**
  * The single place that decides what an account may do. Rights derived from mandates and
  * memberships will be added here, next to the stored role.
  */
 export function canAccess(account: SignedInAccount, access: Access): boolean {
+  if (access === 'token') return false;
   return access === 'public' || ROLE_RANK[account.role] >= ROLE_RANK[access];
+}
+
+/** A token needs the scope of the route and an owner who may call it: both, never either. */
+export function canTokenAccess(
+  { token, account }: TokenCaller,
+  { access, scope }: { access?: Access; scope?: Scope },
+): boolean {
+  if (access === 'token') return true;
+  return Boolean(access && scope && token.scopes.includes(scope) && canAccess(account, access));
+}
+
+function refuseUnauthenticated(reply: FastifyReply, message: string) {
+  return reply.code(401).send({ error: 'unauthenticated', message });
 }
 
 /**
@@ -32,12 +61,36 @@ export function canAccess(account: SignedInAccount, access: Access): boolean {
  */
 export function enforceAccess(app: FastifyInstance): void {
   app.decorateRequest('account', null);
+  app.decorateRequest('apiToken', null);
 
   app.addHook('onRoute', (route) => {
-    if (!route.config?.access) {
-      throw new Error(`Route ${String(route.method)} ${route.url} declares no access rule`);
+    const { access, scope } = route.config ?? {};
+    const name = `Route ${String(route.method)} ${route.url}`;
+    if (!access) throw new Error(`${name} declares no access rule`);
+    if (scope && (access === 'public' || access === 'token')) {
+      throw new Error(`${name} declares a scope without a role`);
     }
   });
+
+  async function admitToken(request: FastifyRequest, reply: FastifyReply, secret: string) {
+    // Two identities in one request: refuse rather than guess which one was meant.
+    if (request.headers.cookie) {
+      return reply.code(400).send({
+        error: 'ambiguous_credentials',
+        message: 'Send an API token or a cookie, not both',
+      });
+    }
+    const caller = await findTokenCaller(app.db, secret);
+    if (!caller) {
+      reply.header('www-authenticate', 'Bearer error="invalid_token"');
+      return refuseUnauthenticated(reply, 'Invalid, expired or revoked API token');
+    }
+    if (!canTokenAccess(caller, request.routeOptions.config)) {
+      return reply.code(403).send(INSUFFICIENT_SCOPE);
+    }
+    request.account = caller.account;
+    request.apiToken = caller.token;
+  }
 
   // Before the body is even read: an unknown caller learns nothing from validation errors.
   app.addHook('onRequest', async (request, reply) => {
@@ -46,10 +99,15 @@ export function enforceAccess(app: FastifyInstance): void {
     if (access === 'public') return;
 
     reply.header('cache-control', 'no-store');
-    const account = await findSignedInAccount(app, request);
-    if (!account) {
-      return reply.code(401).send({ error: 'unauthenticated', message: 'Sign-in required' });
+    const secret = bearerOf(request);
+    if (secret !== null) return admitToken(request, reply, secret);
+    if (access === 'token') {
+      reply.header('www-authenticate', 'Bearer');
+      return refuseUnauthenticated(reply, 'API token required');
     }
+
+    const account = await findSignedInAccount(app, request);
+    if (!account) return refuseUnauthenticated(reply, 'Sign-in required');
     if (!access || !canAccess(account, access)) {
       return reply.code(403).send({ error: 'forbidden', message: 'Not allowed for this account' });
     }
@@ -58,7 +116,14 @@ export function enforceAccess(app: FastifyInstance): void {
 }
 
 /** The caller of a route that is not public. */
-export function callerOf(request: { account: SignedInAccount | null }): SignedInAccount {
+export function callerOf(request: FastifyRequest): SignedInAccount {
   if (!request.account) throw new Error('callerOf() used on a public route');
   return request.account;
+}
+
+/** Who to name in the audit log: the token when there is one, not its owner. */
+export function authorOf(request: FastifyRequest): AuditAuthor {
+  return request.apiToken
+    ? { type: 'TOKEN', id: request.apiToken.id }
+    : { type: 'ACCOUNT', id: callerOf(request).id };
 }

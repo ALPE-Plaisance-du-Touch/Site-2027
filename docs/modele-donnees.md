@@ -69,9 +69,9 @@ Le lien compte ↔ responsable se fait par l'e-mail, et se confirme par un admin
 
 Pour les clients non humains : workflows externes, agent chargé des reprises.
 
-- libellé, propriétaire, date de création, date d'expiration, dernière utilisation
+- libellé, propriétaire, date de création, date d'expiration (un an au plus), dernière utilisation (à la minute près), date de révocation
 - **portée** : liste fermée des opérations autorisées
-- seule une empreinte du jeton est stockée, jamais le jeton lui-même
+- seuls une empreinte et le début du jeton, qui sert à le reconnaître, sont stockés, jamais le jeton lui-même
 
 ### Journal d'audit
 
@@ -375,6 +375,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Messages de contact | 12 mois après traitement | Décision du 2 décembre 2026 |
 | Présence aux événements | Avec la fiche du responsable | Validé le 30 novembre 2026 |
 | Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Validé le 30 novembre 2026 |
+| Jeton d'API | 1 an après son expiration ou sa révocation, ou avec le compte de son propriétaire | Lot 1 |
 | Journal d'audit | 3 ans | Validé le 30 novembre 2026 |
 | Résultats des élections, mandats (fonctions) | Sans limite : archive de l'association, sans donnée de contact | Validé |
 | Archive annuelle anonymisée | Sans limite : ne contient aucune donnée personnelle | Décision du 30 novembre 2026 |

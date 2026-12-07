@@ -1,4 +1,5 @@
 import type { FastifyInstance, InjectOptions } from 'fastify';
+import type { Scope } from '../auth/scopes.js';
 import type { Prisma, Role } from '../generated/prisma/client.js';
 import { MemoryMailer, SITE_ORIGIN, buildTestApp, resetDatabase } from './test-app.js';
 
@@ -55,5 +56,27 @@ export function call({ app }: TestContext, cookie: string | null, request: Injec
   return app.inject({
     ...request,
     headers: { origin: SITE_ORIGIN, ...(cookie && { cookie }), ...request.headers },
+  });
+}
+
+/** Creates a token as a signed-in administrator would. */
+export async function createToken(
+  context: TestContext,
+  cookie: string,
+  scopes: Scope[],
+): Promise<{ id: string; token: string }> {
+  const response = await call(context, cookie, {
+    method: 'POST',
+    url: '/api/api-tokens',
+    payload: { label: 'Essai', scopes, expiresInDays: 30 },
+  });
+  return response.json();
+}
+
+/** Calls the API as a program would: a token, no cookie, no origin. */
+export function callWithToken({ app }: TestContext, token: string, request: InjectOptions) {
+  return app.inject({
+    ...request,
+    headers: { authorization: `Bearer ${token}`, ...request.headers },
   });
 }
