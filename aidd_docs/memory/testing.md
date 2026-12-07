@@ -10,7 +10,9 @@
 ## Conventions
 
 - A test sits beside the code it covers, named `*.test.ts`.
-- Build the real app with `buildApp(loadConfig({...}))` and call `app.inject`: no listening port, no mocked framework.
+- Build the real app with `buildTestApp({...})` from `src/testing/test-app.ts` and call `app.inject`: no listening port, no mocked framework, no mocked database.
+- Tests run on `alpe_test`, created and migrated by the global setup. `resetDatabase(app.db)` empties it; call it in `beforeEach` when a test writes.
+- `TEST_DATABASE_URL` points elsewhere if needed; a name not ending in `_test` is refused.
 - Pass configuration as an argument, never by changing `process.env`.
 - Assert the status, body and headers a client sees, not internal calls.
 - Narrowest run: `pnpm --dir src/backend exec vitest run src/app.test.ts`.

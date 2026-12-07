@@ -10,6 +10,8 @@
   "scripts": {
     "dev:frontend": "pnpm --dir src/frontend dev",
     "dev:backend": "pnpm --dir src/backend dev",
+    "db:up": "docker compose -f docker-compose.local.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.local.yml down",
     "check:versions": "node scripts/check-versions.mjs",
     "check": "pnpm check:versions && pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build"
   }

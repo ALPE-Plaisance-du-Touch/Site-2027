@@ -14,7 +14,7 @@
 
 ## Config
 
-- Backend: add a variable to the schema in `src/backend/src/config.ts` and to `src/backend/.env.example`. Nothing else reads `process.env`.
+- Backend: add a variable to the schema in `src/backend/src/config.ts` and to `src/backend/.env.example`. Nothing else in the application reads `process.env`; `prisma.config.ts` does, for the Prisma CLI only.
 - An invalid backend environment stops the process, naming the variables and never their values.
 - Frontend: declare a variable in `src/frontend/.env.example`.
 
@@ -26,4 +26,5 @@
 ## Gotchas
 
 - `BACKEND_URL` is read when the frontend builds, not when it starts.
-- No backend script loads `src/backend/.env`: without exported variables, the defaults of the schema apply.
+- `pnpm dev` and the Prisma CLI load `src/backend/.env`; `pnpm start` and the tests do not.
+- The Prisma client is generated into `src/backend/src/generated/`, ignored by git. Prisma stays on 7: better-auth does not support 8, which npm already tags as latest.

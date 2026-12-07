@@ -1,2 +1,7 @@
 allowBuilds:
+  '@prisma/engines': true
   esbuild: true
+  prisma: true
+overrides:
+  # Prisma 7 pins a vulnerable version (GHSA-7589-6fvf-x4pw). Remove once it ships the fix.
+  effect@3: ^3.22.1

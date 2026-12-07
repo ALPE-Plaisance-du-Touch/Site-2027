@@ -1,16 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
+import { buildTestApp } from './testing/test-app.js';
 import { API_VERSION } from './version.js';
-
-const RATE_LIMIT_MAX = 1000;
 
 describe('API foundations', () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = await buildApp(loadConfig({ NODE_ENV: 'test', RATE_LIMIT_MAX: String(RATE_LIMIT_MAX) }));
+    app = await buildTestApp();
     app.get('/api/boom', () => {
       throw new Error('database password is hunter2');
     });
@@ -63,7 +61,7 @@ describe('API foundations', () => {
   });
 
   it('rate limits a client that exceeds its budget', async () => {
-    const limited = await buildApp(loadConfig({ NODE_ENV: 'test', RATE_LIMIT_MAX: '2' }));
+    const limited = await buildTestApp({ RATE_LIMIT_MAX: '2' });
     const statuses: number[] = [];
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const response = await limited.inject({ method: 'GET', url: '/api/health' });
@@ -76,9 +74,20 @@ describe('API foundations', () => {
 });
 
 describe('configuration', () => {
+  const DATABASE_URL = 'postgresql://user:hunter2@127.0.0.1:5432/example';
+
   it('rejects an invalid environment without echoing its values', () => {
-    expect(() => loadConfig({ PORT: 'secret-not-a-port' })).toThrowError(
+    expect(() => loadConfig({ DATABASE_URL, PORT: 'secret-not-a-port' })).toThrowError(
       'Invalid environment configuration: PORT',
+    );
+  });
+
+  it.each([
+    ['missing', {}],
+    ['not a PostgreSQL address', { DATABASE_URL: 'mysql://user:hunter2@127.0.0.1/example' }],
+  ])('refuses to start when the database address is %s', (_case, env) => {
+    expect(() => loadConfig(env)).toThrowError(
+      /^Invalid environment configuration: DATABASE_URL$/,
     );
   });
 });

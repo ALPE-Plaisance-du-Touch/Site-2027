@@ -3,6 +3,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import type { AppConfig } from './config.js';
+import { createDatabase } from './db.js';
 import { healthRoutes } from './routes/health.js';
 import { API_VERSION } from './version.js';
 
@@ -21,6 +22,11 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
       redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
     },
     bodyLimit: MAX_BODY_BYTES,
+  });
+
+  app.decorate('db', createDatabase(config.DATABASE_URL, app.log));
+  app.addHook('onClose', async (instance) => {
+    await instance.db.$disconnect();
   });
 
   // The API only ever answers with JSON, so nothing may be loaded, framed or embedded from it.
