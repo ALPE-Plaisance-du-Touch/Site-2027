@@ -106,6 +106,28 @@ Repris du site DevFest Toulouse.
 - Sauvegarde chiffrée de la base de production chaque nuit, copiée hors du VPS, et avant toute mise en production qui migre le schéma.
 - Version exposée par `/api/health`, pour vérifier ce qui tourne après un déploiement.
 
+### Promotions, versions et tags
+
+Décidé le 7 décembre 2026.
+
+**Branches**
+
+- **Redescente** : après chaque squash, `main` redescend dans `dev`, puis `dev` dans `dev-j`, par un vrai merge. Sans elle, git ne reconnaît plus les commits d'origine et signale de faux conflits. La redescente vers `dev` passe par une pull request mergée sans squash.
+- **Correctif urgent** : une branche `hotfix/*` part de `main`, y revient par pull request, puis suit la même redescente.
+
+**Versions**
+
+- Un seul numéro `X.Y.Z` pour les deux applications : `Z` pour un correctif, `Y` pour une nouveauté, `X` pour un changement majeur ou une rupture de l'API utilisée par n8n et les agents.
+- Avant la mise en ligne : `0.Y.0`, un numéro par lot terminé (`0.1.0` pour le lot 1). La mise en ligne est la `1.0.0`.
+- Pas de suffixe `-beta` : c'est le commit déployé qui distingue les environnements.
+- Le numéro change sur `dev-j`, avant la promotion, et monte avec le code. Un correctif urgent change le sien sur sa branche `hotfix/*`.
+
+**Tags**
+
+- Un tag `vX.Y.Z` par mise en production, posé sur `main`, jamais déplacé ni réutilisé, avec une release GitHub qui reprend la section correspondante de `CHANGELOG.md`, rédigé en français.
+- Ordre d'une mise en production : merge dans `main`, sauvegarde de la base, déploiement, contrôle de `/api/health`, puis tag. Un tag désigne ainsi toujours une version qui a réellement tourné en production.
+- Avant la mise en ligne, faute de production, le tag est posé sur `dev-j` à la fin de chaque lot.
+
 ## Périmètre et échéance
 
 Une seule mise en ligne, **en 2027**. Elle remplace le WordPress et reprend d'un coup tout ce qui vit aujourd'hui dans NocoDB, qui est éteint ce jour-là.
@@ -126,7 +148,7 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## Lots
 
-1. **Fondations** — base de données, authentification, rôles, journal d'audit, intégration continue, déploiement sur un environnement de recette.
+1. **Fondations** — base de données, authentification, rôles, journal d'audit, jetons d'API, serveur MCP, page de connexion, écrans « Technique » (comptes, jetons d'API, journal d'audit), intégration continue, déploiement de l'environnement dev-j. Le déploiement de la beta attend le choix de son hébergement.
 2. **Référentiel** — années scolaires, établissements, mandats : communs au site public et à la gestion.
 3. **Contenu** — modèle de données éditorial, API et back-office des pages, actualités, événements ; médiathèque.
 4. **Site public** — composants du design system, gabarits de pages, navigation, agenda avec export iCalendar, recherche, formulaire de contact.
