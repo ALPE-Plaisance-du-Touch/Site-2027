@@ -25,6 +25,12 @@ const dateSchema = { type: 'string', format: 'date-time' } as const;
 const nullableDateSchema = { type: ['string', 'null'], format: 'date-time' } as const;
 const refusals = { 401: errorResponseSchema, 403: errorResponseSchema } as const;
 
+const idParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  properties: { id: { type: 'string', maxLength: MAX_ID_LENGTH } },
+} as const;
+
 const tokenProperties = {
   id: { type: 'string' },
   label: { type: 'string' },
@@ -169,11 +175,32 @@ export async function apiTokenRoutes(app: FastifyInstance): Promise<void> {
           action: 'CREATE',
           objectType: 'API_TOKEN',
           objectId: created.id,
-          summary: `Jeton d'API créé pour ${expiresInDays} j, portée : ${scopes.join(', ')}`,
+          summary: `Jeton d’API créé (durée : ${expiresInDays} j, portée : ${scopes.join(', ')})`,
         });
         return created;
       });
       return reply.code(201).send({ ...present(token), token: secret });
+    },
+  );
+
+  app.get<{ Params: { id: string } }>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Read an API token, without its secret',
+        tags: ['api-tokens'],
+        params: idParamsSchema,
+        response: { 200: tokenSchema, ...refusals, 404: errorResponseSchema },
+      },
+    },
+    async (request) => {
+      const token = await app.db.apiToken.findUnique({
+        where: { id: request.params.id },
+        include: WITH_OWNER,
+      });
+      if (!token) throw new ApiError(404, 'not_found', 'API token not found');
+      return present(token);
     },
   );
 
@@ -184,11 +211,7 @@ export async function apiTokenRoutes(app: FastifyInstance): Promise<void> {
       schema: {
         summary: 'Revoke an API token, for good',
         tags: ['api-tokens'],
-        params: {
-          type: 'object',
-          required: ['id'],
-          properties: { id: { type: 'string', maxLength: MAX_ID_LENGTH } },
-        },
+        params: idParamsSchema,
         response: { 200: tokenSchema, ...refusals, 404: errorResponseSchema },
       },
     },

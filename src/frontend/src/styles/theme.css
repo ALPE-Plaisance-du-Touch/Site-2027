@@ -33,11 +33,13 @@
   --color-page-muted: var(--surface-muted);
   --color-card: var(--surface-card);
   --color-card-muted: var(--surface-card-muted);
+  --color-neutral-soft: var(--grey-100);
   --color-brand: var(--surface-brand);
   --color-brand-soft: var(--surface-brand-soft);
   --color-brand-soft-active: var(--blue-100);
   --color-secondary-soft: var(--surface-secondary-soft);
   --color-inverse: var(--surface-inverse);
+  --color-inverse-active: var(--brand-primary-active);
 
   /* Lines. A form control needs 3:1 against the page, which no border token reaches. */
   --color-line-subtle: var(--border-subtle);
@@ -77,6 +79,7 @@
   --container-max: var(--container-max);
   --container-narrow: var(--container-narrow);
   --container-form: var(--container-form);
+  --container-sidebar: var(--container-sidebar);
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);

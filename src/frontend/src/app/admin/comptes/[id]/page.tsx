@@ -1,0 +1,103 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { PageHeader } from '@/components/admin/PageHeader';
+import { Panel } from '@/components/admin/Panel';
+import { Badge } from '@/components/ui/Badge';
+import { Button, buttonClasses } from '@/components/ui/Button';
+import { formatDay, formatMoment } from '@/lib/dates';
+import { ACCOUNT_STATUSES, labelOf } from '@/lib/labels';
+import { withQuery } from '@/lib/query';
+import { AccountForm } from '../AccountForm';
+import { enableAccount, updateAccount } from '../actions';
+import { readAccount } from './read-account';
+
+type Props = PageProps<'/admin/comptes/[id]'>;
+
+const SECONDARY_LINK = buttonClasses({ variant: 'outline', size: 'lg' });
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: (await readAccount((await params).id)).name };
+}
+
+export default async function AccountPage({ params }: Props) {
+  const account = await readAccount((await params).id);
+  const { id, name, email, role, status } = account;
+  const path = `/admin/comptes/${encodeURIComponent(id)}`;
+
+  return (
+    <>
+      <PageHeader
+        title={name}
+        back={{ href: '/admin/comptes', label: 'Comptes' }}
+        summary={
+          <>
+            <Badge tone={status === 'active' ? 'success' : 'neutral'}>
+              {labelOf(ACCOUNT_STATUSES, status)}
+            </Badge>{' '}
+            Créé le {formatDay(account.createdAt)}. Dernière connexion :{' '}
+            {account.lastLoginAt ? formatMoment(account.lastLoginAt) : 'jamais'}.
+          </>
+        }
+      />
+
+      <Panel title="Identité et rôle">
+        <AccountForm
+          // A new form after each change, so that it starts from what is stored.
+          key={[name, email, role].join()}
+          action={updateAccount.bind(null, id)}
+          initial={{ name, email, role }}
+          submitLabel="Enregistrer"
+        />
+      </Panel>
+
+      <Panel title="Historique et données personnelles">
+        <p className="m-0">
+          L’export contient tout ce que le site conserve sur cette personne. Il répond à une demande
+          d’accès à ses données.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href={withQuery('/admin/journal', { auteur: id })} className={SECONDARY_LINK}>
+            Voir ses actions
+          </Link>
+          <a
+            href={`/api/accounts/${encodeURIComponent(id)}/export`}
+            download={`donnees-personnelles-${id}.json`}
+            className={SECONDARY_LINK}
+          >
+            Exporter ses données
+          </a>
+        </div>
+      </Panel>
+
+      <Panel title="Accès">
+        {status === 'active' ? (
+          <>
+            <p className="m-0">
+              Désactiver le compte empêche la personne de se connecter. Vous pourrez le réactiver.
+            </p>
+            <Link href={`${path}/desactiver`} className={`self-start ${SECONDARY_LINK}`}>
+              Désactiver le compte
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="m-0">
+              Ce compte est désactivé : la personne ne peut plus se connecter. Vous pouvez le
+              réactiver, ou le supprimer définitivement.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <form action={enableAccount.bind(null, id)}>
+                <Button type="submit" variant="outline" size="lg">
+                  Réactiver le compte
+                </Button>
+              </form>
+              <Link href={`${path}/supprimer`} className={SECONDARY_LINK}>
+                Supprimer le compte
+              </Link>
+            </div>
+          </>
+        )}
+      </Panel>
+    </>
+  );
+}

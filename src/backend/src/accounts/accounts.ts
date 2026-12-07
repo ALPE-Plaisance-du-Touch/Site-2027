@@ -144,7 +144,7 @@ export function updateAccount(
       if (role !== before.role) {
         if (role !== 'ADMIN') await refuseIfLastAdmin(tx, before);
         changes.push({ field: 'role', from: before.role, to: role });
-        done.push(`rôle changé de ${ROLE_LABEL[before.role]} à ${ROLE_LABEL[role]}`);
+        done.push(`rôle changé (${ROLE_LABEL[before.role]} → ${ROLE_LABEL[role]})`);
       }
       if (changes.length === 0) {
         audit.nothingToRecord();

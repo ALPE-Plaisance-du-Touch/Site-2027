@@ -57,6 +57,8 @@ describe('API tokens', () => {
 
       const list = await asAdmin({ url: '/api/api-tokens' });
       expect(list.json()).toMatchObject({ total: 1, items: [shown] });
+      const read = await asAdmin({ url: `/api/api-tokens/${shown.id}` });
+      expect(read.json()).toEqual(shown);
       const stored = await context.app.db.apiToken.findFirstOrThrow();
       for (const text of [list.body, JSON.stringify(stored), JSON.stringify(await lastLine())]) {
         expect(text).not.toContain(token.slice(13));

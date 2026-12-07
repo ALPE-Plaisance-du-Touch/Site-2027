@@ -8,7 +8,7 @@ const TIMEOUT_MS = 10_000;
 // The session, and the visitor's address: without it, every visitor would share one rate limit.
 const FORWARDED_HEADERS = ['cookie', 'x-forwarded-for'];
 
-interface ApiRequest {
+export interface ApiRequest {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: object;
 }

@@ -22,3 +22,4 @@
 ## Browser QA
 
 - Entry: `pnpm dev:backend` and `pnpm dev:frontend`, then `http://localhost:3000`.
+- Sign-in allows 5 links per address every 15 minutes, counted in memory: restart the backend to reset it.
