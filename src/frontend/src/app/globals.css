@@ -1,3 +1,19 @@
-/* Design tokens (synced copy of design-system/tokens.css), then the foundations layered on top. */
-@import '../styles/tokens.css';
-@import '../styles/foundations.css';
+/*
+ * Everything global sits in the base layer, so that any utility wins over it. Both variable
+ * files must share that layer: foundations.css redefines the font variables of tokens.css.
+ */
+@layer base, utilities;
+@import 'tailwindcss/preflight' layer(base);
+@import '../styles/tokens.css' layer(base);
+@import '../styles/foundations.css' layer(base);
+@import '../styles/theme.css';
+@import 'tailwindcss/utilities' layer(utilities);
+
+/*
+ * Outside any layer, so that no utility (a shadow, for instance) can remove the focus ring.
+ * The transparent outline becomes visible in forced colours, where shadows disappear.
+ */
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}

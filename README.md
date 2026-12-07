@@ -61,7 +61,7 @@ pnpm dev
 
 Après une modification de `src/backend/prisma/schema.prisma`, `pnpm db:migrate` (dans `src/backend`) crée la migration et l'applique.
 
-Les comptes de démonstration (`admin@example.org`, `editeur@example.org`, `lecteur@example.org`, et `desactive@example.org`, désactivé) se connectent par un lien reçu dans Mailpit. Hors démonstration, `pnpm db:seed` crée le premier administrateur à partir de `FIRST_ADMIN_EMAIL`, et ne fait rien s'il en existe déjà un.
+Les comptes de démonstration (`admin@example.org`, `editeur@example.org`, `lecteur@example.org`, et `desactive@example.org`, désactivé) se connectent sur `http://localhost:3000/connexion`, par un lien reçu dans Mailpit. Hors démonstration, `pnpm db:seed` crée le premier administrateur à partir de `FIRST_ADMIN_EMAIL`, et ne fait rien s'il en existe déjà un.
 
 Un agent IA se connecte au serveur MCP, `http://localhost:3000/api/mcp`, avec un jeton d'API. En attendant l'écran « Jetons d'API », un administrateur connecté en crée un par `POST /api/api-tokens`. Avec Claude Code :
 

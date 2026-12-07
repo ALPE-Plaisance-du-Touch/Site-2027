@@ -1,0 +1,140 @@
+/*
+ * What Tailwind utilities may produce: the values of the design system and nothing else.
+ * Tailwind's own theme is not imported, so `bg-red-500` or `p-7` generate no CSS at all.
+ *
+ * - inline: utilities point straight at the design system variables.
+ * - reference: no variable is emitted. `--radius-lg: var(--radius-lg)` therefore never refers
+ *   to itself in the page; the only declaration is the one in tokens.css.
+ */
+@theme inline reference {
+  /* Brand. The raw shades are left out on purpose: several fail contrast for text. */
+  --color-white: var(--white);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-active: var(--brand-primary-active);
+  --color-secondary: var(--brand-secondary);
+  --color-secondary-hover: var(--brand-secondary-hover);
+  --color-secondary-active: var(--brand-secondary-active);
+  --color-swoosh: var(--brand-accent);
+
+  /* Text. */
+  --color-strong: var(--text-strong);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-on-brand: var(--text-on-brand);
+  --color-link: var(--text-link);
+  --color-link-hover: var(--text-link-hover);
+  --color-accent: var(--text-accent);
+  --color-heading: var(--text-heading);
+
+  /* Surfaces. */
+  --color-page: var(--surface-page);
+  --color-page-muted: var(--surface-muted);
+  --color-card: var(--surface-card);
+  --color-card-muted: var(--surface-card-muted);
+  --color-brand: var(--surface-brand);
+  --color-brand-soft: var(--surface-brand-soft);
+  --color-brand-soft-active: var(--blue-100);
+  --color-secondary-soft: var(--surface-secondary-soft);
+  --color-inverse: var(--surface-inverse);
+
+  /* Lines. A form control needs 3:1 against the page, which no border token reaches. */
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-line-control: var(--grey-500);
+
+  /* States. */
+  --color-success: var(--success-fg);
+  --color-success-soft: var(--success-bg);
+  --color-danger: var(--danger-fg);
+  --color-danger-soft: var(--danger-bg);
+  --color-warning: var(--warning-fg);
+  --color-warning-soft: var(--warning-bg);
+  --color-info: var(--info-fg);
+  --color-info-soft: var(--info-bg);
+
+  --spacing-0: var(--space-0);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-20: var(--space-20);
+  --spacing-24: var(--space-24);
+  --spacing-32: var(--space-32);
+  --spacing-gutter: var(--gutter);
+  --spacing-control-sm: var(--control-height-sm);
+  --spacing-control-md: var(--control-height-md);
+  --spacing-control-lg: var(--control-height-lg);
+
+  --container-max: var(--container-max);
+  --container-narrow: var(--container-narrow);
+  --container-form: var(--container-form);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-pill: var(--radius-pill);
+  --radius-circle: var(--radius-circle);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  --font-display: var(--font-display);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --text-3xs: var(--text-3xs);
+  --text-2xs: var(--text-2xs);
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+  --text-4xl: var(--text-4xl);
+  --text-5xl: var(--text-5xl);
+  --text-6xl: var(--text-6xl);
+
+  --font-weight-regular: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold: var(--weight-bold);
+  --font-weight-extrabold: var(--weight-extrabold);
+
+  --leading-tight: var(--leading-tight);
+  --leading-snug: var(--leading-snug);
+  --leading-normal: var(--leading-normal);
+  --leading-relaxed: var(--leading-relaxed);
+
+  --tracking-tight: var(--tracking-tight);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: var(--tracking-wide);
+  --tracking-caps: var(--tracking-caps);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-out);
+
+  /* A media query cannot read a variable. 48rem is the 768 px of the design system. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}

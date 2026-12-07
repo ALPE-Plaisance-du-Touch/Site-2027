@@ -14,7 +14,7 @@ Read before making assumptions:
 
 Two independent apps under `src/`, each with its own `package.json` and lockfile (no pnpm workspace).
 
-- `src/frontend` — Next.js 16 (App Router, Server Components). Decided styling is Tailwind configured from the design system tokens; the current scaffold still uses CSS Modules and is to be migrated when implementation starts.
+- `src/frontend` — Next.js 16 (App Router, Server Components). Styled with Tailwind 4, configured from the design system tokens.
 - `src/backend` — Fastify REST API. Sole owner of the database: the frontend always goes through HTTP.
 
 ## Commands
@@ -36,6 +36,7 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - Every backend route declares `config.access` (`'public'` or a minimum role); the server does not start otherwise. Rights are decided in `src/backend/src/auth/access.ts` only.
 - A route refuses every API token unless it declares `config.scope`, which also exposes it to AI agents through `/api/mcp`. Never give a scope to a route that manages tokens or sign-ins.
 - Write to the database through `writeWithAudit` (`writeAccounts` for accounts), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
+- The frontend server calls the API through `callApi` (`src/frontend/src/lib/api.ts`), which vouches for the origin: write from Server Actions only, never while rendering.
 - Never return internal error details to a client, never log secrets or personal data.
 - Every security rule and business rule on the backend gets a test that asserts the observable result.
 - Server Components by default; `"use client"` only where there is state or interaction. Public page content must be readable without JavaScript. Mobile first, 320 px minimum width.
@@ -49,6 +50,8 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - `design-system/` is a frozen copy of the "ALPE Design System" artifact (v1.2). Never edit it by hand; resync it from the artifact.
 - Read `design-system/README.md` before any UI or copy work: it is normative (tone of voice, colour ratios, the yellow swoosh used once per page, no `backdrop-filter`, no one-sided coloured borders, sentence case).
 - Style only with the tokens from `tokens.css` and `src/frontend/src/styles/foundations.css`. No hard-coded colours, sizes or radii.
+- Tailwind utilities are limited to those tokens by `src/frontend/src/styles/theme.css`: its default theme is not imported, so `bg-red-500` or `p-7` silently produce nothing. Map a missing token there; do not use arbitrary values (`p-[13px]`).
+- Icons are Font Awesome Free 6, inlined by `src/frontend/src/components/ui/Icon.tsx`. Never draw one.
 - The brand shades `--blue-500`, `--blue-600`, `--orange-500` and `--orange-600` fail contrast for text on white. Since v1.2 the semantic tokens are compliant: use `--brand-primary`, `--brand-secondary`, `--text-link`, `--text-accent`, `--text-muted` and the `-fg` tokens, never those raw shades, for text, links and filled buttons (table in `docs/objectifs-techniques.md`).
 - The JSX files in `design-system/components/` are visual references using inline styles and JS hover state. Reimplement them as React components (`:hover`, `:focus-visible` in CSS, not in state), as Server Components unless they hold state.
 - Official logo is the 1987 one (`logo-alpe-*.png`). The "Logo 2026" redesign is a proposal still under review, not adopted: do not use it.

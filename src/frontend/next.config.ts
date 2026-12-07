@@ -21,6 +21,8 @@ const PERMISSIONS_POLICY = [
 const nextConfig: NextConfig = {
   // No `X-Powered-By: Next.js`: it names the stack to whoever probes it.
   poweredByHeader: false,
+  // The instructions for AI agents are in CLAUDE.md, at the root: no generated AGENTS.md.
+  agentRules: false,
   reactStrictMode: true,
   async rewrites() {
     return [
