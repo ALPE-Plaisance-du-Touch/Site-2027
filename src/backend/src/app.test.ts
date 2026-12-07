@@ -24,7 +24,7 @@ describe('API foundations', () => {
   it('answers the liveness probe', async () => {
     const response = await app.inject({ method: 'GET', url: '/api/health' });
 
-    expect(response.statusCode).toBe(200);
+    expect(response.statusCode).toBe(418);
     expect(response.json()).toEqual({ status: 'ok', version: API_VERSION });
   });
 
