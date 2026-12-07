@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "description": "ALPE Plaisance du Touch — REST API backend (Fastify)",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.build.json",

@@ -3,9 +3,14 @@
   "private": true,
   "description": "ALPE Plaisance du Touch website (2027 rewrite) — monorepo root",
   "license": "Apache-2.0",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
   "scripts": {
     "dev:frontend": "pnpm --dir src/frontend dev",
     "dev:backend": "pnpm --dir src/backend dev",
-    "check": "pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build"
+    "check:versions": "node scripts/check-versions.mjs",
+    "check": "pnpm check:versions && pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build"
   }
 }
