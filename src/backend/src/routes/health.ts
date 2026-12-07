@@ -32,6 +32,7 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     '/health',
     {
+      config: { access: 'public' },
       schema: {
         summary: 'Liveness probe',
         tags: ['system'],
@@ -44,6 +45,7 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     '/ready',
     {
+      config: { access: 'public' },
       schema: {
         summary: 'Readiness probe: the database answers',
         tags: ['system'],

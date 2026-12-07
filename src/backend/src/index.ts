@@ -1,5 +1,6 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
+import { scheduleRetention } from './retention/retention.js';
 
 const SHUTDOWN_SIGNALS = ['SIGINT', 'SIGTERM'] as const;
 
@@ -15,6 +16,7 @@ for (const signal of SHUTDOWN_SIGNALS) {
 
 try {
   await app.listen({ host: config.HOST, port: config.PORT });
+  scheduleRetention(app);
 } catch (error) {
   app.log.error({ err: error }, 'Failed to start');
   process.exit(1);

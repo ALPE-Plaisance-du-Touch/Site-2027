@@ -31,6 +31,8 @@ model User {
   role          Role          @default(READER)
   origin        AccountOrigin
   disabledAt    DateTime?     @db.Timestamptz(3)
+  /// Creation or last reactivation: inactivity never counts from before.
+  activeSince   DateTime      @default(now()) @db.Timestamptz(3)
   lastLoginAt   DateTime?     @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
@@ -88,4 +90,29 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum AuditAuthorType {
+  ACCOUNT
+  TOKEN
+  SYSTEM
+}
+
+/// Who did what, when. Append-only: a trigger refuses updates, and deletions before 3 years.
+/// Holds identifiers without foreign keys, so a line outlives what it mentions.
+model AuditLog {
+  id         Int             @id @default(autoincrement())
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  authorType AuditAuthorType
+  authorId   String?
+  action     String
+  objectType String
+  objectId   String
+  summary    String
+  changes    Json?
+
+  @@index([createdAt])
+  @@index([authorId])
+  @@index([objectType, objectId])
+  @@map("audit_log")
 }

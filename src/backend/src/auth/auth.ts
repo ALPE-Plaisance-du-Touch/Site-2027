@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { magicLink } from 'better-auth/plugins';
 import type { FastifyBaseLogger } from 'fastify';
+import { recordAudit } from '../audit/audit.js';
 import type { AppConfig } from '../config.js';
 import type { Database } from '../db.js';
 import { describeMailError, type Mailer } from '../mail/mailer.js';
@@ -81,6 +82,18 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
         create: {
           before: async (session) => {
             if (!(await isActive(session.userId))) return false;
+            // better-auth writes the session itself, outside our transactions. The trace comes
+            // first, and a failure here refuses the session: no sign-in goes unrecorded.
+            await recordAudit(
+              db,
+              { type: 'ACCOUNT', id: session.userId },
+              {
+                action: 'SIGN_IN',
+                objectType: 'ACCOUNT',
+                objectId: session.userId,
+                summary: 'Connexion',
+              },
+            );
             // Nothing uses the browser's description, so it is not kept.
             return { data: { ...session, userAgent: null } };
           },

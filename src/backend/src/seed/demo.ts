@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { writeAccounts } from '../accounts/accounts.js';
 import { loadConfig, type AppConfig } from '../config.js';
 import type { Database } from '../db.js';
 import type { Role } from '../generated/prisma/client.js';
@@ -16,17 +17,29 @@ const DEMO_ACCOUNTS: { email: string; name: string; role: Role; disabled?: true 
 export async function seedDemoAccounts(db: Database, config: AppConfig): Promise<number> {
   if (!config.DEMO_DATA) throw new Error('Demonstration data requires DEMO_DATA=true');
 
-  const { count } = await db.user.createMany({
-    data: DEMO_ACCOUNTS.map(({ disabled, ...account }) => ({
-      ...account,
-      id: randomUUID(),
-      emailVerified: true,
-      origin: 'ADMINISTRATOR' as const,
-      disabledAt: disabled ? new Date() : null,
-    })),
-    skipDuplicates: true,
+  return writeAccounts(db, { type: 'SYSTEM' }, async (tx, audit) => {
+    const created = await tx.user.createManyAndReturn({
+      data: DEMO_ACCOUNTS.map(({ disabled, ...account }) => ({
+        ...account,
+        id: randomUUID(),
+        emailVerified: true,
+        origin: 'ADMINISTRATOR' as const,
+        disabledAt: disabled ? new Date() : null,
+      })),
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    if (created.length === 0) audit.nothingToRecord();
+    for (const { id } of created) {
+      await audit.record({
+        action: 'CREATE',
+        objectType: 'ACCOUNT',
+        objectId: id,
+        summary: 'Compte de démonstration créé',
+      });
+    }
+    return created.length;
   });
-  return count;
 }
 
 if (import.meta.main) {

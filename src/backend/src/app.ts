@@ -2,6 +2,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
+import { enforceAccess } from './auth/access.js';
 import { AUTH_BASE_PATH, createAuth, type Auth } from './auth/auth.js';
 import { requireSiteOrigin } from './auth/origin.js';
 import { trustProxyHops } from './client-address.js';
@@ -9,6 +10,8 @@ import type { AppConfig } from './config.js';
 import { createDatabase } from './db.js';
 import { loggerOptions, type LogStream } from './logging.js';
 import { createSmtpMailer, type Mailer } from './mail/mailer.js';
+import { accountRoutes } from './routes/accounts.js';
+import { auditLogRoutes } from './routes/audit-log.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { sessionRoutes } from './routes/session.js';
@@ -77,6 +80,7 @@ export async function buildApp(
   });
 
   requireSiteOrigin(app, config.PUBLIC_SITE_URL);
+  enforceAccess(app);
 
   await app.register(swagger, {
     openapi: {
@@ -114,8 +118,12 @@ export async function buildApp(
   await app.register(healthRoutes, { prefix: '/api' });
   await app.register(authRoutes, { prefix: AUTH_BASE_PATH, config });
   await app.register(sessionRoutes, { prefix: '/api' });
+  await app.register(accountRoutes, { prefix: '/api/accounts' });
+  await app.register(auditLogRoutes, { prefix: '/api/audit-log' });
 
-  app.get('/api/openapi.json', { schema: { hide: true } }, () => app.swagger());
+  app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>
+    app.swagger(),
+  );
 
   return app;
 }

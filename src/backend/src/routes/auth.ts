@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { recordAudit } from '../audit/audit.js';
 import { AUTH_BASE_PATH, SIGNED_IN_PATH, SIGN_IN_PATH } from '../auth/auth.js';
+import { findSignedInAccount } from '../auth/session.js';
 import type { AppConfig } from '../config.js';
 import { errorResponseSchema } from './errors.js';
 
@@ -73,6 +75,7 @@ export async function authRoutes(
   app.get(
     '/methods',
     {
+      config: { access: 'public' },
       schema: {
         summary: 'Available sign-in methods',
         tags: ['auth'],
@@ -92,7 +95,7 @@ export async function authRoutes(
   app.post<{ Body: { email: string } }>(
     '/sign-in/magic-link',
     {
-      config: { rateLimit: CLIENT_LIMIT },
+      config: { access: 'public', rateLimit: CLIENT_LIMIT },
       schema: {
         summary: 'Ask for a sign-in link by e-mail',
         description: 'The answer is the same whether the address is known or not.',
@@ -142,7 +145,7 @@ export async function authRoutes(
   app.get<{ Querystring: { token: string } }>(
     '/magic-link/verify',
     {
-      config: { rateLimit: CLIENT_LIMIT },
+      config: { access: 'public', rateLimit: CLIENT_LIMIT },
       schema: {
         summary: 'Use a sign-in link',
         tags: ['auth'],
@@ -166,7 +169,7 @@ export async function authRoutes(
     app.post(
       '/sign-in/google',
       {
-        config: { rateLimit: CLIENT_LIMIT },
+        config: { access: 'public', rateLimit: CLIENT_LIMIT },
         schema: {
           summary: 'Start signing in with Google',
           tags: ['auth'],
@@ -200,7 +203,7 @@ export async function authRoutes(
     app.get<{ Querystring: Partial<Record<'code' | 'state' | 'error' | 'iss', string>> }>(
       '/callback/google',
       {
-        config: { rateLimit: CLIENT_LIMIT },
+        config: { access: 'public', rateLimit: CLIENT_LIMIT },
         schema: {
           summary: 'Return from Google',
           tags: ['auth'],
@@ -225,6 +228,8 @@ export async function authRoutes(
   app.post(
     '/sign-out',
     {
+      // Public: signing out twice is not an error.
+      config: { access: 'public' },
       schema: {
         summary: 'Close the session',
         tags: ['auth'],
@@ -232,6 +237,19 @@ export async function authRoutes(
       },
     },
     async (request, reply) => {
+      const account = await findSignedInAccount(app, request);
+      if (account) {
+        await recordAudit(
+          app.db,
+          { type: 'ACCOUNT', id: account.id },
+          {
+            action: 'SIGN_OUT',
+            objectType: 'ACCOUNT',
+            objectId: account.id,
+            summary: 'Déconnexion',
+          },
+        );
+      }
       const response = await callAuth(request, reply, {
         method: 'POST',
         path: '/sign-out',

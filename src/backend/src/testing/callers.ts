@@ -1,0 +1,59 @@
+import type { FastifyInstance, InjectOptions } from 'fastify';
+import type { Prisma, Role } from '../generated/prisma/client.js';
+import { MemoryMailer, SITE_ORIGIN, buildTestApp, resetDatabase } from './test-app.js';
+
+export interface TestContext {
+  app: FastifyInstance;
+  mailer: MemoryMailer;
+}
+
+/** The real application on an empty database. */
+export async function startEmpty(env: Record<string, string> = {}): Promise<TestContext> {
+  const mailer = new MemoryMailer();
+  const app = await buildTestApp(env, { mailer });
+  await resetDatabase(app.db);
+  return { app, mailer };
+}
+
+/** Writes an account straight to the database; its identifier is the start of its address. */
+export function insertAccount(
+  { app }: TestContext,
+  id: string,
+  role: Role,
+  fields: Partial<Prisma.UserCreateInput> = {},
+) {
+  return app.db.user.create({
+    data: {
+      id,
+      name: `Personne ${id}`,
+      email: `${id}@example.org`,
+      emailVerified: true,
+      role,
+      origin: 'ADMINISTRATOR',
+      ...fields,
+    },
+  });
+}
+
+/** Signs in through the e-mail link and returns the cookie a browser would send. */
+export async function signIn({ app, mailer }: TestContext, email: string): Promise<string> {
+  await app.inject({
+    method: 'POST',
+    url: '/api/auth/sign-in/magic-link',
+    headers: { origin: SITE_ORIGIN },
+    payload: { email },
+  });
+  const token = /token=(\w+)/.exec(mailer.sent.at(-1)?.text ?? '')?.[1] ?? '';
+  const opened = await app.inject({ url: '/api/auth/magic-link/verify', query: { token } });
+  return opened.cookies
+    .map(({ name, value }) => `${name}=${encodeURIComponent(value)}`)
+    .join('; ');
+}
+
+/** Calls the API as the website would, with or without a session. */
+export function call({ app }: TestContext, cookie: string | null, request: InjectOptions) {
+  return app.inject({
+    ...request,
+    headers: { origin: SITE_ORIGIN, ...(cookie && { cookie }), ...request.headers },
+  });
+}
