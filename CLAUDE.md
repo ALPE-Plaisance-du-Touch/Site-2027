@@ -61,4 +61,7 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 @aidd_docs/memory/testing.md
 @aidd_docs/memory/vcs.md
 
+<!-- folders other plugins own, read on demand -->
+- aidd_docs/tasks/
+
 <!-- aidd_project_memory:end -->
