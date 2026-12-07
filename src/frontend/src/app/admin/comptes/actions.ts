@@ -1,0 +1,87 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import type { Account } from '@/lib/api-types';
+import { ROLES } from '@/lib/labels';
+import { callAsAccount } from '@/lib/session';
+
+export interface AccountFormState {
+  values: { name: string; email: string; role: string };
+  errors: { name?: string; email?: string; role?: string };
+}
+
+const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple : prenom.nom@exemple.fr';
+
+function readForm(form: FormData): AccountFormState {
+  const read = (name: string) => String(form.get(name) ?? '').trim();
+  const values = { name: read('name'), email: read('email'), role: read('role') };
+  return {
+    values,
+    errors: {
+      ...((!values.name || values.name.length > 120) && {
+        name: 'Saisissez le nom de la personne, en 120 caractères au plus.',
+      }),
+      ...(!values.email.includes('@') && { email: INVALID_EMAIL }),
+      ...(!ROLES.has(values.role) && { role: 'Choisissez un rôle.' }),
+    },
+  };
+}
+
+async function save(
+  method: 'POST' | 'PATCH',
+  path: `/api/${string}`,
+  done: string,
+  form: FormData,
+): Promise<AccountFormState> {
+  const { values, errors } = readForm(form);
+  if (Object.keys(errors).length > 0) return { values, errors };
+
+  const result = await callAsAccount<Account>(path, { method, body: values });
+  if (result.ok) redirect(`/admin/comptes/${encodeURIComponent(result.data.id)}?fait=${done}`);
+  if (result.error === 'email_taken') {
+    return { values, errors: { email: 'Un autre compte utilise déjà cette adresse.' } };
+  }
+  if (result.error === 'last_administrator') {
+    return {
+      values,
+      errors: {
+        role: 'C’est le dernier admin technique actif : donnez d’abord ce rôle à un autre compte.',
+      },
+    };
+  }
+  // The name and the role were checked above: only the address is left to refuse.
+  return { values, errors: { email: INVALID_EMAIL } };
+}
+
+export async function createAccount(_previous: AccountFormState | null, form: FormData) {
+  return save('POST', '/api/accounts', 'compte-cree', form);
+}
+
+export async function updateAccount(
+  id: string,
+  _previous: AccountFormState | null,
+  form: FormData,
+) {
+  return save('PATCH', `/api/accounts/${encodeURIComponent(id)}`, 'compte-modifie', form);
+}
+
+async function act(id: string, action: 'disable' | 'enable', done: string): Promise<never> {
+  const key = encodeURIComponent(id);
+  const result = await callAsAccount(`/api/accounts/${key}/${action}`, { method: 'POST' });
+  redirect(`/admin/comptes/${key}?${result.ok ? `fait=${done}` : `erreur=${result.error}`}`);
+}
+
+export async function disableAccount(id: string): Promise<void> {
+  await act(id, 'disable', 'compte-desactive');
+}
+
+export async function enableAccount(id: string): Promise<void> {
+  await act(id, 'enable', 'compte-reactive');
+}
+
+export async function deleteAccount(id: string): Promise<void> {
+  const key = encodeURIComponent(id);
+  const result = await callAsAccount(`/api/accounts/${key}`, { method: 'DELETE' });
+  if (result.ok) redirect('/admin/comptes?fait=compte-supprime');
+  redirect(`/admin/comptes/${key}?erreur=${result.error}`);
+}

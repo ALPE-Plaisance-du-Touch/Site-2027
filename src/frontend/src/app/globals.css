@@ -13,7 +13,7 @@
  * Outside any layer, so that no utility (a shadow, for instance) can remove the focus ring.
  * The transparent outline becomes visible in forced colours, where shadows disappear.
  */
-:is(a, button, input, select, textarea, summary):focus-visible {
+:is(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible {
   outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
 }

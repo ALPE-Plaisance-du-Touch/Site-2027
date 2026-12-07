@@ -32,6 +32,7 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['DELETE /api/accounts/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['GET /api/audit-log', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/api-tokens', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['GET /api/api-tokens/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['POST /api/api-tokens', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
   ['POST /api/api-tokens/unknown/revoke', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.

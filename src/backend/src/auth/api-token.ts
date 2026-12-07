@@ -79,7 +79,7 @@ export async function revokeTokens(
       action: 'REVOKE',
       objectType: 'API_TOKEN',
       objectId: id,
-      summary: "Jeton d'API révoqué",
+      summary: 'Jeton d’API révoqué',
     });
   }
   return tokens.length;

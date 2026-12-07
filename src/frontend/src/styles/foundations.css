@@ -42,6 +42,7 @@
   --weight-extrabold: 800;
 
   --container-form: 460px;
+  --container-sidebar: 264px;
   --gutter: var(--space-6);
   --section-y: var(--space-20);
   --section-y-tight: var(--space-12);

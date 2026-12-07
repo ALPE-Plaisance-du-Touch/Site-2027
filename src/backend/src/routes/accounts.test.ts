@@ -122,7 +122,7 @@ describe('accounts', () => {
 
     expect(response.json()).toMatchObject({ name: 'Nouveau nom', role: 'EDITOR' });
     const line = await lastLine();
-    expect(line.summary).toBe('Compte modifié : nom modifié, rôle changé de Lecteur à Éditeur');
+    expect(line.summary).toBe('Compte modifié : nom modifié, rôle changé (Lecteur → Éditeur)');
     expect(line.changes).toEqual([
       { field: 'name' },
       { field: 'role', from: 'READER', to: 'EDITOR' },
