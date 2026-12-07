@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { fontVariables } from './fonts';
-import styles from './layout.module.css';
 import './globals.css';
 import {
   ALLOW_INDEXING,
@@ -17,7 +16,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: { default: SITE_NAME, template: `%s — ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  alternates: { canonical: '/' },
   robots: ALLOW_INDEXING ? undefined : { index: false, follow: false },
   icons: { icon: '/favicon.png' },
 };
@@ -33,12 +31,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={SITE_LOCALE} className={fontVariables}>
       <body>
-        <a className={styles.skipLink} href={`#${MAIN_CONTENT_ID}`}>
+        <a
+          href={`#${MAIN_CONTENT_ID}`}
+          className="absolute -top-24 left-2 z-10 rounded-pill bg-inverse px-5 py-3 font-bold text-on-brand hover:text-on-brand focus:top-2"
+        >
           Aller au contenu
         </a>
-        <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   );

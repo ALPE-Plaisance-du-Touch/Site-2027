@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Tailwind and sign-in page
@@ -22,9 +22,6 @@ status: pending
             ├── app/
             │   ├── globals.css ✏️
             │   ├── layout.tsx ✏️
-            │   ├── layout.module.css ❌
-            │   ├── page.tsx ❌
-            │   ├── page.module.css ❌
             │   ├── (site)/ ✅
             │   └── connexion/
             │       ├── layout.tsx ✅

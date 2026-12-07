@@ -41,6 +41,7 @@
   --weight-bold: 700;
   --weight-extrabold: 800;
 
+  --container-form: 460px;
   --gutter: var(--space-6);
   --section-y: var(--space-20);
   --section-y-tight: var(--space-12);
@@ -132,15 +133,6 @@ a {
 a:hover {
   color: var(--text-link-hover);
   border-bottom-color: currentColor;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 strong {

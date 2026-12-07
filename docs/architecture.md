@@ -31,7 +31,7 @@ Deux applications indépendantes sous `src/`, chacune avec son `package.json` et
 | --- | --- | --- |
 | Langage | TypeScript strict de bout en bout, pnpm | Un seul langage, typage partagé entre API et interface |
 | Frontend | Next.js (App Router, Server Components) | Le site doit devenir une application de gestion ; même stack que le site DevFest, dont le back-office et les procédures sont réutilisables |
-| Styles | Tailwind, configuré à partir des tokens du design system, qui reste la source des valeurs. Le socle actuel est en CSS Modules et sera repris à l'implémentation | Cohérence avec le site DevFest : réutiliser ses composants de back-office, raison même du choix de Next.js |
+| Styles | Tailwind, configuré à partir des tokens du design system, qui reste la source des valeurs. Le thème par défaut de Tailwind est retiré : une classe hors du design system ne produit rien | Cohérence avec le site DevFest : réutiliser ses composants de back-office, raison même du choix de Next.js |
 | CSP | Par nonce, posée à chaque requête par `src/proxy.ts` | Seule voie sans `unsafe-inline` pour les scripts avec Next.js ; impose le rendu à chaque requête |
 | Backend | Fastify | Validation par schéma, OpenAPI générée depuis les routes, écosystème de plugins de sécurité |
 | Données | PostgreSQL via Prisma, possédés par le backend seul | Le frontend passe toujours par l'API : une seule porte d'entrée à sécuriser et à auditer |
