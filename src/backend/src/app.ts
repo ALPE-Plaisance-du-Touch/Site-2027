@@ -2,9 +2,16 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
+import { AUTH_BASE_PATH, createAuth, type Auth } from './auth/auth.js';
+import { requireSiteOrigin } from './auth/origin.js';
+import { trustProxyHops } from './client-address.js';
 import type { AppConfig } from './config.js';
 import { createDatabase } from './db.js';
+import { loggerOptions, type LogStream } from './logging.js';
+import { createSmtpMailer, type Mailer } from './mail/mailer.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { sessionRoutes } from './routes/session.js';
 import { API_VERSION } from './version.js';
 
 const RATE_LIMIT_WINDOW = '1 minute';
@@ -12,21 +19,38 @@ const MAX_BODY_BYTES = 1024 * 1024;
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 const INTERNAL_ERROR_STATUS = 500;
 
-export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
+declare module 'fastify' {
+  interface FastifyInstance {
+    auth: Auth;
+  }
+}
+
+/** What tests replace to observe the application from outside. */
+export interface AppOverrides {
+  mailer?: Mailer;
+  logStream?: LogStream;
+}
+
+export async function buildApp(
+  config: AppConfig,
+  overrides: AppOverrides = {},
+): Promise<FastifyInstance> {
   const isProduction = config.NODE_ENV === 'production';
 
   const app = Fastify({
-    logger: {
-      level: config.NODE_ENV === 'test' ? 'silent' : config.LOG_LEVEL,
-      // Credentials and session material must never reach the logs.
-      redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
-    },
+    logger: loggerOptions(config, overrides.logStream),
+    trustProxy: trustProxyHops(config.TRUST_PROXY_HOPS),
     bodyLimit: MAX_BODY_BYTES,
   });
 
-  app.decorate('db', createDatabase(config.DATABASE_URL, app.log));
-  app.addHook('onClose', async (instance) => {
-    await instance.db.$disconnect();
+  const db = createDatabase(config.DATABASE_URL, (error) =>
+    app.log.error({ err: error }, 'Idle database connection lost'),
+  );
+  const mailer = overrides.mailer ?? createSmtpMailer(config);
+  app.decorate('db', db);
+  app.decorate('auth', createAuth({ config, db, mailer, log: app.log }));
+  app.addHook('onClose', async () => {
+    await db.$disconnect();
   });
 
   // The API only ever answers with JSON, so nothing may be loaded, framed or embedded from it.
@@ -51,6 +75,8 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     max: config.RATE_LIMIT_MAX,
     timeWindow: RATE_LIMIT_WINDOW,
   });
+
+  requireSiteOrigin(app, config.PUBLIC_SITE_URL);
 
   await app.register(swagger, {
     openapi: {
@@ -86,6 +112,8 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   });
 
   await app.register(healthRoutes, { prefix: '/api' });
+  await app.register(authRoutes, { prefix: AUTH_BASE_PATH, config });
+  await app.register(sessionRoutes, { prefix: '/api' });
 
   app.get('/api/openapi.json', { schema: { hide: true } }, () => app.swagger());
 

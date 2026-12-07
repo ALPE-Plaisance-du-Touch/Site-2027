@@ -1,5 +1,4 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import type { FastifyBaseLogger } from 'fastify';
 import { PrismaClient } from './generated/prisma/client.js';
 
 const CONNECTION_TIMEOUT_MS = 5_000;
@@ -13,10 +12,11 @@ declare module 'fastify' {
 }
 
 /** Connections open on first use, so the application starts even when the database is down. */
-export function createDatabase(url: string, log: FastifyBaseLogger): Database {
+export function createDatabase(url: string, onConnectionLost: (error: Error) => void): Database {
   const adapter = new PrismaPg(
     { connectionString: url, connectionTimeoutMillis: CONNECTION_TIMEOUT_MS },
-    { onPoolError: (error) => log.error({ err: error }, 'Idle database connection lost') },
+    { onPoolError: onConnectionLost },
   );
-  return new PrismaClient({ adapter });
+  // Minimal errors: the detailed format quotes the values of the query.
+  return new PrismaClient({ adapter, errorFormat: 'minimal' });
 }
