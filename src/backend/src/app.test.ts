@@ -74,20 +74,44 @@ describe('API foundations', () => {
 });
 
 describe('configuration', () => {
-  const DATABASE_URL = 'postgresql://user:hunter2@127.0.0.1:5432/example';
+  const VALID = {
+    DATABASE_URL: 'postgresql://user:hunter2@127.0.0.1:5432/example',
+    AUTH_SECRET: 'hunter2-'.repeat(4),
+    SMTP_HOST: 'smtp.example.org',
+    MAIL_FROM: 'test@example.org',
+  };
+
+  it('accepts a complete environment and ignores empty variables', () => {
+    const config = loadConfig({ ...VALID, GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '' });
+
+    expect(config.GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(config.DEMO_DATA).toBe(false);
+  });
 
   it('rejects an invalid environment without echoing its values', () => {
-    expect(() => loadConfig({ DATABASE_URL, PORT: 'secret-not-a-port' })).toThrowError(
+    expect(() => loadConfig({ ...VALID, PORT: 'secret-not-a-port' })).toThrowError(
       'Invalid environment configuration: PORT',
     );
   });
 
   it.each([
-    ['missing', {}],
-    ['not a PostgreSQL address', { DATABASE_URL: 'mysql://user:hunter2@127.0.0.1/example' }],
-  ])('refuses to start when the database address is %s', (_case, env) => {
-    expect(() => loadConfig(env)).toThrowError(
-      /^Invalid environment configuration: DATABASE_URL$/,
+    ['no database address', 'DATABASE_URL', { DATABASE_URL: '' }],
+    ['another kind of database', 'DATABASE_URL', { DATABASE_URL: 'mysql://u:hunter2@host/db' }],
+    ['no secret', 'AUTH_SECRET', { AUTH_SECRET: '' }],
+    ['a short secret', 'AUTH_SECRET', { AUTH_SECRET: 'hunter2' }],
+    [
+      'the published example secret in production',
+      'AUTH_SECRET',
+      {
+        NODE_ENV: 'production',
+        AUTH_SECRET: 'local-development-secret-do-not-use-elsewhere',
+      },
+    ],
+    ['half of the Google settings', 'GOOGLE_CLIENT_SECRET', { GOOGLE_CLIENT_ID: 'hunter2' }],
+    ['a mail user without a password', 'SMTP_PASSWORD', { SMTP_USER: 'hunter2' }],
+  ])('refuses to start with %s', (_case, variable, env) => {
+    expect(() => loadConfig({ ...VALID, ...env })).toThrowError(
+      new RegExp(`^Invalid environment configuration: ${variable}$`),
     );
   });
 });

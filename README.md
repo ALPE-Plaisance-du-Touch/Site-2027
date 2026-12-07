@@ -47,6 +47,7 @@ cd src/backend
 pnpm install
 cp .env.example .env
 pnpm db:deploy   # crée ou met à jour les tables
+pnpm db:demo     # crée un compte de démonstration par rôle
 pnpm dev
 
 # Frontend, sur http://localhost:3000
@@ -59,6 +60,8 @@ pnpm dev
 `http://127.0.0.1:4000/api/ready` répond `{"status":"ready"}` quand le backend joint la base. `pnpm db:down`, à la racine, arrête les services et garde les données.
 
 Après une modification de `src/backend/prisma/schema.prisma`, `pnpm db:migrate` (dans `src/backend`) crée la migration et l'applique.
+
+Les comptes de démonstration (`admin@example.org`, `editeur@example.org`, `lecteur@example.org`, et `desactive@example.org`, désactivé) se connectent par un lien reçu dans Mailpit. Hors démonstration, `pnpm db:seed` crée le premier administrateur à partir de `FIRST_ADMIN_EMAIL`, et ne fait rien s'il en existe déjà un.
 
 Les ports des services sont choisis pour cohabiter avec un autre projet. Si les ports 3000 et 4000 sont eux aussi pris :
 
