@@ -9,7 +9,7 @@ describe('API foundations', () => {
 
   beforeAll(async () => {
     app = await buildTestApp();
-    app.get('/api/boom', () => {
+    app.get('/api/boom', { config: { access: 'public' } }, () => {
       throw new Error('database password is hunter2');
     });
     await app.ready();

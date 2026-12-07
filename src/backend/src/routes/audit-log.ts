@@ -1,0 +1,150 @@
+import type { FastifyInstance } from 'fastify';
+import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '../audit/audit.js';
+import type { AuditAuthorType, Prisma } from '../generated/prisma/client.js';
+import { errorResponseSchema } from './errors.js';
+import {
+  pageQueryProperties,
+  pageResponseSchema,
+  pageWindow,
+  type PageQuery,
+} from './pagination.js';
+
+const MAX_ID_LENGTH = 64;
+
+const actionSchema = { type: 'string', enum: AUDIT_ACTIONS } as const;
+const objectTypeSchema = { type: 'string', enum: AUDIT_OBJECT_TYPES } as const;
+const authorTypeSchema = { type: 'string', enum: ['ACCOUNT', 'TOKEN', 'SYSTEM'] } as const;
+const nameSchema = {
+  type: ['string', 'null'],
+  description: 'Current name, or null when it no longer exists',
+} as const;
+
+const entrySchema = {
+  type: 'object',
+  required: ['id', 'date', 'author', 'action', 'object', 'summary', 'changes'],
+  additionalProperties: false,
+  properties: {
+    id: { type: 'integer' },
+    date: { type: 'string', format: 'date-time' },
+    author: {
+      type: 'object',
+      required: ['type', 'id', 'name'],
+      additionalProperties: false,
+      properties: { type: authorTypeSchema, id: { type: ['string', 'null'] }, name: nameSchema },
+    },
+    action: actionSchema,
+    object: {
+      type: 'object',
+      required: ['type', 'id', 'name'],
+      additionalProperties: false,
+      properties: { type: objectTypeSchema, id: { type: 'string' }, name: nameSchema },
+    },
+    summary: { type: 'string' },
+    changes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['field'],
+        additionalProperties: false,
+        properties: {
+          field: { type: 'string' },
+          from: { type: ['string', 'null'] },
+          to: { type: ['string', 'null'] },
+        },
+      },
+    },
+  },
+} as const;
+
+interface AuditQuery extends PageQuery {
+  from?: string;
+  to?: string;
+  authorType?: AuditAuthorType;
+  authorId?: string;
+  action?: string;
+  objectType?: string;
+}
+
+/** Read only: no route changes or deletes a line, and the database refuses it too. */
+export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
+  app.get<{ Querystring: AuditQuery }>(
+    '/',
+    {
+      config: { access: 'ADMIN' },
+      schema: {
+        summary: 'Read the audit log, newest first',
+        tags: ['audit'],
+        querystring: {
+          type: 'object',
+          properties: {
+            from: { type: 'string', format: 'date-time', description: 'Included' },
+            to: { type: 'string', format: 'date-time', description: 'Excluded' },
+            authorType: authorTypeSchema,
+            authorId: { type: 'string', maxLength: MAX_ID_LENGTH },
+            action: actionSchema,
+            objectType: objectTypeSchema,
+            ...pageQueryProperties,
+          },
+        },
+        response: {
+          200: pageResponseSchema(entrySchema),
+          400: errorResponseSchema,
+          401: errorResponseSchema,
+          403: errorResponseSchema,
+        },
+      },
+    },
+    async (request) => {
+      const { from, to, authorType, authorId, action, objectType, page, pageSize } = request.query;
+      const where: Prisma.AuditLogWhereInput = {
+        ...((from || to) && {
+          createdAt: { ...(from && { gte: new Date(from) }), ...(to && { lt: new Date(to) }) },
+        }),
+        ...(authorType && { authorType }),
+        ...(authorId && { authorId }),
+        ...(action && { action }),
+        ...(objectType && { objectType }),
+      };
+      const [entries, total] = await Promise.all([
+        app.db.auditLog.findMany({
+          where,
+          orderBy: { id: 'desc' },
+          ...pageWindow({ page, pageSize }),
+        }),
+        app.db.auditLog.count({ where }),
+      ]);
+
+      // Names are looked up at reading time: the log itself never holds them.
+      const accountIds = new Set(
+        entries.flatMap((entry) => [
+          ...(entry.authorType === 'ACCOUNT' && entry.authorId ? [entry.authorId] : []),
+          ...(entry.objectType === 'ACCOUNT' ? [entry.objectId] : []),
+        ]),
+      );
+      const accounts = await app.db.user.findMany({
+        where: { id: { in: [...accountIds] } },
+        select: { id: true, name: true },
+      });
+      const nameById = new Map(accounts.map(({ id, name }) => [id, name]));
+
+      const items = entries.map((entry) => ({
+        id: entry.id,
+        date: entry.createdAt.toISOString(),
+        author: {
+          type: entry.authorType,
+          id: entry.authorId,
+          name: nameById.get(entry.authorId ?? '') ?? null,
+        },
+        action: entry.action,
+        object: {
+          type: entry.objectType,
+          id: entry.objectId,
+          name: nameById.get(entry.objectId) ?? null,
+        },
+        summary: entry.summary,
+        changes: entry.changes ?? [],
+      }));
+      return { items, total, page, pageSize };
+    },
+  );
+}

@@ -33,6 +33,8 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - The policy is relaxed under `next dev`: verify the real one with `pnpm build && pnpm start`.
 - `src/frontend/src/styles/tokens.css` is a copy of `design-system/tokens.css`, checked by `scripts/check-tokens.mjs` at build. Never edit the copy.
 - Every backend route declares a schema for its input and its responses; the OpenAPI description is generated from them.
+- Every backend route declares `config.access` (`'public'` or a minimum role); the server does not start otherwise. Rights are decided in `src/backend/src/auth/access.ts` only.
+- Write to the database through `writeWithAudit` (`writeAccounts` for accounts), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
 - Never return internal error details to a client, never log secrets or personal data.
 - Every security rule and business rule on the backend gets a test that asserts the observable result.
 - Server Components by default; `"use client"` only where there is state or interaction. Public page content must be readable without JavaScript. Mobile first, 320 px minimum width.

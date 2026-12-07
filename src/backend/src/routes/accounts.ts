@@ -1,0 +1,297 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import {
+  createAccount,
+  deleteAccount,
+  disableAccount,
+  enableAccount,
+  exportAccount,
+  updateAccount,
+  type AccountInput,
+} from '../accounts/accounts.js';
+import type { AuditAuthor } from '../audit/audit.js';
+import { callerOf } from '../auth/access.js';
+import { ApiError } from '../errors.js';
+import type { Prisma, Role, User } from '../generated/prisma/client.js';
+import { errorResponseSchema } from './errors.js';
+import {
+  pageQueryProperties,
+  pageResponseSchema,
+  pageWindow,
+  type PageQuery,
+} from './pagination.js';
+
+const MAX_NAME_LENGTH = 120;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_ID_LENGTH = 64;
+
+const ADMIN_ONLY = { access: 'ADMIN' } as const;
+
+const roleSchema = { type: 'string', enum: ['READER', 'EDITOR', 'ADMIN'] } as const;
+const statusSchema = { type: 'string', enum: ['active', 'disabled'] } as const;
+const dateSchema = { type: 'string', format: 'date-time' } as const;
+const nullableDateSchema = { type: ['string', 'null'], format: 'date-time' } as const;
+
+const accountSchema = {
+  type: 'object',
+  required: ['id', 'name', 'email', 'role', 'status', 'origin', 'createdAt'],
+  additionalProperties: false,
+  properties: {
+    id: { type: 'string' },
+    name: { type: 'string' },
+    email: { type: 'string' },
+    role: roleSchema,
+    status: statusSchema,
+    origin: { type: 'string', enum: ['ADMINISTRATOR', 'MEMBER_SIGN_IN'] },
+    createdAt: dateSchema,
+    disabledAt: nullableDateSchema,
+    lastLoginAt: nullableDateSchema,
+  },
+} as const;
+
+const inputProperties = {
+  // At least one character that is not a space.
+  name: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
+  email: { type: 'string', format: 'email', maxLength: MAX_EMAIL_LENGTH },
+  role: roleSchema,
+} as const;
+
+const idParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  properties: { id: { type: 'string', maxLength: MAX_ID_LENGTH } },
+} as const;
+
+const refusals = { 401: errorResponseSchema, 403: errorResponseSchema } as const;
+const refusalsOnOne = {
+  ...refusals,
+  404: errorResponseSchema,
+  409: errorResponseSchema,
+} as const;
+
+interface ListQuery extends PageQuery {
+  search?: string;
+  role?: Role;
+  status?: 'active' | 'disabled';
+}
+
+type WithId = { Params: { id: string } };
+
+function present(account: User) {
+  return {
+    id: account.id,
+    name: account.name,
+    email: account.email,
+    role: account.role,
+    status: account.disabledAt ? 'disabled' : 'active',
+    origin: account.origin,
+    createdAt: account.createdAt.toISOString(),
+    disabledAt: account.disabledAt?.toISOString() ?? null,
+    lastLoginAt: account.lastLoginAt?.toISOString() ?? null,
+  };
+}
+
+function authorOf(request: FastifyRequest): AuditAuthor {
+  return { type: 'ACCOUNT', id: callerOf(request).id };
+}
+
+function trimName<Input extends Partial<AccountInput>>(input: Input): Input {
+  return input.name === undefined ? input : { ...input, name: input.name.trim() };
+}
+
+export async function accountRoutes(app: FastifyInstance): Promise<void> {
+  app.get<{ Querystring: ListQuery }>(
+    '/',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'List accounts',
+        tags: ['accounts'],
+        querystring: {
+          type: 'object',
+          properties: {
+            search: { type: 'string', maxLength: MAX_NAME_LENGTH, description: 'Name or e-mail' },
+            role: roleSchema,
+            status: statusSchema,
+            ...pageQueryProperties,
+          },
+        },
+        response: { 200: pageResponseSchema(accountSchema), ...refusals },
+      },
+    },
+    async (request) => {
+      const { search, role, status, page, pageSize } = request.query;
+      const term = search?.trim();
+      const where: Prisma.UserWhereInput = {
+        ...(role && { role }),
+        ...(status && { disabledAt: status === 'active' ? null : { not: null } }),
+        ...(term && {
+          OR: [
+            { name: { contains: term, mode: 'insensitive' } },
+            { email: { contains: term, mode: 'insensitive' } },
+          ],
+        }),
+      };
+      const [accounts, total] = await Promise.all([
+        app.db.user.findMany({
+          where,
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
+          ...pageWindow({ page, pageSize }),
+        }),
+        app.db.user.count({ where }),
+      ]);
+      return { items: accounts.map(present), total, page, pageSize };
+    },
+  );
+
+  app.get<WithId>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Read an account',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: { 200: accountSchema, ...refusals, 404: errorResponseSchema },
+      },
+    },
+    async (request) => {
+      const account = await app.db.user.findUnique({ where: { id: request.params.id } });
+      if (!account) throw new ApiError(404, 'not_found', 'Account not found');
+      return present(account);
+    },
+  );
+
+  app.get<WithId>(
+    '/:id/export',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Export everything stored about the person',
+        description: 'Answers a request for access to personal data. Holds no secret.',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: {
+          200: {
+            type: 'object',
+            required: ['account', 'sessions', 'linkedSignIns', 'auditLog'],
+            properties: {
+              account: { type: 'object', additionalProperties: true },
+              sessions: { type: 'array', items: { type: 'object', additionalProperties: true } },
+              linkedSignIns: {
+                type: 'array',
+                items: { type: 'object', additionalProperties: true },
+              },
+              auditLog: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            },
+          },
+          ...refusals,
+          404: errorResponseSchema,
+        },
+      },
+    },
+    (request) => exportAccount(app.db, request.params.id),
+  );
+
+  app.post<{ Body: AccountInput }>(
+    '/',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Create an account',
+        tags: ['accounts'],
+        body: {
+          type: 'object',
+          // The role is always a choice, never a default.
+          required: ['name', 'email', 'role'],
+          additionalProperties: false,
+          properties: inputProperties,
+        },
+        response: {
+          201: accountSchema,
+          400: errorResponseSchema,
+          ...refusals,
+          409: errorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const account = await createAccount(app.db, authorOf(request), trimName(request.body));
+      return reply.code(201).send(present(account));
+    },
+  );
+
+  app.patch<WithId & { Body: Partial<AccountInput> }>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Change the name, e-mail address or role of an account',
+        description: 'A new e-mail address closes every session and unlinks Google.',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        body: {
+          type: 'object',
+          minProperties: 1,
+          additionalProperties: false,
+          properties: inputProperties,
+        },
+        response: { 200: accountSchema, 400: errorResponseSchema, ...refusalsOnOne },
+      },
+    },
+    async (request) =>
+      present(
+        await updateAccount(
+          app.db,
+          authorOf(request),
+          request.params.id,
+          trimName(request.body),
+        ),
+      ),
+  );
+
+  app.post<WithId>(
+    '/:id/disable',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Disable an account and close its sessions',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: { 200: accountSchema, ...refusalsOnOne },
+      },
+    },
+    async (request) =>
+      present(await disableAccount(app.db, authorOf(request), request.params.id)),
+  );
+
+  app.post<WithId>(
+    '/:id/enable',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Enable a disabled account',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: { 200: accountSchema, ...refusals, 404: errorResponseSchema },
+      },
+    },
+    async (request) => present(await enableAccount(app.db, authorOf(request), request.params.id)),
+  );
+
+  app.delete<WithId>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Delete a disabled account',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: { 204: { type: 'null', description: 'Deleted' }, ...refusalsOnOne },
+      },
+    },
+    async (request, reply) => {
+      await deleteAccount(app.db, authorOf(request), request.params.id);
+      return reply.code(204).send();
+    },
+  );
+}
