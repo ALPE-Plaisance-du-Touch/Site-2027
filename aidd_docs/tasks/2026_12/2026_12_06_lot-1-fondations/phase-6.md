@@ -22,9 +22,6 @@ status: done
             ├── app/
             │   ├── globals.css ✏️
             │   ├── layout.tsx ✏️
-            │   ├── layout.module.css ❌
-            │   ├── page.tsx ❌
-            │   ├── page.module.css ❌
             │   ├── (site)/ ✅
             │   └── connexion/
             │       ├── layout.tsx ✅
