@@ -191,10 +191,12 @@ describe('MCP server', () => {
           },
         });
       // Each message counts twice: itself, then the route it calls.
-      const bodies = [];
-      for (let index = 0; index < 5; index += 1) bodies.push(await post());
-      expect(bodies[4]?.body).toContain('429');
-      expect(bodies[3]?.body).not.toContain('429');
+      const statuses = [];
+      for (let index = 0; index < 5; index += 1) {
+        // The status the tool reports, in JSON inside JSON.
+        statuses.push(/\{\\"status\\":(\d+)/.exec((await post()).body)?.[1]);
+      }
+      expect(statuses).toEqual(['200', '200', '200', '200', '429']);
     } finally {
       await app.close();
     }
