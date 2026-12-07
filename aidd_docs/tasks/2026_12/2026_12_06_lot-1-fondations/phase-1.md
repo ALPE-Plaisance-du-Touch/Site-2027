@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 ---
 
 # Instruction: Continuous integration of the existing code
@@ -11,6 +11,8 @@ status: pending
 ```txt
 .
 ├── package.json ✏️
+├── scripts/
+│   └── check-versions.mjs ✅
 ├── .github/
 │   ├── dependabot.yml ✅
 │   └── workflows/
@@ -24,7 +26,8 @@ status: pending
 │   └── architecture.md ✏️
 └── aidd_docs/
     └── memory/
-        └── coding-assertions.md ✏️
+        ├── coding-assertions.md ✏️
+        └── vcs.md ✏️
 ```
 
 ## Test Scope
@@ -75,6 +78,13 @@ status: pending
 
 1. In `coding-assertions.md`, replace « no CI runs the gate » with what CI covers.
 
+### `6)` Write and check the version policy
+
+> The branch, version and tag policy approved on 7 December 2026 is recorded and enforced.
+
+1. Add « Promotions, versions et tags » to `docs/architecture.md` and point to it from `vcs.md`.
+2. Fail `pnpm check` and CI when the two apps carry different versions.
+
 ## Test acceptance criteria
 
 | Task | Acceptance criteria |
@@ -84,3 +94,4 @@ status: pending
 | 3 | A failing test turns the pull request red; the unchanged code is green |
 | 4 | `dependabot.yml` matches GitHub's published schema |
 | 5 | `coding-assertions.md` no longer says that no CI runs the gate |
+| 6 | Different versions in the two apps fail `pnpm check` and name both |

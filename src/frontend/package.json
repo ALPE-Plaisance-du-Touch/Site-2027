@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "description": "ALPE Plaisance du Touch — public site and back-office (Next.js)",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/check-tokens.mjs && next build",
