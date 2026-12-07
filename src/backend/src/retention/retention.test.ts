@@ -131,6 +131,28 @@ describe('retention', () => {
     expect(await db.verification.findMany({ select: { id: true } })).toEqual([{ id: 'valid' }]);
   });
 
+  it('deletes API tokens a year after they stopped working', async () => {
+    await insertAccount(context, 'camille', 'ADMIN', { activeSince: NOW });
+    const { db } = context.app;
+    const overAYearAgo = ago({ years: 1, days: 1 });
+    const underAYearAgo = ago({ years: 1, days: -1 });
+    for (const [id, expiresAt, revokedAt] of [
+      ['long-expired', overAYearAgo, null],
+      ['long-revoked', underAYearAgo, overAYearAgo],
+      ['expired', underAYearAgo, null],
+      ['revoked', ago({ days: -1 }), underAYearAgo],
+      ['active', ago({ days: -1 }), null],
+    ] as const) {
+      await db.apiToken.create({
+        data: { id, label: id, prefix: id, hash: id, ownerId: 'camille', expiresAt, revokedAt },
+      });
+    }
+
+    expect(await applyRetention(db, NOW)).toMatchObject({ tokens: 2 });
+    const left = await db.apiToken.findMany({ select: { id: true }, orderBy: { id: 'asc' } });
+    expect(left.map(({ id }) => id)).toEqual(['active', 'expired', 'revoked']);
+  });
+
   it('deletes audit lines after 3 years', async () => {
     const { db } = context.app;
     // The database compares with its own clock, so these dates are relative to today.

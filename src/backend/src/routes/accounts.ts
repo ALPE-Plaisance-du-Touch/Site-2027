@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import {
   createAccount,
   deleteAccount,
@@ -8,8 +8,7 @@ import {
   updateAccount,
   type AccountInput,
 } from '../accounts/accounts.js';
-import type { AuditAuthor } from '../audit/audit.js';
-import { callerOf } from '../auth/access.js';
+import { authorOf } from '../auth/access.js';
 import { ApiError } from '../errors.js';
 import type { Prisma, Role, User } from '../generated/prisma/client.js';
 import { errorResponseSchema } from './errors.js';
@@ -25,6 +24,7 @@ const MAX_EMAIL_LENGTH = 254;
 const MAX_ID_LENGTH = 64;
 
 const ADMIN_ONLY = { access: 'ADMIN' } as const;
+const ADMIN_OR_TOKEN = { access: 'ADMIN', scope: 'accounts:read' } as const;
 
 const roleSchema = { type: 'string', enum: ['READER', 'EDITOR', 'ADMIN'] } as const;
 const statusSchema = { type: 'string', enum: ['active', 'disabled'] } as const;
@@ -90,10 +90,6 @@ function present(account: User) {
   };
 }
 
-function authorOf(request: FastifyRequest): AuditAuthor {
-  return { type: 'ACCOUNT', id: callerOf(request).id };
-}
-
 function trimName<Input extends Partial<AccountInput>>(input: Input): Input {
   return input.name === undefined ? input : { ...input, name: input.name.trim() };
 }
@@ -102,7 +98,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Querystring: ListQuery }>(
     '/',
     {
-      config: ADMIN_ONLY,
+      config: ADMIN_OR_TOKEN,
       schema: {
         summary: 'List accounts',
         tags: ['accounts'],
@@ -146,7 +142,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
   app.get<WithId>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: ADMIN_OR_TOKEN,
       schema: {
         summary: 'Read an account',
         tags: ['accounts'],
@@ -173,7 +169,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
         response: {
           200: {
             type: 'object',
-            required: ['account', 'sessions', 'linkedSignIns', 'auditLog'],
+            required: ['account', 'sessions', 'linkedSignIns', 'apiTokens', 'auditLog'],
             properties: {
               account: { type: 'object', additionalProperties: true },
               sessions: { type: 'array', items: { type: 'object', additionalProperties: true } },
@@ -181,6 +177,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
                 type: 'array',
                 items: { type: 'object', additionalProperties: true },
               },
+              apiTokens: { type: 'array', items: { type: 'object', additionalProperties: true } },
               auditLog: { type: 'array', items: { type: 'object', additionalProperties: true } },
             },
           },
@@ -226,7 +223,8 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
       config: ADMIN_ONLY,
       schema: {
         summary: 'Change the name, e-mail address or role of an account',
-        description: 'A new e-mail address closes every session and unlinks Google.',
+        description:
+          'A new e-mail address closes every session, unlinks Google and revokes API tokens.',
         tags: ['accounts'],
         params: idParamsSchema,
         body: {
@@ -254,7 +252,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
     {
       config: ADMIN_ONLY,
       schema: {
-        summary: 'Disable an account and close its sessions',
+        summary: 'Disable an account, close its sessions and revoke its API tokens',
         tags: ['accounts'],
         params: idParamsSchema,
         response: { 200: accountSchema, ...refusalsOnOne },

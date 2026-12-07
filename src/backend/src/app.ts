@@ -10,10 +10,13 @@ import type { AppConfig } from './config.js';
 import { createDatabase } from './db.js';
 import { loggerOptions, type LogStream } from './logging.js';
 import { createSmtpMailer, type Mailer } from './mail/mailer.js';
+import { collectCatalog } from './mcp/catalog.js';
 import { accountRoutes } from './routes/accounts.js';
+import { apiTokenRoutes } from './routes/api-tokens.js';
 import { auditLogRoutes } from './routes/audit-log.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { mcpRoutes } from './routes/mcp.js';
 import { sessionRoutes } from './routes/session.js';
 import { API_VERSION } from './version.js';
 
@@ -81,6 +84,7 @@ export async function buildApp(
 
   requireSiteOrigin(app, config.PUBLIC_SITE_URL);
   enforceAccess(app);
+  const catalog = collectCatalog(app);
 
   await app.register(swagger, {
     openapi: {
@@ -120,6 +124,8 @@ export async function buildApp(
   await app.register(sessionRoutes, { prefix: '/api' });
   await app.register(accountRoutes, { prefix: '/api/accounts' });
   await app.register(auditLogRoutes, { prefix: '/api/audit-log' });
+  await app.register(apiTokenRoutes, { prefix: '/api/api-tokens' });
+  await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>
     app.swagger(),

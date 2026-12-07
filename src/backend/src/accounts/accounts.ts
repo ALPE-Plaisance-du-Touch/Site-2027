@@ -6,6 +6,7 @@ import {
   type AuditRecorder,
   type Transaction,
 } from '../audit/audit.js';
+import { revokeTokens } from '../auth/api-token.js';
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import { Prisma, type Role, type User } from '../generated/prisma/client.js';
@@ -72,9 +73,17 @@ async function refuseIfEmailTaken<Result>(write: Promise<Result>): Promise<Resul
   }
 }
 
-/** Closes every open door of an account: sessions, and links already sent to its address. */
-async function closeSignIns(tx: Transaction, account: User): Promise<void> {
+/**
+ * Closes every open door of an account: sessions, links already sent to its address, and API
+ * tokens. For good: enabling the account again does not bring them back.
+ */
+async function closeAccess(
+  tx: Transaction,
+  audit: AuditRecorder,
+  account: User,
+): Promise<void> {
   await tx.session.deleteMany({ where: { userId: account.id } });
+  await revokeTokens(tx, audit, { ownerId: account.id });
   await tx.verification.deleteMany({
     where: { value: { contains: `"email":${JSON.stringify(account.email)}` } },
   });
@@ -144,7 +153,7 @@ export function updateAccount(
 
       if (email !== before.email) {
         // Whoever holds the former address must not keep a way in.
-        await closeSignIns(tx, before);
+        await closeAccess(tx, audit, before);
         await tx.account.deleteMany({ where: { userId: id } });
       }
       const account = await tx.user.update({ where: { id }, data: { name, email, role } });
@@ -168,7 +177,7 @@ export function disableAccount(db: Database, author: AuditAuthor, id: string): P
       return before;
     }
     await refuseIfLastAdmin(tx, before);
-    await closeSignIns(tx, before);
+    await closeAccess(tx, audit, before);
     const account = await tx.user.update({ where: { id }, data: { disabledAt: new Date() } });
     await audit.record({
       action: 'DISABLE',
@@ -209,7 +218,7 @@ export function deleteAccount(db: Database, author: AuditAuthor, id: string): Pr
     if (!account.disabledAt) {
       throw new ApiError(409, 'account_active', 'Disable the account before deleting it');
     }
-    await closeSignIns(tx, account);
+    await closeAccess(tx, audit, account);
     await tx.user.delete({ where: { id } });
     await audit.record({
       action: 'DELETE',
@@ -227,15 +236,17 @@ export async function exportAccount(db: Database, id: string) {
     include: {
       sessions: { select: { createdAt: true, expiresAt: true } },
       accounts: { select: { providerId: true, accountId: true, scope: true, createdAt: true } },
+      apiTokens: { omit: { hash: true, ownerId: true } },
     },
   });
   if (!account) throw new ApiError(404, 'not_found', 'Account not found');
 
-  const { sessions, accounts, ...fields } = account;
+  const { sessions, accounts, apiTokens, ...fields } = account;
+  const authorIds = [id, ...apiTokens.map((token) => token.id)];
   const auditLog = await db.auditLog.findMany({
-    where: { OR: [{ authorId: id }, { objectType: 'ACCOUNT', objectId: id }] },
+    where: { OR: [{ authorId: { in: authorIds } }, { objectType: 'ACCOUNT', objectId: id }] },
     orderBy: { id: 'asc' },
     select: { createdAt: true, action: true, objectType: true, objectId: true, summary: true },
   });
-  return { account: fields, sessions, linkedSignIns: accounts, auditLog };
+  return { account: fields, sessions, linkedSignIns: accounts, apiTokens, auditLog };
 }

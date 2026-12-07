@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: API tokens and MCP server
@@ -77,7 +77,7 @@ status: pending
 
 > An agent uses the same routes with the same rights.
 
-1. Install `@modelcontextprotocol/server` 2.4.0 and `@modelcontextprotocol/node` 2.1.2, the versions the DevFest runs, plus `@modelcontextprotocol/client` 2.4.0 for tests, and prove a connection with a real MCP client before building on them.
+1. Install `@modelcontextprotocol/server` 2.4.0, the version the DevFest runs, plus `@modelcontextprotocol/client` 2.4.0 for tests, and prove a connection with a real MCP client before building on them.
 2. `POST /api/mcp`, stateless, token required; 405 on other methods.
 3. Two tools: list the routes open to the token, and call one. The call goes through the application with the same token and client address.
 4. Build the catalogue from the routes that declare a scope, with their schemas. Match on the decoded path and limit the response size.

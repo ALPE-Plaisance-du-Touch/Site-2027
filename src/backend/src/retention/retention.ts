@@ -7,6 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 // The three years of the audit log are in the migration that protects it, and below.
 const YEARS_BEFORE_DISABLING = 2;
 const YEARS_FROM_DISABLING_TO_DELETION = 1;
+const YEARS_KEEPING_DEAD_TOKENS = 1;
 
 const RUN_EVERY_MS = 24 * 60 * 60 * 1000;
 
@@ -15,6 +16,7 @@ const SYSTEM = { type: 'SYSTEM' } as const;
 export interface RetentionReport {
   sessions: number;
   links: number;
+  tokens: number;
   auditLines: number;
   disabledAccounts: number;
   deletedAccounts: number;
@@ -97,12 +99,16 @@ async function deleteAbandonedAccounts(db: Database, now: Date): Promise<number>
 export async function applyRetention(db: Database, now = new Date()): Promise<RetentionReport> {
   const { count: sessions } = await db.session.deleteMany({ where: { expiresAt: { lt: now } } });
   const { count: links } = await db.verification.deleteMany({ where: { expiresAt: { lt: now } } });
+  const tokenLimit = yearsBefore(now, YEARS_KEEPING_DEAD_TOKENS);
+  const { count: tokens } = await db.apiToken.deleteMany({
+    where: { OR: [{ expiresAt: { lt: tokenLimit } }, { revokedAt: { lt: tokenLimit } }] },
+  });
   // The database's own clock, because its trigger checks the same limit.
   const auditLines = await db.$executeRaw`
     DELETE FROM "audit_log" WHERE "createdAt" < now() - interval '3 years'`;
   const disabledAccounts = await disableUnusedAccounts(db, now);
   const deletedAccounts = await deleteAbandonedAccounts(db, now);
-  return { sessions, links, auditLines, disabledAccounts, deletedAccounts };
+  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts };
 }
 
 /** Runs now, then every day until the application closes. A failure waits for the next run. */

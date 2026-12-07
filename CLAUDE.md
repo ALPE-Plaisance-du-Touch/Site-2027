@@ -34,6 +34,7 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - `src/frontend/src/styles/tokens.css` is a copy of `design-system/tokens.css`, checked by `scripts/check-tokens.mjs` at build. Never edit the copy.
 - Every backend route declares a schema for its input and its responses; the OpenAPI description is generated from them.
 - Every backend route declares `config.access` (`'public'` or a minimum role); the server does not start otherwise. Rights are decided in `src/backend/src/auth/access.ts` only.
+- A route refuses every API token unless it declares `config.scope`, which also exposes it to AI agents through `/api/mcp`. Never give a scope to a route that manages tokens or sign-ins.
 - Write to the database through `writeWithAudit` (`writeAccounts` for accounts), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
 - Never return internal error details to a client, never log secrets or personal data.
 - Every security rule and business rule on the backend gets a test that asserts the observable result.

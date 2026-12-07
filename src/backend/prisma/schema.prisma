@@ -38,8 +38,29 @@ model User {
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   sessions      Session[]
   accounts      Account[]
+  apiTokens     ApiToken[]
 
   @@map("user")
+}
+
+/// Access for a program, within its scopes and its owner's role.
+model ApiToken {
+  id         String    @id @default(uuid())
+  label      String
+  /// Start of the token: shown to recognise it, and used to find it.
+  prefix     String    @unique
+  /// SHA-256 of the whole token, which is stored nowhere.
+  hash       String
+  scopes     String[]
+  ownerId    String
+  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  lastUsedAt DateTime? @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+
+  @@index([ownerId])
+  @@map("api_token")
 }
 
 model Session {
