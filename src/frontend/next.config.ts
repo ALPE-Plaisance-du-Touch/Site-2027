@@ -15,7 +15,6 @@ const PERMISSIONS_POLICY = [
   'microphone=()',
   'payment=()',
   'usb=()',
-  'browsing-topics=()',
 ].join(', ');
 
 const nextConfig: NextConfig = {
@@ -24,6 +23,7 @@ const nextConfig: NextConfig = {
   // The instructions for AI agents are in CLAUDE.md, at the root: no generated AGENTS.md.
   agentRules: false,
   reactStrictMode: true,
+  images: { formats: ['image/avif', 'image/webp'] },
   async rewrites() {
     return [
       // The browser only ever talks to this origin; the API is relayed to the backend.

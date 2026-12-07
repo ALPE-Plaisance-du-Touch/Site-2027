@@ -77,8 +77,12 @@ Les ports des services sont choisis pour cohabiter avec un autre projet. Si les 
 Vérifications avant de proposer une modification, avec les services démarrés :
 
 ```bash
-pnpm check   # depuis la racine : types, tests, lint et build des deux applications
+pnpm check              # depuis la racine : types, tests, lint et build des deux applications
+pnpm test:e2e           # parcours dans un navigateur et accessibilité
+pnpm test:performance   # poids et rapidité des pages publiques
 ```
+
+Les deux dernières commandes demandent, une seule fois, `pnpm exec playwright install chromium` dans `src/frontend`. Elles utilisent leurs propres ports et leur propre base.
 
 La politique CSP est assouplie avec `pnpm dev` (rechargement à chaud) : pour vérifier la politique réelle, lancer `pnpm build` puis `pnpm start` dans `src/frontend`.
 

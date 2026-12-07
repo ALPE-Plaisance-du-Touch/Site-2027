@@ -23,7 +23,7 @@ function Identity() {
       href="/admin"
       className="inline-flex items-center gap-2 border-0 font-heading text-sm font-bold md:gap-3 md:text-md text-on-brand hover:text-on-brand"
     >
-      <Image src={logo} alt="" width={LOGO_WIDTH} className="rounded-sm bg-white p-1" priority />
+      <Image src={logo} alt="" width={LOGO_WIDTH} className="rounded-sm bg-white p-1" loading="eager" />
       Administration
     </Link>
   );

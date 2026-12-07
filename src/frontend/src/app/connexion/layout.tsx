@@ -17,7 +17,7 @@ export default function SignInLayout({ children }: { children: ReactNode }) {
           alt="ALPE Plaisance du Touch"
           width={LOGO_WIDTH}
           className="self-start"
-          priority
+          loading="eager"
         />
         {children}
       </Main>

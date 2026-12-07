@@ -13,7 +13,8 @@ export default function HomePage() {
         src={logo}
         alt="ALPE — Association Locale de Parents d'Élèves, Plaisance du Touch"
         width={LOGO_WIDTH}
-        priority
+        preload
+        fetchPriority="high"
       />
       <h1>
         Le bien-être de l&apos;élève, <span className="text-accent">depuis 1987</span>

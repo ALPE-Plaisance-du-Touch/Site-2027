@@ -5,7 +5,8 @@
 | Change | Test |
 | --- | --- |
 | Backend route, security rule or business rule | Vitest through HTTP injection, `pnpm --dir src/backend test` |
-| Frontend | no test runner; lint, types, build, then a browser check |
+| Frontend page or journey | Playwright on the production builds, `pnpm test:e2e` at the root |
+| Weight and speed of a public page | Lighthouse, `pnpm test:performance`; limits in `src/frontend/lighthouserc.json` |
 
 ## Conventions
 
@@ -18,6 +19,15 @@
 - Pass configuration as an argument, never by changing `process.env`.
 - Assert the status, body and headers a client sees, not internal calls.
 - Narrowest run: `pnpm --dir src/backend exec vitest run src/app.test.ts`.
+
+## Browser tests
+
+- `src/frontend/e2e/`. They need `pnpm db:up` and, once, `pnpm exec playwright install chromium` in `src/frontend`.
+- They build and start both apps themselves, on ports 3100 and 4100 and the `alpe_e2e` database. `.next` is left pointing at port 4100: build again before `pnpm start`.
+- Import `test` from `e2e/support/test.ts`, not from Playwright: it fails on any console message, CSP refusal or request to another site.
+- Start signed in with `test.use({ storageState: SESSIONS.admin })`. A test that signs out needs its own account: `newAccount(role)`.
+- After a link, wait for the title of the next page before filling a field: the previous page may have one of the same name.
+- Add every new page to `accessibility.spec.ts`.
 
 ## Browser QA
 

@@ -1,0 +1,122 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { SESSIONS, expect, test } from './support/test';
+
+const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+// The narrowest phone to support, and a common screen.
+const WIDTHS = [320, 1280];
+
+const PUBLIC_PAGES = [
+  '/',
+  '/connexion',
+  '/connexion?envoye=1',
+  '/connexion?error=INVALID_TOKEN',
+  '/connexion?error=invalid_email',
+  '/connexion/confirmer?token=x',
+];
+
+const ADMIN_PAGES = [
+  '/admin',
+  '/admin/acces-refuse',
+  '/admin/introuvable',
+  '/admin/comptes',
+  '/admin/comptes?recherche=personne-de-ce-nom',
+  '/admin/comptes?fait=compte-cree',
+  '/admin/comptes?erreur=last_administrator',
+  '/admin/comptes/nouveau',
+  '/admin/jetons',
+  '/admin/jetons/nouveau',
+  '/admin/journal',
+];
+
+/** axe accepts a placeholder as a name, but it disappears as soon as one types. */
+async function expectLabels(page: Page): Promise<void> {
+  const unlabelled = await page
+    .locator('input:not([type=hidden]), select, textarea')
+    .evaluateAll((fields) =>
+      (fields as HTMLInputElement[])
+        .filter(({ labels }) => !labels?.[0]?.innerText.trim())
+        .map(({ outerHTML }) => outerHTML),
+    );
+  expect(unlabelled, 'fields without a visible label').toEqual([]);
+}
+
+async function expectAccessible(page: Page): Promise<void> {
+  await expectLabels(page);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `sideways scroll at ${width} px`).toBeLessThanOrEqual(0);
+
+    const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
+    const faults = violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`));
+    expect(faults, `faults at ${width} px`).toEqual([]);
+  }
+}
+
+for (const path of PUBLIC_PAGES) {
+  test(`public page ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expectAccessible(page);
+  });
+}
+
+test.describe('administration', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  for (const path of ADMIN_PAGES) {
+    test(`page ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(path);
+      await expectAccessible(page);
+    });
+  }
+
+  test('an account, its confirmation steps and a refused form', async ({ page, newAccount }) => {
+    const address = await newAccount('EDITOR');
+    await page.goto(`/admin/comptes?recherche=${address}`);
+    await page.getByRole('link', { name: 'Essai', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Essai');
+    await expectAccessible(page);
+
+    const record = new URL(page.url()).pathname;
+    for (const step of ['desactiver', 'supprimer']) {
+      await page.goto(`${record}/${step}`);
+      await expectAccessible(page);
+    }
+
+    await page.goto('/admin/jetons/nouveau');
+    await page.getByRole('button', { name: 'Créer le jeton' }).click();
+    await expect(page.getByLabel('Nom du jeton')).toBeFocused();
+    await expectAccessible(page);
+  });
+
+  test('the unfolded menu of a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/admin/comptes');
+    await page.locator('summary', { hasText: 'Menu' }).press('Enter');
+    await expect(page.getByRole('link', { name: 'Journal d’audit' })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
+    expect(violations).toEqual([]);
+  });
+});
+
+test('the skip link leads to the content, and the focus stays visible', async ({ page }) => {
+  await page.goto('/connexion');
+  await page.keyboard.press('Tab');
+  const skipLink = page.getByRole('link', { name: 'Aller au contenu' });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Adresse e-mail')).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  const button = page.getByRole('button', { name: 'Recevoir un lien de connexion' });
+  await expect(button).toBeFocused();
+  // The ring of the design system, which the button's own shadow must not replace.
+  await expect(button).toHaveCSS('box-shadow', /rgb\(0, 107, 145\) 0px 0px 0px 5px/);
+});

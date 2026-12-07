@@ -1,0 +1,178 @@
+import type { Page } from '@playwright/test';
+import { SESSIONS, expect, test, unfoldMenu, uniqueAddress } from './support/test';
+
+const ADMIN_SCREENS = ['/admin/comptes', '/admin/jetons/nouveau', '/admin/journal'];
+
+const title = (page: Page) => page.getByRole('heading', { level: 1 });
+const notice = (page: Page) => page.getByRole('main').getByRole('status').first();
+const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
+
+/** Follows a link and waits for its page: the previous one may have fields of the same name. */
+async function follow(page: Page, name: string, expectedTitle: string | RegExp): Promise<void> {
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(title(page)).toHaveText(expectedTitle);
+}
+
+test('a visitor is sent to the sign-in page', async ({ page }) => {
+  for (const path of ['/admin', ...ADMIN_SCREENS]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/connexion$/);
+  }
+});
+
+test.describe('a reader', () => {
+  test.use({ storageState: SESSIONS.lecteur });
+
+  test('has no access to the administration', async ({ page }) => {
+    for (const path of ['/admin', ...ADMIN_SCREENS]) {
+      await page.goto(path);
+      await expect(title(page)).toHaveText('Votre compte n’a pas accès à l’administration');
+    }
+  });
+});
+
+test.describe('an editor', () => {
+  test.use({ storageState: SESSIONS.editeur });
+
+  test('neither sees nor opens the technical screens', async ({ page }) => {
+    await page.goto('/admin');
+    await unfoldMenu(page);
+    await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Comptes' })).toHaveCount(0);
+
+    for (const path of ADMIN_SCREENS) {
+      await page.goto(path);
+      await expect(title(page)).toHaveText('Accès refusé');
+    }
+  });
+});
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`an administrator ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, () => {
+    test.use({ storageState: SESSIONS.admin, javaScriptEnabled });
+
+    test('manages an account from creation to deletion', async ({ page }) => {
+      const address = uniqueAddress();
+      await page.goto('/admin');
+      await unfoldMenu(page);
+      await page.getByRole('navigation').getByRole('link', { name: 'Comptes' }).click();
+      await follow(page, 'Nouveau compte', 'Nouveau compte');
+
+      // Nothing is chosen in advance, and what was typed survives a refusal.
+      await expect(page.getByLabel('Rôle')).toHaveValue('');
+      await page.getByLabel('Nom').fill('Camille Essai');
+      await page.getByLabel('Adresse e-mail').fill('admin@example.org');
+      await press(page, 'Créer le compte');
+      await expect(page.getByText('Choisissez un rôle.')).toBeVisible();
+      await page.getByLabel('Rôle').selectOption('Éditeur');
+      await press(page, 'Créer le compte');
+      await expect(page.getByText('Un autre compte utilise déjà cette adresse.')).toBeVisible();
+      await expect(page.getByLabel('Nom')).toHaveValue('Camille Essai');
+      await expect(page.getByLabel('Rôle')).toHaveValue('EDITOR');
+
+      await page.getByLabel('Adresse e-mail').fill(address);
+      await press(page, 'Créer le compte');
+      await expect(notice(page)).toHaveText('Compte créé');
+      await page.getByLabel('Rôle').selectOption('Lecteur');
+      await press(page, 'Enregistrer');
+      await expect(notice(page)).toHaveText('Compte enregistré');
+
+      await page.goto(`/admin/comptes?recherche=${address}`);
+      await expect(page.getByRole('row', { name: address })).toContainText('Lecteur');
+      await follow(page, 'Camille Essai', 'Camille Essai');
+
+      await follow(page, 'Désactiver le compte', /^Désactiver/);
+      await press(page, 'Désactiver');
+      await expect(notice(page)).toHaveText('Compte désactivé');
+      await press(page, 'Réactiver le compte');
+      await expect(notice(page)).toHaveText('Compte réactivé');
+      const record = new URL(page.url()).pathname;
+      await follow(page, 'Désactiver le compte', /^Désactiver/);
+      await press(page, 'Désactiver');
+      await follow(page, 'Supprimer le compte', /^Supprimer/);
+      await press(page, 'Supprimer définitivement');
+      await expect(notice(page)).toHaveText('Compte supprimé');
+      await page.goto(record);
+      await expect(title(page)).toHaveText('Page introuvable');
+    });
+
+    test('creates a token, sees it once and revokes it', async ({ page, playwright, baseURL }) => {
+      const label = uniqueAddress().slice(0, 20);
+      const program = await playwright.request.newContext({
+        baseURL,
+        // Without the session of the test: a program has none.
+        storageState: { cookies: [], origins: [] },
+      });
+      const readLog = async (token: string) => {
+        const headers = { authorization: `Bearer ${token}` };
+        return (await program.get('/api/audit-log', { headers })).status();
+      };
+
+      await page.goto('/admin/jetons/nouveau');
+      await press(page, 'Créer le jeton');
+      await expect(page.getByText('Choisissez au moins une autorisation.')).toBeVisible();
+      await page.getByLabel('Nom du jeton').fill(label);
+      await page.getByLabel('Lire le journal d’audit').check();
+      await page.getByLabel('Durée').selectOption('7 jours');
+      await press(page, 'Créer le jeton');
+
+      const field = page.getByLabel('Jeton créé');
+      await expect(field).toHaveValue(/^alpe_[\w-]{43}$/);
+      const token = await field.inputValue();
+      await expect(page.getByRole('button', { name: 'Copier' })).toHaveCount(
+        javaScriptEnabled ? 1 : 0,
+      );
+      expect(page.url()).not.toContain(token);
+      expect(await readLog(token)).toBe(200);
+
+      await page.goto('/admin/jetons/nouveau');
+      expect(await page.content()).not.toContain(token);
+      await follow(page, '← Jetons d’API', 'Jetons d’API');
+      const row = page.getByRole('row', { name: label });
+      await expect(row).toContainText(token.slice(0, 13));
+      expect(await page.content()).not.toContain(token);
+
+      await row.getByRole('link', { name: /Révoquer/ }).click();
+      await press(page, 'Révoquer définitivement');
+      await expect(notice(page)).toHaveText('Jeton révoqué');
+      await expect(row).toContainText('Révoqué');
+      expect(await readLog(token)).toBe(401);
+      await program.dispose();
+    });
+  });
+}
+
+test.describe('the only administrator', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('cannot be disabled or demoted', async ({ page }) => {
+    await page.goto('/admin/comptes?role=ADMIN&etat=active');
+    await expect(page.getByRole('row')).toHaveCount(2);
+    await follow(page, 'Camille Démo', 'Camille Démo');
+
+    await page.getByLabel('Rôle').selectOption('Éditeur');
+    await press(page, 'Enregistrer');
+    await expect(page.getByLabel('Rôle')).toHaveAccessibleDescription(/dernier admin technique/);
+    await follow(page, 'Désactiver le compte', /^Désactiver/);
+    await press(page, 'Désactiver');
+    await expect(notice(page)).toContainText('c’est le dernier admin technique actif');
+    await expect(page.getByRole('link', { name: 'Désactiver le compte' })).toBeVisible();
+  });
+
+  test('finds each action in the log, with its author', async ({ page, newAccount }) => {
+    const address = await newAccount('READER');
+    await page.goto(`/admin/comptes?recherche=${address}`);
+    await follow(page, 'Essai', 'Essai');
+    await page.getByLabel('Rôle').selectOption('Éditeur');
+    await press(page, 'Enregistrer');
+    await expect(notice(page)).toHaveText('Compte enregistré');
+
+    const record = new URL(page.url()).pathname;
+    await page.goto('/admin/journal?action=UPDATE&objet=ACCOUNT');
+    const line = page.getByRole('row').filter({ has: page.locator(`a[href="${record}"]`) });
+    await expect(line).toContainText('Camille Démo');
+    await expect(line).toContainText('rôle changé (Lecteur → Éditeur)');
+    await line.getByText('Champs modifiés (1)').click();
+    await expect(line.getByRole('listitem')).toHaveText('Rôle : de « Lecteur » à « Éditeur »');
+  });
+});
