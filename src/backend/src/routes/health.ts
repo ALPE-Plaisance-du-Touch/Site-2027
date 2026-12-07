@@ -11,6 +11,23 @@ const healthResponseSchema = {
   },
 } as const;
 
+const readyResponseSchema = {
+  type: 'object',
+  required: ['status'],
+  additionalProperties: false,
+  properties: { status: { type: 'string', enum: ['ready'] } },
+} as const;
+
+const unavailableResponseSchema = {
+  type: 'object',
+  required: ['error', 'message'],
+  additionalProperties: false,
+  properties: {
+    error: { type: 'string', enum: ['unavailable'] },
+    message: { type: 'string' },
+  },
+} as const;
+
 export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     '/health',
@@ -22,5 +39,27 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     () => ({ status: 'ok' as const, version: API_VERSION }),
+  );
+
+  app.get(
+    '/ready',
+    {
+      schema: {
+        summary: 'Readiness probe: the database answers',
+        tags: ['system'],
+        response: { 200: readyResponseSchema, 503: unavailableResponseSchema },
+      },
+    },
+    async (request, reply) => {
+      try {
+        await app.db.$queryRaw`SELECT 1`;
+        return { status: 'ready' as const };
+      } catch (error) {
+        request.log.error({ err: error }, 'Database unavailable');
+        return reply
+          .code(503)
+          .send({ error: 'unavailable', message: 'Service temporarily unavailable' });
+      }
+    },
   );
 }

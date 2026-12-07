@@ -36,13 +36,17 @@ Les deux applications sont indépendantes : chacune a son `package.json` et son 
 
 ## Développement
 
-Prérequis : Node 24 et pnpm.
+Prérequis : Node 24, pnpm et Docker.
 
 ```bash
+# PostgreSQL (port 5433) et Mailpit (e-mails piégés, http://localhost:8026)
+pnpm db:up
+
 # Backend, sur http://127.0.0.1:4000
 cd src/backend
 pnpm install
 cp .env.example .env
+pnpm db:deploy   # crée ou met à jour les tables
 pnpm dev
 
 # Frontend, sur http://localhost:3000
@@ -52,7 +56,16 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Vérifications avant de proposer une modification :
+`http://127.0.0.1:4000/api/ready` répond `{"status":"ready"}` quand le backend joint la base. `pnpm db:down`, à la racine, arrête les services et garde les données.
+
+Après une modification de `src/backend/prisma/schema.prisma`, `pnpm db:migrate` (dans `src/backend`) crée la migration et l'applique.
+
+Les ports des services sont choisis pour cohabiter avec un autre projet. Si les ports 3000 et 4000 sont eux aussi pris :
+
+- backend : changer `PORT` (par exemple 4100) et `PUBLIC_SITE_URL` (`http://localhost:3100`) dans `src/backend/.env` ;
+- frontend : changer `BACKEND_URL` (`http://127.0.0.1:4100`) et `BASE_URL` (`http://localhost:3100`) dans `src/frontend/.env.local`, puis lancer `pnpm dev --port 3100`.
+
+Vérifications avant de proposer une modification, avec les services démarrés :
 
 ```bash
 pnpm check   # depuis la racine : types, tests, lint et build des deux applications
