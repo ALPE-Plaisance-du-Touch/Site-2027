@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: dev-j deployment and handover
@@ -18,8 +18,6 @@ status: pending
 │   └── objectifs-techniques.md ✏️
 └── aidd_docs/
     └── memory/
-        ├── architecture.md ✏️
-        ├── codebase-map.md ✏️
         ├── ecosystem.md ✏️
         └── vcs.md ✏️
 ```
