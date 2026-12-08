@@ -167,7 +167,7 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 Lot 1 terminé le 8 décembre 2026 :
 
-- `src/frontend` : page de connexion, administration avec les écrans « Technique » (comptes, jetons d'API, journal d'audit), page d'accueil provisoire. Le site public commence au lot 2.
+- `src/frontend` : page de connexion, administration avec les écrans « Technique » (comptes, jetons d'API, journal d'audit), page d'accueil provisoire. Le site public commence au lot 4.
 - `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, journal d'audit, jetons d'API, serveur MCP.
 - dev-j est en ligne et se déploie à chaque push (`deploiement.md`). La connexion Google n'y est pas configurée.
 - Ni beta ni production : les sauvegardes sont prêtes et essayées en local, mais aucune ne tourne encore.

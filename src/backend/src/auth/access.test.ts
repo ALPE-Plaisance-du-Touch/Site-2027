@@ -35,6 +35,19 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['GET /api/api-tokens/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['POST /api/api-tokens', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
   ['POST /api/api-tokens/unknown/revoke', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['GET /api/school-years', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
+  ['GET /api/school-years/unknown', {}, { ...OPEN_TO_TOKENS, admin: 404, token: 404 }],
+  [
+    'POST /api/school-years',
+    { payload: {} },
+    { ...OPEN_TO_TOKENS, admin: 400, token: 400 },
+  ],
+  [
+    'PATCH /api/school-years/unknown',
+    { payload: {} },
+    { ...OPEN_TO_TOKENS, admin: 400, token: 400 },
+  ],
+  ['DELETE /api/school-years/unknown', {}, { ...OPEN_TO_TOKENS, admin: 404, token: 404 }],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',

@@ -17,6 +17,7 @@ import { auditLogRoutes } from './routes/audit-log.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { mcpRoutes } from './routes/mcp.js';
+import { schoolYearRoutes } from './routes/school-years.js';
 import { sessionRoutes } from './routes/session.js';
 import { API_VERSION } from './version.js';
 
@@ -125,6 +126,7 @@ export async function buildApp(
   await app.register(accountRoutes, { prefix: '/api/accounts' });
   await app.register(auditLogRoutes, { prefix: '/api/audit-log' });
   await app.register(apiTokenRoutes, { prefix: '/api/api-tokens' });
+  await app.register(schoolYearRoutes, { prefix: '/api/school-years' });
   await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>

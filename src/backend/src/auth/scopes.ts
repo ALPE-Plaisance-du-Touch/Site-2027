@@ -2,6 +2,11 @@
  * What a token may be allowed to do. A closed list: a route opens itself to tokens by declaring
  * one of these in `config.scope`, and refuses every token otherwise.
  */
-export const SCOPES = ['accounts:read', 'audit:read'] as const;
+export const SCOPES = [
+  'accounts:read',
+  'audit:read',
+  'reference:read',
+  'reference:write',
+] as const;
 
 export type Scope = (typeof SCOPES)[number];

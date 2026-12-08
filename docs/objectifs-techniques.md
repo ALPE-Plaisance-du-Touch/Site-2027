@@ -17,16 +17,16 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Configuration validée au démarrage, secrets fournis par l'environnement, jamais dans le dépôt ni dans les journaux | En place (backend) |
 | Erreurs internes journalisées, jamais renvoyées au client | En place (backend) |
 | Limite de débit globale, taille des requêtes bornée | En place (backend) |
-| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche à faire, lot 2 |
+| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche à faire, lot 3 |
 | Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | En place |
 | Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | En place |
 | Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place |
 | Journal d'audit des écritures et des connexions | En place |
-| Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place pour la connexion ; formulaire de contact à faire, lot 3 |
-| Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 2 |
+| Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place pour la connexion ; formulaire de contact à faire, lot 4 |
+| Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 3 |
 | `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | En place : audit à chaque pull request, mises à jour proposées par Dependabot sur `dev-j` |
 | Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | En place, conteneurs vérifiés sur dev-j, restauration essayée en local ; copie des sauvegardes hors du serveur à faire avec la production |
-| Fichier `security.txt` et procédure de signalement | À faire, lot 5 |
+| Fichier `security.txt` et procédure de signalement | À faire, lot 7 |
 
 ## Accessibilité
 
@@ -42,7 +42,7 @@ Cible : **RGAA 4.1**, soit WCAG 2.1 niveau AA, en visant les critères ajoutés 
 - Le contenu des pages publiques est rendu côté serveur et reste lisible sans JavaScript : liens et formulaires fonctionnent en HTML simple, le JavaScript enrichit sans conditionner l'accès.
 - Le back-office suit les mêmes règles que le site public.
 
-Vérification : axe-core en intégration continue sur toutes les pages (**en place**), revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 5. Pour la connexion, une liste et un formulaire du back-office, la revue au clavier est faite ; l'écoute avec un vrai lecteur d'écran (NVDA ou VoiceOver) **reste à faire**.
+Vérification : axe-core en intégration continue sur toutes les pages (**en place**), revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 7. Pour la connexion, une liste et un formulaire du back-office, la revue au clavier est faite ; l'écoute avec un vrai lecteur d'écran (NVDA ou VoiceOver) **reste à faire**.
 
 ### Points de vigilance du design system
 
@@ -110,7 +110,7 @@ Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600
 - **Droits des personnes** : accès, rectification, effacement et export prévus dans le modèle de données dès leur création, pas ajoutés ensuite.
 - **Sous-traitants** recensés : HelloAsso (adhésion), service d'envoi d'e-mails, Google pour la connexion des bénévoles qui la choisissent.
 - **Enfants** : aucune identité n'est stockée. Un enfant est un rang dans la famille (« enfant 1 », « enfant 2 »), un établissement et un niveau ; ni âge ni année de naissance ne sont collectés. Ces lignes restent des données personnelles, puisqu'elles sont rattachées à une famille identifiée : accès restreint et journalisé, même durée de conservation que la famille, et vérification de la nécessité d'une analyse d'impact avant tout développement.
-- Mentions légales, politique de confidentialité et registre des traitements rédigés au lot 5. Ces pages n'existent pas sur le site actuel.
+- Mentions légales, politique de confidentialité et registre des traitements rédigés au lot 7. Ces pages n'existent pas sur le site actuel.
 
 ## Référencement
 

@@ -1,6 +1,6 @@
 ---
 objective: "Editors keep the schools up to date, the members of the current bureau manage school years and mandates through their mandate alone, and the public site and the management side can both build on this shared data."
-status: pending
+status: in-progress
 ---
 
 # Plan: Lot 2, shared reference data

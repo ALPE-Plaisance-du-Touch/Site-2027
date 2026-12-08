@@ -113,6 +113,21 @@ model Verification {
   @@map("verification")
 }
 
+/// The pivot of the management data. Label, dates and status are calculated from the first year.
+model SchoolYear {
+  id                String   @id @default(uuid())
+  /// 2026 for 2026-2027. Never changed: what hangs on a year would move with it.
+  firstYear         Int      @unique
+  /// Null until it has been decided.
+  feeCents          Int?
+  /// Membership campaign at HelloAsso. Orders are matched to a year by this value.
+  helloAssoFormSlug String?  @unique
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("school_year")
+}
+
 enum AuditAuthorType {
   ACCOUNT
   TOKEN

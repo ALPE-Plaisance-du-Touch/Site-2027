@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '../audit/audit.js';
 import type { AuditAuthorType, Prisma } from '../generated/prisma/client.js';
+import { labelOfYear } from '../reference/school-years.js';
 import { errorResponseSchema } from './errors.js';
 import {
   pageQueryProperties,
@@ -118,16 +119,21 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       const ids = entries.flatMap(({ authorId, objectId }) =>
         authorId ? [authorId, objectId] : [objectId],
       );
-      const [accounts, tokens] = await Promise.all([
+      const [accounts, tokens, schoolYears] = await Promise.all([
         app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
         app.db.apiToken.findMany({
           where: { id: { in: ids } },
           select: { id: true, label: true },
         }),
+        app.db.schoolYear.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, firstYear: true },
+        }),
       ]);
       const nameById = new Map([
         ...accounts.map(({ id, name }) => [id, name] as const),
         ...tokens.map(({ id, label }) => [id, label] as const),
+        ...schoolYears.map(({ id, firstYear }) => [id, labelOfYear(firstYear)] as const),
       ]);
 
       const items = entries.map((entry) => ({

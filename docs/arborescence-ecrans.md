@@ -80,7 +80,7 @@ Sous `/admin`, en français, utilisable sur téléphone. Dans l'interface, cet e
 | Trésorerie | Mandat de trésorier ou de trésorier adjoint de l'année | Adhésions et familles |
 | Bureau | Mandat au bureau de l'année | Toute la gestion |
 | Responsable d'une action | Rôle de responsable sur l'action | Page, événements et actualités de son action ; messages reçus pour elle |
-| Tête de liste | Mandat de tête de liste de l'année | Fiche, liste et délégués de son établissement ; messages reçus pour lui |
+| Tête de liste | Rôle de tête de liste sur une liste électorale de l'année | Fiche, liste et délégués de son établissement ; messages reçus pour lui |
 | Admin technique | Rôle attribué | Tout, plus l'administration |
 
 Les trois profils déduits (bureau, responsable d'action, tête de liste) ont été validés le 2 décembre 2026.
