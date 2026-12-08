@@ -1,0 +1,218 @@
+import type { FastifyInstance } from 'fastify';
+import { authorOf } from '../auth/access.js';
+import { ApiError } from '../errors.js';
+import type { Guardian, Prisma } from '../generated/prisma/client.js';
+import {
+  createGuardian,
+  deleteGuardian,
+  updateGuardian,
+  type GuardianInput,
+} from '../reference/guardians.js';
+import { WITH_DETAILS } from '../reference/mandates.js';
+import { errorResponseSchema } from './errors.js';
+import { mandateSchema, presentMandate } from './mandates.js';
+import {
+  pageQueryProperties,
+  pageResponseSchema,
+  pageWindow,
+  type PageQuery,
+} from './pagination.js';
+
+const MAX_NAME_LENGTH = 80;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_ID_LENGTH = 64;
+
+// No scope: personal data of parents, behind the rights that mandates give.
+const ADMIN_ONLY = { access: 'ADMIN' } as const;
+
+const inputProperties = {
+  // At least one character that is not a space.
+  firstName: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
+  lastName: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
+  email: { type: ['string', 'null'], format: 'email', maxLength: MAX_EMAIL_LENGTH },
+} as const;
+
+const guardianProperties = {
+  id: { type: 'string' },
+  firstName: { type: 'string' },
+  lastName: { type: 'string' },
+  email: { type: ['string', 'null'] },
+  createdAt: { type: 'string', format: 'date-time' },
+} as const;
+
+const guardianSchema = {
+  type: 'object',
+  required: Object.keys(guardianProperties),
+  additionalProperties: false,
+  properties: guardianProperties,
+} as const;
+
+const completeGuardianSchema = {
+  ...guardianSchema,
+  required: [...guardianSchema.required, 'mandates'],
+  properties: { ...guardianProperties, mandates: { type: 'array', items: mandateSchema } },
+} as const;
+
+const idParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  properties: { id: { type: 'string', maxLength: MAX_ID_LENGTH } },
+} as const;
+
+const refusals = { 401: errorResponseSchema, 403: errorResponseSchema } as const;
+
+type WithId = { Params: { id: string } };
+
+function present({ id, firstName, lastName, email, createdAt }: Guardian) {
+  return { id, firstName, lastName, email, createdAt: createdAt.toISOString() };
+}
+
+function tidy<Input extends Partial<GuardianInput>>(input: Input): Input {
+  return {
+    ...input,
+    ...(input.firstName && { firstName: input.firstName.trim() }),
+    ...(input.lastName && { lastName: input.lastName.trim() }),
+    ...(input.email && { email: input.email.toLowerCase() }),
+  };
+}
+
+export async function guardianRoutes(app: FastifyInstance): Promise<void> {
+  app.get<{ Querystring: PageQuery & { search?: string } }>(
+    '/',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'List guardians by last name',
+        tags: ['guardians'],
+        querystring: {
+          type: 'object',
+          properties: {
+            search: { type: 'string', maxLength: MAX_NAME_LENGTH, description: 'Name or e-mail' },
+            ...pageQueryProperties,
+          },
+        },
+        response: { 200: pageResponseSchema(guardianSchema), ...refusals },
+      },
+    },
+    async (request) => {
+      const { search = '', page, pageSize } = request.query;
+      // Each word somewhere, so that "Camille Martin" and "Martin Camille" both work.
+      const where: Prisma.GuardianWhereInput = {
+        AND: search
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((word) => {
+            const matches = { contains: word, mode: 'insensitive' } as const;
+            return { OR: [{ firstName: matches }, { lastName: matches }, { email: matches }] };
+          }),
+      };
+      const [guardians, total] = await Promise.all([
+        app.db.guardian.findMany({
+          where,
+          orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+          ...pageWindow({ page, pageSize }),
+        }),
+        app.db.guardian.count({ where }),
+      ]);
+      return { items: guardians.map(present), total, page, pageSize };
+    },
+  );
+
+  app.get<WithId>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Read everything stored about a guardian',
+        description: 'Answers a request for access to personal data.',
+        tags: ['guardians'],
+        params: idParamsSchema,
+        response: { 200: completeGuardianSchema, ...refusals, 404: errorResponseSchema },
+      },
+    },
+    async (request) => {
+      const guardian = await app.db.guardian.findUnique({
+        where: { id: request.params.id },
+        include: {
+          mandates: {
+            include: WITH_DETAILS,
+            orderBy: [{ schoolYear: { firstYear: 'desc' } }, { body: 'asc' }, { position: 'asc' }],
+          },
+        },
+      });
+      if (!guardian) throw new ApiError(404, 'not_found', 'Guardian not found');
+      return { ...present(guardian), mandates: guardian.mandates.map(presentMandate) };
+    },
+  );
+
+  app.post<{ Body: GuardianInput }>(
+    '/',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Create a guardian',
+        tags: ['guardians'],
+        body: {
+          type: 'object',
+          required: ['firstName', 'lastName'],
+          additionalProperties: false,
+          properties: inputProperties,
+        },
+        response: { 201: guardianSchema, 400: errorResponseSchema, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const guardian = await createGuardian(app.db, authorOf(request), tidy(request.body));
+      return reply.code(201).send(present(guardian));
+    },
+  );
+
+  app.patch<WithId & { Body: Partial<GuardianInput> }>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Correct the name or the e-mail address of a guardian',
+        tags: ['guardians'],
+        params: idParamsSchema,
+        body: {
+          type: 'object',
+          minProperties: 1,
+          additionalProperties: false,
+          properties: inputProperties,
+        },
+        response: {
+          200: guardianSchema,
+          400: errorResponseSchema,
+          ...refusals,
+          404: errorResponseSchema,
+        },
+      },
+    },
+    async (request) =>
+      present(
+        await updateGuardian(app.db, authorOf(request), request.params.id, tidy(request.body)),
+      ),
+  );
+
+  app.delete<WithId>(
+    '/:id',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Delete a guardian. Their functions stay in the archive, without a name',
+        tags: ['guardians'],
+        params: idParamsSchema,
+        response: {
+          204: { type: 'null', description: 'Deleted' },
+          ...refusals,
+          404: errorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      await deleteGuardian(app.db, authorOf(request), request.params.id);
+      return reply.code(204).send();
+    },
+  );
+}

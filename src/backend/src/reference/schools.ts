@@ -5,7 +5,7 @@ import {
   type AuditRecorder,
   type Transaction,
 } from '../audit/audit.js';
-import type { Database } from '../db.js';
+import { isStillReferenced, type Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import { Prisma, type SchoolType } from '../generated/prisma/client.js';
 
@@ -201,12 +201,13 @@ export function updateSchool(
 }
 
 /** For an entry error. A school that something refers to is made inactive instead. */
-export function deleteSchool(db: Database, author: AuditAuthor, id: string): Promise<void> {
-  return writeSchools(db, author, async (tx, audit) => {
+export async function deleteSchool(
+  db: Database,
+  author: AuditAuthor,
+  id: string,
+): Promise<void> {
+  await writeSchools(db, author, async (tx, audit) => {
     const { shortName } = await findSchool(tx, id);
-    if ((await tx.school.count({ where: { attachedToId: id } })) > 0) {
-      throw new ApiError(409, 'school_in_use', 'Something refers to this school');
-    }
     await tx.school.delete({ where: { id } });
     await audit.record({
       action: 'DELETE',
@@ -214,5 +215,8 @@ export function deleteSchool(db: Database, author: AuditAuthor, id: string): Pro
       objectId: id,
       summary: `Établissement « ${shortName} » supprimé`,
     });
+  }).catch((error: unknown) => {
+    if (!isStillReferenced(error)) throw error;
+    throw new ApiError(409, 'school_in_use', 'Something refers to this school');
   });
 }

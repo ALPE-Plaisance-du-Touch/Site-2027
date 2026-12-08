@@ -175,4 +175,51 @@ describe('retention', () => {
     expect(await applyRetention(db)).toMatchObject({ auditLines: 1 });
     expect((await db.auditLog.findMany()).map(({ summary }) => summary)).toEqual(['recent']);
   });
+
+  it('deletes guardians 3 years after their last mandated year, and keeps the functions', async () => {
+    const { db } = context.app;
+    await insertAccount(context, 'admin', 'ADMIN', { lastLoginAt: NOW });
+    // In June 2030, the year in progress is 2029-2030: 2026-2027 ended less than 3 years ago.
+    for (const firstYear of [2025, 2026]) {
+      await db.schoolYear.create({ data: { id: `year-${firstYear}`, firstYear } });
+    }
+    const person = (id: string, mandatedYears: number[], createdAt: Date) =>
+      db.guardian.create({
+        data: {
+          id,
+          firstName: id,
+          lastName: 'Exemple',
+          createdAt,
+          mandates: {
+            create: mandatedYears.map((firstYear) => ({
+              schoolYearId: `year-${firstYear}`,
+              function: 'TREASURER' as const,
+              body: 'BUREAU' as const,
+              position: 1,
+              notes: `Note sur ${id}`,
+            })),
+          },
+        },
+      });
+    await person('kept', [2025, 2026], ago({ years: 5 }));
+    await person('former', [2025], ago({ years: 5 }));
+    await person('never-mandated', [], ago({ years: 3, days: 1 }));
+    await person('new', [], ago({ years: 3, days: -1 }));
+    const remaining = async () =>
+      (await db.guardian.findMany({ orderBy: { id: 'asc' } })).map(({ id }) => id);
+
+    // 2025-2026 ended on 31 August 2026: until 31 August 2029, its members are kept.
+    await applyRetention(db, new Date('2029-08-31T21:59:59Z'));
+    expect(await remaining()).toEqual(['former', 'kept', 'never-mandated', 'new']);
+
+    expect(await applyRetention(db, NOW)).toMatchObject({ guardians: 2 });
+    expect(await remaining()).toEqual(['kept', 'new']);
+    expect(await applyRetention(db, NOW)).toMatchObject({ guardians: 0 });
+    const mandates = await db.mandate.findMany({ orderBy: { guardianId: 'asc' } });
+    expect(mandates.map(({ guardianId, notes }) => [guardianId, notes])).toEqual([
+      ['kept', 'Note sur kept'],
+      ['kept', 'Note sur kept'],
+      [null, null],
+    ]);
+  });
 });

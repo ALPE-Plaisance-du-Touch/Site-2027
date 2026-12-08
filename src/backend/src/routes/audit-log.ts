@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '../audit/audit.js';
 import type { AuditAuthorType, Prisma } from '../generated/prisma/client.js';
+import { labelOfMandate } from '../reference/mandates.js';
 import { labelOfYear } from '../reference/school-years.js';
 import { errorResponseSchema } from './errors.js';
 import {
@@ -119,7 +120,7 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       const ids = entries.flatMap(({ authorId, objectId }) =>
         authorId ? [authorId, objectId] : [objectId],
       );
-      const [accounts, tokens, schoolYears, schools] = await Promise.all([
+      const [accounts, tokens, schoolYears, schools, mandates, guardians] = await Promise.all([
         app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
         app.db.apiToken.findMany({
           where: { id: { in: ids } },
@@ -133,12 +134,25 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
           where: { id: { in: ids } },
           select: { id: true, shortName: true },
         }),
+        app.db.mandate.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, function: true, schoolYear: { select: { firstYear: true } } },
+        }),
+        // No scope opens guardians, so a token must not learn their names here either.
+        request.apiToken
+          ? []
+          : app.db.guardian.findMany({
+              where: { id: { in: ids } },
+              select: { id: true, firstName: true, lastName: true },
+            }),
       ]);
       const nameById = new Map([
         ...accounts.map(({ id, name }) => [id, name] as const),
         ...tokens.map(({ id, label }) => [id, label] as const),
         ...schoolYears.map(({ id, firstYear }) => [id, labelOfYear(firstYear)] as const),
         ...schools.map(({ id, shortName }) => [id, shortName] as const),
+        ...mandates.map((mandate) => [mandate.id, labelOfMandate(mandate)] as const),
+        ...guardians.map(({ id, firstName, lastName }) => [id, `${firstName} ${lastName}`] as const),
       ]);
 
       const items = entries.map((entry) => ({

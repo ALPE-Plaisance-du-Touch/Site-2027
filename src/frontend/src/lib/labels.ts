@@ -33,6 +33,7 @@ export const AUDIT_ACTIONS = new Map([
   ['ENABLE', 'Réactivation'],
   ['DELETE', 'Suppression'],
   ['REVOKE', 'Révocation'],
+  ['END', 'Fin'],
 ]);
 
 export const AUDIT_OBJECTS = new Map([
@@ -40,6 +41,8 @@ export const AUDIT_OBJECTS = new Map([
   ['API_TOKEN', 'Jeton d’API'],
   ['SCHOOL_YEAR', 'Année scolaire'],
   ['SCHOOL', 'Établissement'],
+  ['GUARDIAN', 'Personne'],
+  ['MANDATE', 'Mandat'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([
@@ -68,6 +71,15 @@ export const FIELDS = new Map([
   ['headName', 'Direction'],
   ['hours', 'Horaires'],
   ['size', 'Effectifs'],
+  ['firstName', 'Prénom'],
+  ['lastName', 'Nom de famille'],
+  ['guardianId', 'Personne'],
+  ['function', 'Fonction'],
+  ['body', 'Instance'],
+  ['schoolId', 'Établissement'],
+  ['functionEmail', 'Adresse de fonction'],
+  ['displayConsent', 'Accord d’affichage'],
+  ['notes', 'Notes internes'],
 ]);
 
 /** The French label, or the value itself when the API is ahead of this file. */

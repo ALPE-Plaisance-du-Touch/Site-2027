@@ -200,13 +200,14 @@ export async function schoolYearRoutes(app: FastifyInstance): Promise<void> {
     {
       config: WRITE,
       schema: {
-        summary: 'Delete a school year',
+        summary: 'Delete a school year that nothing refers to',
         tags: ['school-years'],
         params: idParamsSchema,
         response: {
           204: { type: 'null', description: 'Deleted' },
           ...refusals,
           404: errorResponseSchema,
+          409: errorResponseSchema,
         },
       },
     },

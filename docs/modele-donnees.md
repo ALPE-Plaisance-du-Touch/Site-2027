@@ -114,6 +114,9 @@ Une fonction exercée par une personne pour une année. Alimente la page « L'é
 - adresse e-mail de fonction
 - **accord d'affichage public** du nom, par mandat. Sans accord, la fonction s'affiche sans nom, avec son adresse de fonction.
 - ordre d'affichage, notes internes
+- **fin anticipée** : un mandat peut s'arrêter avant la fin de l'année, tout de suite et jamais à une date future. Il reste dans l'archive, mais ne donne plus de droit et n'est plus affiché. La suppression ne sert qu'à corriger une erreur de saisie.
+
+Un mandat est **en vigueur** pendant son année scolaire, tant qu'il n'a pas pris fin. Reconduire une année reprend les mandats qui n'ont pas pris fin et dont la personne existe encore, sans leur accord d'affichage ni leurs notes : l'accord se redemande chaque année.
 
 ## 3. Contenu éditorial
 
@@ -228,7 +231,7 @@ Une adhésion reste rattachée à une seule année scolaire : l'adhésion d'ét�
 
 ### Responsable
 
-Un parent ou un contact d'une famille.
+Un parent ou un contact d'une famille. La fiche existe dès le lot 2, avec prénom, nom et e-mail, pour porter les mandats ; le lot 5 y ajoute la famille et les autres champs.
 
 - prénom, nom, e-mail
 - téléphone, enregistré sous une forme normalisée unique. Aujourd'hui il est stocké tel que saisi et renormalisé à chaque comparaison.
@@ -371,6 +374,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Donnée | Durée | Origine de la règle |
 | --- | --- | --- |
 | Famille, responsables, adhésions, enfants | 3 ans après la fin de la dernière année adhérée | Base actuelle |
+| Responsable sans famille (jusqu'au lot 5) | 3 ans après la fin de la dernière année où il a eu un mandat, ou après sa création s'il n'en a jamais eu. Ses mandats restent, sans nom, notes ni adresse | Lot 2 |
 | Candidat non rattaché à un responsable | 1 an après la fin de l'année de sa liste | Base actuelle |
 | Demandes et écarts des canaux | 12 mois | Base actuelle |
 | Archive des notifications HelloAsso | 12 mois après réception | Décision du 29 novembre 2026 |
