@@ -70,6 +70,8 @@ Un agent IA se connecte au serveur MCP, `http://localhost:3000/api/mcp`, avec un
 claude mcp add --transport http alpe http://localhost:3000/api/mcp --header "Authorization: Bearer <jeton>"
 ```
 
+La branche `dev-j` est déployée à chaque push sur https://dev-j.site.alpe-plaisance.org, avec les mêmes comptes de démonstration ; ses e-mails restent dans un Mailpit protégé par mot de passe (voir [docs/deploiement.md](docs/deploiement.md)).
+
 Les ports des services sont choisis pour cohabiter avec un autre projet. Si les ports 3000 et 4000 sont eux aussi pris :
 
 - backend : changer `PORT` (par exemple 4100) et `PUBLIC_SITE_URL` (`http://localhost:3100`) dans `src/backend/.env` ;

@@ -9,7 +9,8 @@
 - `feature/*` -> `dev-j` by merge, `dev-j` -> `dev` by squash, `dev` -> `main` by squash.
 - After a squash, merge back without squash: `main` -> `dev` (by pull request), then `dev` -> `dev-j`.
 - `hotfix/*` starts from `main` and returns to it by pull request.
-- `dev` is the beta environment, not a development one; `main` is production.
+- `dev` is the beta environment, not a development one; `main` is production. `dev` does not exist until the beta has a host.
+- Every push to `dev-j`, merges included, deploys https://dev-j.site.alpe-plaisance.org.
 
 ## Commits
 
@@ -22,7 +23,8 @@
 
 ## Pull requests
 
-- `dev` and `main` change by pull request only.
+- `main` changes by pull request only, with every CI check green (GitHub ruleset "Protect main", no bypass). `dev` will get the same.
+- Dependabot reads `.github/dependabot.yml` on `main`: a change made on `dev-j` applies after a promotion.
 
 ## Agent may
 

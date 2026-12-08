@@ -34,6 +34,25 @@ Sans `ENV_NAME` ou `BASE_URL`, le build est refusé. Sans un secret obligatoire,
 
 Le backend applique les migrations, crée le premier administrateur s'il n'y en a aucun, ajoute les comptes de démonstration sur dev-j, puis écoute. Le frontend attend que le backend réponde. Si une étape échoue, le backend s'arrête et le déploiement échoue : rien n'est servi sur une base à moitié migrée.
 
+## Environnement dev-j
+
+Sur le Coolify personnel de Julien (serveur OVPS, processeur ARM) : projet « ALPE », environnement `dev-j`, application `site-dev-j`.
+
+| Adresse | Contenu |
+| --- | --- |
+| `https://dev-j.site.alpe-plaisance.org` | Le site et l'administration |
+| `https://mail.dev-j.site.alpe-plaisance.org` | Mailpit : tous les e-mails de dev-j, liens de connexion compris. Identifiants dans les variables `MAILPIT_USER` et `MAILPIT_PASSWORD` de l'application |
+
+Pour créer un environnement semblable :
+
+1. DNS : une entrée A par adresse, vers le serveur. Les créer avant le premier déploiement, qui demande les certificats.
+2. Application Coolify : dépôt public, « Docker Compose », branche et fichier Compose de l'environnement.
+3. Domaines : donner le port du conteneur à la fin de l'adresse, `:3000` pour `frontend` et `:8025` pour `mailpit`. Il ne fait pas partie de l'adresse publique.
+4. Variables : Coolify les crée toutes à partir du fichier Compose, disponibles pendant le build. Retirer cette option aux secrets, selon le tableau ci-dessus.
+5. « Source commit availability » : « Available during build ». Laisser vide la variable `SOURCE_COMMIT` créée par Coolify, elle ne masque pas la vraie valeur.
+6. Aperçus de pull requests désactivés : le dépôt est public, et un aperçu exécuterait le code proposé sur le serveur.
+7. Déploiement à chaque push : le même secret dans l'application Coolify et dans un webhook du dépôt GitHub (événement « push », JSON, adresse donnée par Coolify).
+
 ## Contrôles après un déploiement
 
 1. `/api/health` donne la version et le commit attendus.
