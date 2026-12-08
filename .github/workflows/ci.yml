@@ -97,3 +97,35 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: src/frontend
         run: pnpm audit --prod --audit-level=high
+
+  containers:
+    name: Containers
+    # Nothing is published: each environment builds its own images.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ENV_NAME: ci
+      BASE_URL: http://localhost:3000
+      SOURCE_COMMIT: ${{ github.sha }}
+      # These only live as long as the job.
+      POSTGRES_PASSWORD: ci-only
+      AUTH_SECRET: ci-only-ci-only-ci-only-ci-only-ci-only
+      MAILPIT_USER: ci
+      MAILPIT_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck scripts/*.sh src/backend/scripts/*.sh
+      - run: docker compose -f docker-compose.prod.yml config --quiet
+      - run: docker network create coolify
+      - name: Build the images and wait until every service is healthy
+        run: docker compose -f docker-compose.dev.yml up --detach --build --wait
+      - name: Check that the frontend reaches the backend, which knows its commit
+        run: |
+          docker compose -f docker-compose.dev.yml exec -T frontend \
+            wget -q -O - http://127.0.0.1:3000/api/health | grep "$SOURCE_COMMIT"
+      - name: Show the logs
+        if: failure()
+        run: docker compose -f docker-compose.dev.yml logs

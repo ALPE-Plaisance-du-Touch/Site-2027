@@ -119,7 +119,7 @@ export async function buildApp(
     });
   });
 
-  await app.register(healthRoutes, { prefix: '/api' });
+  await app.register(healthRoutes, { prefix: '/api', config });
   await app.register(authRoutes, { prefix: AUTH_BASE_PATH, config });
   await app.register(sessionRoutes, { prefix: '/api' });
   await app.register(accountRoutes, { prefix: '/api/accounts' });

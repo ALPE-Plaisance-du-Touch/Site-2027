@@ -28,6 +28,7 @@ const variables = z.object({
   MAIL_FROM: z.string(),
   FIRST_ADMIN_EMAIL: z.email().optional(),
   DEMO_DATA: z.stringbool().default(false),
+  APP_COMMIT: z.string().optional(),
 });
 
 /** Variables that only make sense together. */

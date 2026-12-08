@@ -18,6 +18,9 @@ const PERMISSIONS_POLICY = [
 ].join(', ');
 
 const nextConfig: NextConfig = {
+  // Set by the Dockerfile only: this output replaces `next start` and needs symbolic links, which
+  // Windows refuses.
+  output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   // No `X-Powered-By: Next.js`: it names the stack to whoever probes it.
   poweredByHeader: false,
   // The instructions for AI agents are in CLAUDE.md, at the root: no generated AGENTS.md.

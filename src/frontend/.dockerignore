@@ -1,0 +1,15 @@
+.env
+.env.*
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+e2e
+playwright.config.ts
+lighthouserc.json
+test-results
+playwright-report
+lighthouse-report
+.lighthouseci
+Dockerfile
+.dockerignore
