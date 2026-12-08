@@ -39,6 +39,7 @@ export const AUDIT_OBJECTS = new Map([
   ['ACCOUNT', 'Compte'],
   ['API_TOKEN', 'Jeton d’API'],
   ['SCHOOL_YEAR', 'Année scolaire'],
+  ['SCHOOL', 'Établissement'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([
@@ -53,6 +54,20 @@ export const FIELDS = new Map([
   ['role', 'Rôle'],
   ['feeCents', 'Cotisation, en centimes'],
   ['helloAssoFormSlug', 'Campagne HelloAsso'],
+  ['shortName', 'Nom court'],
+  ['fullName', 'Nom complet'],
+  ['slug', 'Adresse de la page'],
+  ['type', 'Type'],
+  ['town', 'Commune'],
+  ['active', 'Actif'],
+  ['attachedToId', 'Établissement de rattachement'],
+  ['helloAssoLabel', 'Libellé HelloAsso'],
+  ['postalAddress', 'Adresse postale'],
+  ['phone', 'Téléphone'],
+  ['website', 'Site web'],
+  ['headName', 'Direction'],
+  ['hours', 'Horaires'],
+  ['size', 'Effectifs'],
 ]);
 
 /** The French label, or the value itself when the API is ahead of this file. */

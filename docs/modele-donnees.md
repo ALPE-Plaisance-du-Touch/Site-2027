@@ -95,10 +95,12 @@ Sert à la fiche publique, au rattachement des enfants, des mandats et des liste
 - **nom court**, utilisé dans les menus et les listes (« Dissard-Françoise »), et **nom complet**, affiché en titre de la fiche (« Lycée Polyvalent Marie-Louise Dissard-Françoise »)
 - adresse web (« slug »), commune, actif
 - type : maternelle, élémentaire, **primaire** (une école qui réunit maternelle et élémentaire, comme La Rivière), collège, lycée. Une école primaire apparaît dans les listes filtrées sur « maternelle » comme dans celles filtrées sur « élémentaire ».
-- établissement de rattachement, pour une école liée à un collège ou un collège à un lycée
+- établissement de rattachement : un collège pour une école, un lycée pour un collège, rien d'autre
 - **libellé HelloAsso** : le texte exact de la réponse dans le formulaire d'adhésion, qui sert de clé de rapprochement. Séparé du nom affiché, pour qu'on puisse corriger l'un sans casser l'autre.
 - fiche publique : photo, adresse postale, téléphone, e-mail, site web, nom de la direction, horaires, effectifs
 - informations complémentaires en contenu riche (accueil périscolaire, réseau d'aide), présentes aujourd'hui sur une seule école
+
+Un établissement auquel d'autres données se rattachent ne se supprime pas : il devient inactif.
 
 **Calculé** : la tête de liste et les délégués affichés viennent des listes électorales de l'année en cours ; les dernières actualités viennent des actualités liées.
 
@@ -376,6 +378,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Présence aux événements | Avec la fiche du responsable | Validé le 30 novembre 2026 |
 | Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Validé le 30 novembre 2026 |
 | Jeton d'API | 1 an après son expiration ou sa révocation, ou avec le compte de son propriétaire | Lot 1 |
+| Nom de la direction d'un établissement | Jusqu'à son remplacement, ou avec la fiche de l'établissement. Finalité : dire aux parents à qui s'adresser | Lot 2 |
 | Journal d'audit | 3 ans | Validé le 30 novembre 2026 |
 | Résultats des élections, mandats (fonctions) | Sans limite : archive de l'association, sans donnée de contact | Validé |
 | Archive annuelle anonymisée | Sans limite : ne contient aucune donnée personnelle | Décision du 30 novembre 2026 |
