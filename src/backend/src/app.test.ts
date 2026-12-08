@@ -23,7 +23,15 @@ describe('API foundations', () => {
     const response = await app.inject({ method: 'GET', url: '/api/health' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: 'ok', version: API_VERSION });
+    expect(response.json()).toEqual({ status: 'ok', version: API_VERSION, commit: null });
+  });
+
+  it('gives the deployed commit', async () => {
+    const deployed = await buildTestApp({ APP_COMMIT: '496a3cf' });
+    const response = await deployed.inject({ method: 'GET', url: '/api/health' });
+    await deployed.close();
+
+    expect(response.json()).toMatchObject({ commit: '496a3cf' });
   });
 
   it('sends hardened security headers', async () => {

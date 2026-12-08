@@ -8,6 +8,7 @@ Read before making assumptions:
 - `docs/objectifs-techniques.md` — security, accessibility, performance, mobile and GDPR targets; normative
 - `docs/modele-donnees.md` — data model (editorial content and association management)
 - `docs/regles-metier-workflows.md` — business rules found in the current n8n workflows, and decisions taken
+- `docs/deploiement.md` — container variables, backups, restore, rollback
 - `docs/site-actuel.md` — inventory of the WordPress site being replaced
 
 ## Layout

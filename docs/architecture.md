@@ -106,11 +106,12 @@ Repris du site DevFest Toulouse.
 
 - Chaîne de branches : `feature/*` → `dev-j` (merge classique) → `dev` (squash) → `main` (squash). `main` et `dev` sont protégées : modification par pull request uniquement.
 - La branche `dev` déploie la **beta**, pas un environnement de développement.
-- Une même image pour tous les environnements : seuls changent les données initiales, le SMTP et `NODE_ENV`.
+- Les mêmes Dockerfile pour tous les environnements : seuls changent les données initiales, le SMTP et les variables. Chaque environnement construit toutefois sa propre image du frontend, car Next.js y inscrit l'adresse du backend et celle du site.
 - Le dev personnel (`dev-j.site.alpe-plaisance.org`) tourne sur le VPS Coolify personnel de Julien ; la beta (`beta.site.alpe-plaisance.org`) et la production n'ont pas encore d'hébergement arrêté. Quand des environnements partagent un VPS : chaque backend porte un alias réseau unique (`ENV_NAME`) pour qu'un frontend ne puisse pas joindre le backend d'un autre environnement.
 - `robots.txt` interdit l'indexation partout sauf en production.
 - Sauvegarde chiffrée de la base de production chaque nuit, copiée hors du VPS, et avant toute mise en production qui migre le schéma.
-- Version exposée par `/api/health`, pour vérifier ce qui tourne après un déploiement.
+- Version et commit exposés par `/api/health`, pour vérifier ce qui tourne après un déploiement.
+- Variables, contrôles, sauvegardes, restauration et retour en arrière : `deploiement.md`.
 
 ### Promotions, versions et tags
 

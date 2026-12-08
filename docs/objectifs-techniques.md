@@ -25,7 +25,7 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place pour la connexion ; formulaire de contact à faire, lot 3 |
 | Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 2 |
 | `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | Audit en place ; mises à jour automatisées à faire, lot 1 |
-| Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | À faire, lot 1 |
+| Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | En place, essayé en local ; copie des sauvegardes hors du serveur à faire avec la production |
 | Fichier `security.txt` et procédure de signalement | À faire, lot 5 |
 
 ## Accessibilité

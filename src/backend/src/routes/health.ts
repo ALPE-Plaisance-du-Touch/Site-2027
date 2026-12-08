@@ -1,13 +1,15 @@
 import type { FastifyInstance } from 'fastify';
+import type { AppConfig } from '../config.js';
 import { API_VERSION } from '../version.js';
 
 const healthResponseSchema = {
   type: 'object',
-  required: ['status', 'version'],
+  required: ['status', 'version', 'commit'],
   additionalProperties: false,
   properties: {
     status: { type: 'string', enum: ['ok'] },
     version: { type: 'string' },
+    commit: { type: ['string', 'null'], description: 'Deployed commit, null when unknown' },
   },
 } as const;
 
@@ -28,7 +30,10 @@ const unavailableResponseSchema = {
   },
 } as const;
 
-export async function healthRoutes(app: FastifyInstance): Promise<void> {
+export async function healthRoutes(
+  app: FastifyInstance,
+  { config }: { config: AppConfig },
+): Promise<void> {
   app.get(
     '/health',
     {
@@ -39,7 +44,7 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
         response: { 200: healthResponseSchema },
       },
     },
-    () => ({ status: 'ok' as const, version: API_VERSION }),
+    () => ({ status: 'ok' as const, version: API_VERSION, commit: config.APP_COMMIT ?? null }),
   );
 
   app.get(

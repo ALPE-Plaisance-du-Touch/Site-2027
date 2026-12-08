@@ -1,0 +1,149 @@
+# Development environments (dev-j), deployed by Coolify. Guide: docs/deploiement.md.
+#
+# Differs from docker-compose.prod.yml by Mailpit, which catches every e-mail, and demonstration data.
+#
+# Only the variables the build needs are marked as required here (`:?`): Compose reads the whole
+# file to build, when Coolify withholds the secrets. Without its secrets a container refuses to
+# start by itself.
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  frontend:
+    <<: *hardening
+    build:
+      context: src/frontend
+      # Written into the image by Next.js, and read again at run time below.
+      args: &frontend-settings
+        BACKEND_URL: http://alpe-${ENV_NAME:?}-backend:4000
+        BASE_URL: ${BASE_URL:?}
+        ALLOW_INDEXING: "false"
+    environment:
+      <<: *frontend-settings
+      # Coolify adds its own HOST and PORT to every service.
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    expose: ["3000"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1: `localhost` is IPv6 first, and the server listens on IPv4.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    # With Mailpit, the only service that the proxy of the server reaches.
+    networks: [default, coolify]
+
+  backend:
+    <<: *hardening
+    build:
+      context: src/backend
+      args:
+        # Given by Coolify when « Source commit » is available during build.
+        APP_COMMIT: ${SOURCE_COMMIT:-}
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4000"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://alpe:${POSTGRES_PASSWORD:-}@db:5432/alpe
+      PUBLIC_SITE_URL: ${BASE_URL:?}
+      # The proxy of the server writes the visitor's address, the frontend passes it on.
+      TRUST_PROXY_HOPS: "1"
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      MAIL_FROM: ALPE Plaisance du Touch <ne-pas-repondre@example.org>
+      FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
+      DEMO_DATA: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/api/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      # Migrations run before the server listens.
+      start_period: 120s
+      start_interval: 2s
+    # On the shared `coolify` network, the name `backend` may be another site's: the frontend uses
+    # an alias that belongs to this environment alone.
+    networks:
+      default:
+        aliases: ["alpe-${ENV_NAME:?}-backend"]
+
+  db:
+    <<: *hardening
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    user: postgres
+    environment:
+      POSTGRES_USER: alpe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: alpe
+      # How scripts/backup-db.sh and restore-db.sh recognise the database of an environment.
+      ALPE_DATABASE_OF: ${ENV_NAME:?}
+    volumes:
+      # Since PostgreSQL 18 the volume sits one level above the data directory.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: during the first start, a temporary server answers on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U alpe"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
+
+  # Holds every e-mail of the environment, sign-in links included, on a public address: it refuses
+  # to start without a password.
+  mailpit:
+    <<: *hardening
+    image: axllent/mailpit:v1.33.0@sha256:9b3a463be15354c0f0eba91697d80e3e0d8a5623ef0e627cacc836bc17fd5231
+    user: nobody
+    environment:
+      MAILPIT_USER: ${MAILPIT_USER:-}
+      MAILPIT_PASSWORD: ${MAILPIT_PASSWORD:-}
+      MP_MAX_AGE: 7d
+      MP_DISABLE_VERSION_CHECK: "true"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -z "$$MAILPIT_USER" ] || [ -z "$$MAILPIT_PASSWORD" ]; then
+          echo "MAILPIT_USER and MAILPIT_PASSWORD are required." >&2
+          exit 1
+        fi
+        # Mailpit reads a space as the start of another account.
+        case "$$MAILPIT_USER$$MAILPIT_PASSWORD" in
+          *[[:space:]]*) echo "MAILPIT_USER and MAILPIT_PASSWORD take no space." >&2; exit 1 ;;
+        esac
+        export MP_UI_AUTH="$$MAILPIT_USER:$$MAILPIT_PASSWORD"
+        exec /mailpit
+    expose: ["8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+    networks: [default, coolify]
+
+networks:
+  coolify:
+    external: true
+
+volumes:
+  pgdata:
