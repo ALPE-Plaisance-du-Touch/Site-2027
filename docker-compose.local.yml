@@ -24,7 +24,7 @@ services:
 
   # Catches every e-mail. Web interface on http://localhost:8026.
   mailpit:
-    image: axllent/mailpit:v1.33.0@sha256:9b3a463be15354c0f0eba91697d80e3e0d8a5623ef0e627cacc836bc17fd5231
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     ports:
       - "127.0.0.1:${SMTP_PORT:-1026}:1025"
       - "127.0.0.1:${MAILPIT_PORT:-8026}:8025"
