@@ -39,6 +39,9 @@ model User {
   sessions      Session[]
   accounts      Account[]
   apiTokens     ApiToken[]
+  /// Who the account is, set by an administrator: it hands over the rights of the mandates.
+  guardianId    String?       @unique
+  guardian      Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
 
   @@map("user")
 }
@@ -181,6 +184,7 @@ model Guardian {
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @db.Timestamptz(3)
   mandates  Mandate[]
+  account   User?
 
   @@index([lastName])
   @@map("guardian")

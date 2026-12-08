@@ -4,12 +4,16 @@ import { errorResponseSchema } from './errors.js';
 
 const sessionResponseSchema = {
   type: 'object',
-  required: ['name', 'email', 'role'],
+  required: ['name', 'email', 'role', 'isBureauMember'],
   additionalProperties: false,
   properties: {
     name: { type: 'string' },
     email: { type: 'string' },
     role: { type: 'string', enum: ['READER', 'EDITOR', 'ADMIN'] },
+    isBureauMember: {
+      type: 'boolean',
+      description: 'Holds a mandate of the bureau, in force this school year',
+    },
   },
 } as const;
 

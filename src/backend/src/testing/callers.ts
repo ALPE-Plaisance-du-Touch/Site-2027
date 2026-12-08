@@ -1,6 +1,7 @@
 import type { FastifyInstance, InjectOptions } from 'fastify';
 import type { Scope } from '../auth/scopes.js';
 import type { Prisma, Role } from '../generated/prisma/client.js';
+import { currentFirstYear } from '../reference/school-years.js';
 import { MemoryMailer, SITE_ORIGIN, buildTestApp, resetDatabase } from './test-app.js';
 
 export interface TestContext {
@@ -34,6 +35,37 @@ export function insertAccount(
       ...fields,
     },
   });
+}
+
+/**
+ * A reader whose account is linked to a person of the current bureau. Account, person and mandate
+ * share the identifier.
+ */
+export async function insertBureauMember(context: TestContext, id: string): Promise<void> {
+  const { db } = context.app;
+  const firstYear = currentFirstYear();
+  const year = await db.schoolYear.upsert({
+    where: { firstYear },
+    create: { id: 'current-year', firstYear },
+    update: {},
+  });
+  await db.guardian.create({
+    data: {
+      id,
+      firstName: 'Personne',
+      lastName: id,
+      mandates: {
+        create: {
+          id,
+          schoolYearId: year.id,
+          function: 'SECRETARY',
+          body: 'BUREAU',
+          position: (await db.mandate.count()) + 1,
+        },
+      },
+    },
+  });
+  await insertAccount(context, id, 'READER', { guardian: { connect: { id } } });
 }
 
 /** Signs in through the e-mail link and returns the cookie a browser would send. */

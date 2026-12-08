@@ -3,7 +3,7 @@ import type { FastifyRequest } from 'fastify';
 import type { AuditRecorder, Transaction } from '../audit/audit.js';
 import type { Database } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { SignedInAccount } from './session.js';
+import { rightsSelect, withRights, type SignedInAccount } from './session.js';
 
 // Makes a leaked token easy to recognise, for people and for secret scanners.
 const TOKEN_MARK = 'alpe_';
@@ -49,7 +49,7 @@ export async function findTokenCaller(db: Database, secret: string): Promise<Tok
       ...aliveTokens(now),
       owner: { disabledAt: null },
     },
-    include: { owner: { select: { id: true, name: true, email: true, role: true } } },
+    include: { owner: { select: rightsSelect() } },
   });
   if (!token || !timingSafeEqual(Buffer.from(token.hash), Buffer.from(hashOf(secret)))) {
     return null;
@@ -59,7 +59,7 @@ export async function findTokenCaller(db: Database, secret: string): Promise<Tok
     // updateMany: the token may have been deleted meanwhile, which is no reason to fail.
     await db.apiToken.updateMany({ where: { id: token.id }, data: { lastUsedAt: now } });
   }
-  return { token: { id: token.id, scopes: token.scopes }, account: token.owner };
+  return { token: { id: token.id, scopes: token.scopes }, account: withRights(token.owner) };
 }
 
 /** Revokes the tokens that still work among these. Returns how many. */

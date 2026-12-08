@@ -4,6 +4,7 @@ import {
   type AuditRecorder,
   type Transaction,
 } from '../audit/audit.js';
+import { requireStillAllowed } from '../auth/access.js';
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { Guardian } from '../generated/prisma/client.js';
@@ -21,16 +22,18 @@ export interface GuardianInput {
 
 /**
  * A write on guardians or mandates, one at a time: the order of a team, a renewal and the
- * deletion of a person each depend on several rows.
+ * deletion of a person each depend on several rows. The right of the author is checked again under
+ * the lock, because a mandate that has just ended must not give another one.
  */
 export function writeMandates<Result>(
   db: Database,
   author: AuditAuthor,
-  write: (tx: Transaction, audit: AuditRecorder) => Promise<Result>,
+  write: (tx: Transaction, audit: AuditRecorder, isAdmin: boolean) => Promise<Result>,
 ): Promise<Result> {
   return writeWithAudit(db, author, async (tx, audit) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${MANDATES_LOCK}::bigint)`;
-    return write(tx, audit);
+    const { isAdmin } = await requireStillAllowed(tx, author, 'BUREAU');
+    return write(tx, audit, isAdmin);
   });
 }
 
@@ -38,6 +41,20 @@ async function findGuardian(tx: Transaction, id: string): Promise<Guardian> {
   const guardian = await tx.guardian.findUnique({ where: { id } });
   if (!guardian) throw new ApiError(404, 'not_found', 'Guardian not found');
   return guardian;
+}
+
+/**
+ * The account linked to a person holds the rights of their mandates. Turning the record into
+ * someone else would hand these rights to the wrong account: only an administrator may touch it.
+ */
+async function refuseIfLinked(tx: Transaction, id: string): Promise<void> {
+  if ((await tx.user.count({ where: { guardianId: id } })) > 0) {
+    throw new ApiError(
+      403,
+      'linked_to_account',
+      'Only an administrator may change a person linked to an account',
+    );
+  }
 }
 
 export function createGuardian(
@@ -63,8 +80,9 @@ export function updateGuardian(
   id: string,
   input: Partial<GuardianInput>,
 ): Promise<Guardian> {
-  return writeMandates(db, author, async (tx, audit) => {
+  return writeMandates(db, author, async (tx, audit, isAdmin) => {
     const before = await findGuardian(tx, id);
+    if (!isAdmin) await refuseIfLinked(tx, id);
     const after = { ...before, ...input };
     const changed = (Object.keys(FIELDS) as (keyof typeof FIELDS)[]).filter(
       (field) => after[field] !== before[field],
@@ -87,7 +105,22 @@ export function updateGuardian(
 }
 
 /** Deletes a person and what their mandates say about them. The functions stay in the archive. */
-export async function eraseGuardian(tx: Transaction, id: string): Promise<void> {
+export async function eraseGuardian(
+  tx: Transaction,
+  audit: AuditRecorder,
+  id: string,
+): Promise<void> {
+  const account = await tx.user.findUnique({ where: { guardianId: id }, select: { id: true } });
+  if (account) {
+    // The database clears the link by itself, but the account loses rights: leave a trace there.
+    await audit.record({
+      action: 'UPDATE',
+      objectType: 'ACCOUNT',
+      objectId: account.id,
+      summary: 'Compte délié d’une personne supprimée',
+      changes: [{ field: 'guardianId', from: id, to: null }],
+    });
+  }
   await tx.mandate.updateMany({
     where: { guardianId: id },
     data: { notes: null, functionEmail: null, displayConsentAt: null },
@@ -96,9 +129,10 @@ export async function eraseGuardian(tx: Transaction, id: string): Promise<void> 
 }
 
 export function deleteGuardian(db: Database, author: AuditAuthor, id: string): Promise<void> {
-  return writeMandates(db, author, async (tx, audit) => {
+  return writeMandates(db, author, async (tx, audit, isAdmin) => {
     await findGuardian(tx, id);
-    await eraseGuardian(tx, id);
+    if (!isAdmin) await refuseIfLinked(tx, id);
+    await eraseGuardian(tx, audit, id);
     await audit.record({
       action: 'DELETE',
       objectType: 'GUARDIAN',

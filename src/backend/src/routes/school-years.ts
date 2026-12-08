@@ -25,8 +25,8 @@ const MAX_FEE_CENTS = 100_000;
 const MAX_SLUG_LENGTH = 120;
 const MAX_ID_LENGTH = 64;
 
-const READ = { access: 'ADMIN', scope: 'reference:read' } as const;
-const WRITE = { access: 'ADMIN', scope: 'reference:write' } as const;
+const READ = { access: 'BUREAU', scope: 'reference:read' } as const;
+const WRITE = { access: 'BUREAU', scope: 'reference:write' } as const;
 
 const firstYearSchema = {
   type: 'integer',

@@ -88,7 +88,12 @@ describe('sign-in by e-mail', () => {
 
     const session = await readSession(cookiesOf(opened));
     expect(session.statusCode).toBe(200);
-    expect(session.json()).toEqual({ name: 'Camille', email: KNOWN, role: 'EDITOR' });
+    expect(session.json()).toEqual({
+      name: 'Camille',
+      email: KNOWN,
+      role: 'EDITOR',
+      isBureauMember: false,
+    });
     expect(session.headers['cache-control']).toBe('no-store');
 
     const account = await app.db.user.findUniqueOrThrow({ where: { id: KNOWN } });

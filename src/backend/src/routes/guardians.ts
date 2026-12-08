@@ -23,7 +23,7 @@ const MAX_EMAIL_LENGTH = 254;
 const MAX_ID_LENGTH = 64;
 
 // No scope: personal data of parents, behind the rights that mandates give.
-const ADMIN_ONLY = { access: 'ADMIN' } as const;
+const BUREAU = { access: 'BUREAU' } as const;
 
 const inputProperties = {
   // At least one character that is not a space.
@@ -49,8 +49,15 @@ const guardianSchema = {
 
 const completeGuardianSchema = {
   ...guardianSchema,
-  required: [...guardianSchema.required, 'mandates'],
-  properties: { ...guardianProperties, mandates: { type: 'array', items: mandateSchema } },
+  required: [...guardianSchema.required, 'isLinkedToAccount', 'mandates'],
+  properties: {
+    ...guardianProperties,
+    isLinkedToAccount: {
+      type: 'boolean',
+      description: 'Only an administrator may then change or delete the person',
+    },
+    mandates: { type: 'array', items: mandateSchema },
+  },
 } as const;
 
 const idParamsSchema = {
@@ -80,7 +87,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Querystring: PageQuery & { search?: string } }>(
     '/',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'List guardians by last name',
         tags: ['guardians'],
@@ -121,7 +128,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.get<WithId>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Read everything stored about a guardian',
         description: 'Answers a request for access to personal data.',
@@ -134,6 +141,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
       const guardian = await app.db.guardian.findUnique({
         where: { id: request.params.id },
         include: {
+          account: { select: { id: true } },
           mandates: {
             include: WITH_DETAILS,
             orderBy: [{ schoolYear: { firstYear: 'desc' } }, { body: 'asc' }, { position: 'asc' }],
@@ -141,14 +149,18 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
         },
       });
       if (!guardian) throw new ApiError(404, 'not_found', 'Guardian not found');
-      return { ...present(guardian), mandates: guardian.mandates.map(presentMandate) };
+      return {
+        ...present(guardian),
+        isLinkedToAccount: guardian.account !== null,
+        mandates: guardian.mandates.map(presentMandate),
+      };
     },
   );
 
   app.post<{ Body: GuardianInput }>(
     '/',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Create a guardian',
         tags: ['guardians'],
@@ -170,7 +182,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.patch<WithId & { Body: Partial<GuardianInput> }>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Correct the name or the e-mail address of a guardian',
         tags: ['guardians'],
@@ -198,7 +210,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.delete<WithId>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Delete a guardian. Their functions stay in the archive, without a name',
         tags: ['guardians'],

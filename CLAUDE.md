@@ -35,9 +35,9 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - The policy is relaxed under `next dev`: verify the real one with `pnpm build && pnpm start`.
 - `src/frontend/src/styles/tokens.css` is a copy of `design-system/tokens.css`, checked by `scripts/check-tokens.mjs` at build. Never edit the copy.
 - Every backend route declares a schema for its input and its responses; the OpenAPI description is generated from them.
-- Every backend route declares `config.access` (`'public'` or a minimum role); the server does not start otherwise. Rights are decided in `src/backend/src/auth/access.ts` only.
+- Every backend route declares `config.access` (`'public'`, a minimum role, `'BUREAU'` for the members of the current bureau, or a list of these); the server does not start otherwise. Rights are decided in `src/backend/src/auth/access.ts` only.
 - A route refuses every API token unless it declares `config.scope`, which also exposes it to AI agents through `/api/mcp`. Never give a scope to a route that manages tokens or sign-ins.
-- Write to the database through `writeWithAudit` (`writeAccounts` for accounts), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
+- Write to the database through `writeWithAudit` (`writeAccounts` for accounts, `writeMandates` for guardians and mandates), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
 - The frontend server calls the API through `callApi` (`src/frontend/src/lib/api.ts`), which vouches for the origin: write from Server Actions only, never while rendering.
 - Every page under `/admin` calls `requireRole` itself (a layout does not run again between its pages) and is listed in `src/frontend/src/components/admin/screens.ts`. Reach the API there through `readAsAccount` and `callAsAccount` (`src/lib/session.ts`).
 - Forms work without JavaScript, back-office included: Server Actions, outcome in the address or in `useActionState`. `notFound()` called while rendering gives a blank page without JavaScript (verified): redirect instead.

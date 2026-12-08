@@ -21,7 +21,7 @@ const MAX_NOTES_LENGTH = 2000;
 const MAX_ID_LENGTH = 64;
 
 // No scope: a mandate may give rights, which no token can hand out.
-const ADMIN_ONLY = { access: 'ADMIN' } as const;
+const BUREAU = { access: 'BUREAU' } as const;
 
 const idSchema = { type: 'string', maxLength: MAX_ID_LENGTH } as const;
 const nullableDateSchema = { type: ['string', 'null'], format: 'date-time' } as const;
@@ -147,7 +147,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Querystring: { schoolYearId: string } }>(
     '/',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'List every mandate of a school year, in display order',
         description: 'Ended mandates included: see endedAt.',
@@ -182,7 +182,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.get<WithId>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Read a mandate',
         tags: ['mandates'],
@@ -203,7 +203,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: NewMandate }>(
     '/',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Give a person a mandate, last of its body',
         tags: ['mandates'],
@@ -230,7 +230,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: { schoolYearId: string } }>(
     '/renew',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Carry the mandates of the previous year over to this one',
         description:
@@ -263,7 +263,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.patch<WithId & { Body: Partial<MandateSettings> }>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Change a mandate, but neither its person nor its year',
         tags: ['mandates'],
@@ -291,7 +291,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.post<WithId & { Body: { direction: 'up' | 'down' } }>(
     '/:id/move',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Move a mandate by one place within its body',
         tags: ['mandates'],
@@ -319,7 +319,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.post<WithId>(
     '/:id/end',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'End a mandate now. It stays in the archive',
         tags: ['mandates'],
@@ -334,7 +334,7 @@ export async function mandateRoutes(app: FastifyInstance): Promise<void> {
   app.delete<WithId>(
     '/:id',
     {
-      config: ADMIN_ONLY,
+      config: BUREAU,
       schema: {
         summary: 'Delete a mandate entered by mistake',
         tags: ['mandates'],

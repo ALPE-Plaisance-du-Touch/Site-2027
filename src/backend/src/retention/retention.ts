@@ -128,7 +128,7 @@ async function deleteFormerGuardians(db: Database, now: Date): Promise<number> {
         audit.nothingToRecord();
         return 0;
       }
-      await eraseGuardian(tx, id);
+      await eraseGuardian(tx, audit, id);
       await audit.record({
         action: 'DELETE',
         objectType: 'GUARDIAN',

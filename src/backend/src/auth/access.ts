@@ -1,15 +1,19 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import type { AuditAuthor } from '../audit/audit.js';
+import type { AuditAuthor, Transaction } from '../audit/audit.js';
+import { ApiError } from '../errors.js';
 import type { Role } from '../generated/prisma/client.js';
 import { bearerOf, findTokenCaller, type TokenCaller } from './api-token.js';
 import type { Scope } from './scopes.js';
-import { findSignedInAccount, type SignedInAccount } from './session.js';
+import { findActiveAccount, findSignedInAccount, type SignedInAccount } from './session.js';
+
+/** A kind of caller: the accounts of at least this role, or the members of the current bureau. */
+export type Grant = Role | 'BUREAU';
 
 /**
- * Who may call a route: anyone, the accounts of at least this role, or, for the MCP endpoint
- * alone, any valid API token and no session.
+ * Who may call a route: anyone, the callers of any of these kinds, or, for the MCP endpoint alone,
+ * any valid API token and no session.
  */
-export type Access = 'public' | 'token' | Role;
+export type Access = 'public' | 'token' | Grant | readonly Grant[];
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -33,13 +37,36 @@ export const INSUFFICIENT_SCOPE = {
   message: 'This API token does not open this route',
 } as const;
 
+function holds(account: SignedInAccount, grant: Grant): boolean {
+  if (grant === 'BUREAU') return account.isBureauMember || account.role === 'ADMIN';
+  return ROLE_RANK[account.role] >= ROLE_RANK[grant];
+}
+
 /**
- * The single place that decides what an account may do. Rights derived from mandates and
- * memberships will be added here, next to the stored role.
+ * The single place that decides what an account may do, from its stored role and from the rights
+ * derived from its mandates.
  */
 export function canAccess(account: SignedInAccount, access: Access): boolean {
   if (access === 'token') return false;
-  return access === 'public' || ROLE_RANK[account.role] >= ROLE_RANK[access];
+  if (access === 'public') return true;
+  return [access].flat().some((grant) => holds(account, grant));
+}
+
+/**
+ * Checks the author of a write again, inside its transaction and under its lock: they may have
+ * lost their right since the request was accepted. Returns whether they are an administrator.
+ */
+export async function requireStillAllowed(
+  tx: Transaction,
+  author: AuditAuthor,
+  access: Grant,
+): Promise<{ isAdmin: boolean }> {
+  if (author.type === 'SYSTEM') return { isAdmin: true };
+  const account = author.type === 'ACCOUNT' ? await findActiveAccount(tx, author.id) : null;
+  if (!account || !canAccess(account, access)) {
+    throw new ApiError(403, 'forbidden', 'Not allowed for this account');
+  }
+  return { isAdmin: canAccess(account, 'ADMIN') };
 }
 
 /** A token needs the scope of the route and an owner who may call it: both, never either. */
@@ -66,7 +93,7 @@ export function enforceAccess(app: FastifyInstance): void {
   app.addHook('onRoute', (route) => {
     const { access, scope } = route.config ?? {};
     const name = `Route ${String(route.method)} ${route.url}`;
-    if (!access) throw new Error(`${name} declares no access rule`);
+    if (!access?.length) throw new Error(`${name} declares no access rule`);
     if (scope && (access === 'public' || access === 'token')) {
       throw new Error(`${name} declares a scope without a role`);
     }
