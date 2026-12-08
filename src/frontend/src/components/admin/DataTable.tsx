@@ -33,7 +33,8 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, empty }: DataTa
       role="region"
       aria-label={caption}
       tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-line-subtle bg-card shadow-sm"
+      // "relative" keeps the texts for screen readers, which are absolute, inside the frame.
+      className="relative overflow-x-auto rounded-lg border border-line-subtle bg-card shadow-sm"
     >
       <table className="w-full min-w-narrow border-collapse text-left text-base leading-normal">
         <caption className="sr-only">{caption}</caption>

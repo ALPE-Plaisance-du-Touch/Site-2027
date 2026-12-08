@@ -13,6 +13,8 @@
     "db:up": "docker compose -f docker-compose.local.yml up -d --wait",
     "db:down": "docker compose -f docker-compose.local.yml down",
     "check:versions": "node scripts/check-versions.mjs",
-    "check": "pnpm check:versions && pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build"
+    "check": "pnpm check:versions && pnpm --dir src/backend typecheck && pnpm --dir src/backend test && pnpm --dir src/frontend lint && pnpm --dir src/frontend typecheck && pnpm --dir src/frontend build",
+    "test:e2e": "pnpm --dir src/frontend test:e2e",
+    "test:performance": "pnpm --dir src/frontend test:performance"
   }
 }

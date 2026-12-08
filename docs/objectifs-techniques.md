@@ -17,14 +17,14 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Configuration validée au démarrage, secrets fournis par l'environnement, jamais dans le dépôt ni dans les journaux | En place (backend) |
 | Erreurs internes journalisées, jamais renvoyées au client | En place (backend) |
 | Limite de débit globale, taille des requêtes bornée | En place (backend) |
-| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | À faire, lot 1 puis à chaque route |
-| Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | À faire, lot 1 |
-| Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | À faire, lot 1 |
-| Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | À faire, lot 1 |
-| Journal d'audit des écritures et des connexions | À faire, lot 1 |
-| Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | À faire, lots 1 et 3 |
+| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche à faire, lot 2 |
+| Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | En place |
+| Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | En place |
+| Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place |
+| Journal d'audit des écritures et des connexions | En place |
+| Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place pour la connexion ; formulaire de contact à faire, lot 3 |
 | Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 2 |
-| `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | À faire, lot 1 |
+| `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | Audit en place ; mises à jour automatisées à faire, lot 1 |
 | Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | À faire, lot 1 |
 | Fichier `security.txt` et procédure de signalement | À faire, lot 5 |
 
@@ -34,15 +34,15 @@ Cible : **RGAA 4.1**, soit WCAG 2.1 niveau AA, en visant les critères ajoutés 
 
 - HTML sémantique d'abord, ARIA seulement quand le HTML ne suffit pas.
 - Lien d'évitement, zones de page nommées, un seul `h1`, hiérarchie de titres sans saut. **En place** pour le lien d'évitement et la zone principale.
-- Navigation complète au clavier, focus toujours visible, ordre logique.
+- Navigation complète au clavier, focus toujours visible, ordre logique. **En place** sur les écrans livrés.
 - Contrastes : 4,5:1 pour le texte, 3:1 pour les grands titres et les composants.
 - Cibles tactiles de 24 px au minimum, 44 px pour les actions principales.
-- Respect de `prefers-reduced-motion` (**en place**), zoom à 200 % et reflow à 320 px sans perte de contenu.
-- Formulaires : libellé visible, erreur rattachée au champ et annoncée, aucune information portée par la couleur seule.
+- Respect de `prefers-reduced-motion` (**en place**), zoom à 200 % et reflow à 320 px sans perte de contenu (**en place**, vérifié à chaque pull request).
+- Formulaires : libellé visible, erreur rattachée au champ et annoncée, aucune information portée par la couleur seule. **En place** sur les écrans livrés.
 - Le contenu des pages publiques est rendu côté serveur et reste lisible sans JavaScript : liens et formulaires fonctionnent en HTML simple, le JavaScript enrichit sans conditionner l'accès.
 - Le back-office suit les mêmes règles que le site public.
 
-Vérification : axe-core en intégration continue sur les pages clés, revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 5.
+Vérification : axe-core en intégration continue sur toutes les pages (**en place**), revue clavier et lecteur d'écran à chaque gabarit, déclaration d'accessibilité publiée au lot 5. Pour la connexion, une liste et un formulaire du back-office, la revue au clavier est faite ; l'écoute avec un vrai lecteur d'écran (NVDA ou VoiceOver) **reste à faire**.
 
 ### Points de vigilance du design system
 
@@ -82,7 +82,7 @@ Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600
 | LCP | < 2,5 s sur un téléphone d'entrée de gamme en 4G |
 | INP | < 200 ms |
 | CLS | < 0,1 |
-| JavaScript envoyé sur une page publique | ≤ 200 Ko compressés ; socle Next.js mesuré à 138 Ko sur la page d'accueil provisoire |
+| JavaScript envoyé sur une page publique | ≤ 200 Ko compressés ; mesuré à 149 Ko sur la page d'accueil provisoire |
 | Poids total d'une page publique | < 500 Ko au premier chargement |
 
 - Rendu serveur à chaque requête (imposé par la CSP par nonce). Les appels à l'API sont mis en cache côté frontend et invalidés par étiquette à chaque écriture dans le back-office : une page se recompose sans réinterroger la base.
@@ -90,7 +90,7 @@ Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600
 - Images redimensionnées et converties en WebP ou AVIF, dimensions déclarées, chargement différé hors écran. **En place** pour le logo.
 - Polices auto-hébergées par `next/font`, variables, sous-ensemble latin, avec police de repli à métriques ajustées. **En place.**
 - Ressources statiques à empreinte, cache long, compression Brotli.
-- Budget vérifié par Lighthouse en intégration continue, sur des pages remplies de données de démonstration.
+- Budget vérifié par Lighthouse en intégration continue (**en place**) sur l'accueil et la connexion, avec un téléphone et un réseau lents réellement simulés par Chrome. Une limite dépassée bloque la pull request, sauf la note de performance, simple avertissement car les machines partagées varient. Mesuré le 7 décembre 2026 : LCP de 1,9 s et 277 Ko pour l'accueil provisoire. L'INP demande de vraies visites : il n'est pas mesuré ici.
 
 ## Mobile
 
@@ -128,5 +128,5 @@ Le Référentiel général d'écoconception de services numériques (RGESN) sert
 
 - TypeScript strict dans les deux applications. **En place.**
 - Tests automatisés du backend sur chaque règle de sécurité et chaque règle métier. **En place** pour le socle.
-- Intégration continue : types, tests, build, audit des dépendances, Lighthouse, axe-core. **À faire, lot 1.**
+- Intégration continue : types, tests, build, audit des dépendances, parcours dans un navigateur, Lighthouse, axe-core. **En place.**
 - Documentation des bibliothèques consultée avant usage, versions épinglées par les fichiers de verrouillage.
