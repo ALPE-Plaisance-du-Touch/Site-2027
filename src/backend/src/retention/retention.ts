@@ -2,12 +2,15 @@ import type { FastifyInstance } from 'fastify';
 import { isLastActiveAdmin, writeAccounts } from '../accounts/accounts.js';
 import type { Database } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { eraseGuardian, writeMandates } from '../reference/guardians.js';
+import { currentFirstYear } from '../reference/school-years.js';
 
 // Periods set in docs/modele-donnees.md, "Conservation des données personnelles".
 // The three years of the audit log are in the migration that protects it, and below.
 const YEARS_BEFORE_DISABLING = 2;
 const YEARS_FROM_DISABLING_TO_DELETION = 1;
 const YEARS_KEEPING_DEAD_TOKENS = 1;
+const YEARS_KEEPING_GUARDIANS = 3;
 
 const RUN_EVERY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,6 +23,7 @@ export interface RetentionReport {
   auditLines: number;
   disabledAccounts: number;
   deletedAccounts: number;
+  guardians: number;
 }
 
 function yearsBefore(date: Date, years: number): Date {
@@ -95,6 +99,48 @@ async function deleteAbandonedAccounts(db: Database, now: Date): Promise<number>
   return deleted;
 }
 
+/**
+ * Counts from the end of the last year with a mandate, or from the creation without any. Work
+ * package 5 will count from memberships.
+ */
+async function deleteFormerGuardians(db: Database, now: Date): Promise<number> {
+  const former: Prisma.GuardianWhereInput = {
+    OR: [
+      {
+        mandates: {
+          some: {},
+          // A year ends when the next one starts: hence one more than the period.
+          every: {
+            schoolYear: { firstYear: { lt: currentFirstYear(now) - YEARS_KEEPING_GUARDIANS } },
+          },
+        },
+      },
+      { mandates: { none: {} }, createdAt: { lt: yearsBefore(now, YEARS_KEEPING_GUARDIANS) } },
+    ],
+  };
+  const candidates = await db.guardian.findMany({ where: former, select: { id: true } });
+
+  let deleted = 0;
+  for (const { id } of candidates) {
+    deleted += await writeMandates(db, SYSTEM, async (tx, audit) => {
+      // Read again under the lock: the person may have received a mandate meanwhile.
+      if ((await tx.guardian.count({ where: { ...former, id } })) === 0) {
+        audit.nothingToRecord();
+        return 0;
+      }
+      await eraseGuardian(tx, id);
+      await audit.record({
+        action: 'DELETE',
+        objectType: 'GUARDIAN',
+        objectId: id,
+        summary: 'Personne supprimée au terme de sa durée de conservation',
+      });
+      return 1;
+    });
+  }
+  return deleted;
+}
+
 /** Applies every retention period. Safe to run at any time, as often as wanted. */
 export async function applyRetention(db: Database, now = new Date()): Promise<RetentionReport> {
   const { count: sessions } = await db.session.deleteMany({ where: { expiresAt: { lt: now } } });
@@ -108,7 +154,8 @@ export async function applyRetention(db: Database, now = new Date()): Promise<Re
     DELETE FROM "audit_log" WHERE "createdAt" < now() - interval '3 years'`;
   const disabledAccounts = await disableUnusedAccounts(db, now);
   const deletedAccounts = await deleteAbandonedAccounts(db, now);
-  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts };
+  const guardians = await deleteFormerGuardians(db, now);
+  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians };
 }
 
 /** Runs now, then every day until the application closes. A failure waits for the next run. */

@@ -4,7 +4,7 @@ import {
   type AuditChange,
   type Transaction,
 } from '../audit/audit.js';
-import type { Database } from '../db.js';
+import { isStillReferenced, type Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import { Prisma, type SchoolYear } from '../generated/prisma/client.js';
 
@@ -144,8 +144,13 @@ export function updateSchoolYear(
   );
 }
 
-export function deleteSchoolYear(db: Database, author: AuditAuthor, id: string): Promise<void> {
-  return writeWithAudit(db, author, async (tx, audit) => {
+/** For an entry error: a year with mandates stays, as the archive of the association. */
+export async function deleteSchoolYear(
+  db: Database,
+  author: AuditAuthor,
+  id: string,
+): Promise<void> {
+  await writeWithAudit(db, author, async (tx, audit) => {
     const { firstYear } = await findYear(tx, id);
     await tx.schoolYear.delete({ where: { id } });
     await audit.record({
@@ -154,5 +159,8 @@ export function deleteSchoolYear(db: Database, author: AuditAuthor, id: string):
       objectId: id,
       summary: `Année scolaire ${labelOfYear(firstYear)} supprimée`,
     });
+  }).catch((error: unknown) => {
+    if (!isStillReferenced(error)) throw error;
+    throw new ApiError(409, 'year_in_use', 'Something refers to this school year');
   });
 }

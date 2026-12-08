@@ -63,6 +63,20 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
     { ...EDITORS_AND_TOKENS, editor: 400, admin: 400, token: 400 },
   ],
   ['DELETE /api/schools/unknown', {}, EDITORS_AND_TOKENS],
+  // No scope: a mandate carries rights, and guardians are personal data.
+  ['GET /api/guardians', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['GET /api/guardians/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['POST /api/guardians', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['PATCH /api/guardians/unknown', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['DELETE /api/guardians/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['GET /api/mandates', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['GET /api/mandates/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['POST /api/mandates', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['PATCH /api/mandates/unknown', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['POST /api/mandates/unknown/move', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['POST /api/mandates/unknown/end', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['POST /api/mandates/renew', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['DELETE /api/mandates/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',

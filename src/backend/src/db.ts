@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma/client.js';
+import { Prisma, PrismaClient } from './generated/prisma/client.js';
 
 const CONNECTION_TIMEOUT_MS = 5_000;
 
@@ -9,6 +9,11 @@ declare module 'fastify' {
   interface FastifyInstance {
     db: Database;
   }
+}
+
+/** Whether the database refused a deletion because something still refers to the row. */
+export function isStillReferenced(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
 }
 
 /** Connections open on first use, so the application starts even when the database is down. */

@@ -115,15 +115,16 @@ model Verification {
 
 /// The pivot of the management data. Label, dates and status are calculated from the first year.
 model SchoolYear {
-  id                String   @id @default(uuid())
+  id                String    @id @default(uuid())
   /// 2026 for 2026-2027. Never changed: what hangs on a year would move with it.
-  firstYear         Int      @unique
+  firstYear         Int       @unique
   /// Null until it has been decided.
   feeCents          Int?
   /// Membership campaign at HelloAsso. Orders are matched to a year by this value.
-  helloAssoFormSlug String?  @unique
-  createdAt         DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  helloAssoFormSlug String?   @unique
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  mandates          Mandate[]
 
   @@map("school_year")
 }
@@ -164,8 +165,76 @@ model School {
   createdAt      DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
 
+  mandates Mandate[]
+
   @@index([attachedToId])
   @@map("school")
+}
+
+/// A parent or guardian known to the association. Work package 5 adds the family, phone and job.
+model Guardian {
+  id        String    @id @default(uuid())
+  firstName String
+  lastName  String
+  /// Not unique: two parents may share one.
+  email     String?
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  mandates  Mandate[]
+
+  @@index([lastName])
+  @@map("guardian")
+}
+
+enum MandateFunction {
+  PRESIDENT
+  VICE_PRESIDENT_HIGH
+  VICE_PRESIDENT_MIDDLE
+  VICE_PRESIDENT_PRIMARY
+  TREASURER
+  DEPUTY_TREASURER
+  SECRETARY
+  DEPUTY_SECRETARY
+  WEBMASTER
+  COMMUNICATION
+  TECHNICAL_COMMISSION
+  MENU_COMMISSION
+  BOARD_MEMBER
+}
+
+enum GoverningBody {
+  BUREAU
+  BOARD
+}
+
+/// A function held by a person for a year. Outlives the person: the archive keeps the function.
+model Mandate {
+  id               String          @id @default(uuid())
+  schoolYearId     String
+  schoolYear       SchoolYear      @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  guardianId       String?
+  guardian         Guardian?       @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  function         MandateFunction
+  body             GoverningBody
+  /// For a vice-presidency only.
+  schoolId         String?
+  school           School?         @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  /// Address of the association for this function, not the person's own.
+  functionEmail    String?
+  /// When the person agreed to have their name published, for this mandate alone.
+  displayConsentAt DateTime?       @db.Timestamptz(3)
+  /// Order within the body.
+  position         Int
+  /// A mandate is in force until then, and for its school year only.
+  endedAt          DateTime?       @db.Timestamptz(3)
+  notes            String?
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([schoolYearId, body, position])
+  @@index([guardianId])
+  @@index([schoolId])
+  @@map("mandate")
 }
 
 enum AuditAuthorType {
