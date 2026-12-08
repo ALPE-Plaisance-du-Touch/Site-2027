@@ -11,7 +11,7 @@ export const AUDIT_ACTIONS = [
   'DELETE',
   'REVOKE',
 ] as const;
-export const AUDIT_OBJECT_TYPES = ['ACCOUNT', 'API_TOKEN'] as const;
+export const AUDIT_OBJECT_TYPES = ['ACCOUNT', 'API_TOKEN', 'SCHOOL_YEAR'] as const;
 
 export type Transaction = Prisma.TransactionClient;
 

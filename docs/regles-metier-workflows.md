@@ -475,7 +475,7 @@ Actif, 17 nœuds. `dryRun` = `false` dans la définition. Aucun déclencheur pé
 | 13 | `Mode de règlement` déduit de la question dédiée ou du libellé du tarif | 2 | |
 | 14 | Détection de doublons : même e-mail ou téléphone avec prénoms compatibles, ou même prénom + nom ; groupes transitifs ; `Force`, `Type`, `Correspondance` | 3 | |
 | 15 | Fusion : choix de la fiche et de la famille gardées, complétion des champs vides, déplacement des liens, blocage si présence à un événement | 4 | À faire dans une transaction, avec trace. |
-| 16 | Définition d'une personne conforme à une `Population attendue` (`Adhérents`, `CA`, `Bureau`, `Têtes de liste`, `Tous`) et motif associé | 5, 6 | Règle unique, exposée par l'API. Préciser quels statuts d'adhésion comptent. |
+| 16 | Définition d'une personne conforme à une `Population attendue` (`Adhérents`, `CA`, `Bureau`, `Têtes de liste`, `Tous`) et motif associé | 5, 6 | Règle unique, exposée par l'API. Préciser quels statuts d'adhésion comptent. Les têtes de liste n'ont plus de mandat dans le site : `Têtes de liste` se lit sur les listes électorales de l'année, et `CA` réunit les mandats **et** ces têtes de liste. |
 | 17 | Cycle de vie d'un écart : création, `Régularisé`, retour à `À traiter`, `Retiré` quand la personne n'est plus vue | 5 | Corriger les cas `Toléré` et compteur non remis à zéro. |
 | 18 | Décision sur une demande : décision d'admin prioritaire, acceptation si conforme, refus automatique une seule fois | 6 | Le site peut rendre la décision, l'automate l'applique. |
 | 19 | Éligibilité à l'invitation : adhérent, téléphone valide, pas encore invité, un message par numéro | 7 | Rendre l'invitation annuelle si c'est l'intention. |

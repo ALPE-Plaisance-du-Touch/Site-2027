@@ -20,6 +20,8 @@ export const TOKEN_STATUSES = new Map([
 export const SCOPES = new Map([
   ['accounts:read', 'Lire les comptes'],
   ['audit:read', 'Lire le journal d’audit'],
+  ['reference:read', 'Lire les années scolaires et les établissements'],
+  ['reference:write', 'Modifier les années scolaires et les établissements'],
 ]);
 
 export const AUDIT_ACTIONS = new Map([
@@ -36,6 +38,7 @@ export const AUDIT_ACTIONS = new Map([
 export const AUDIT_OBJECTS = new Map([
   ['ACCOUNT', 'Compte'],
   ['API_TOKEN', 'Jeton d’API'],
+  ['SCHOOL_YEAR', 'Année scolaire'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([
@@ -48,6 +51,8 @@ export const FIELDS = new Map([
   ['name', 'Nom'],
   ['email', 'Adresse e-mail'],
   ['role', 'Rôle'],
+  ['feeCents', 'Cotisation, en centimes'],
+  ['helloAssoFormSlug', 'Campagne HelloAsso'],
 ]);
 
 /** The French label, or the value itself when the API is ahead of this file. */

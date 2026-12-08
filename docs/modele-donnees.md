@@ -63,7 +63,7 @@ Deux droits ne s'attribuent pas à la main : ils se déduisent des données de g
 | **Adhérent** | Le compte est lié à un responsable dont la famille a la qualité d'adhérent (voir « Qualité d'adhérent ») |
 | **Trésorerie** (marquer un règlement comme reçu, suivre les adhésions) | Le compte est lié à un responsable qui porte un mandat de trésorier ou de trésorier adjoint sur l'année en cours |
 
-Le lien compte ↔ responsable se fait par l'e-mail, et se confirme par un admin technique en cas de doute. D'autres droits pourront se déduire des mandats de la même façon (tête de liste pour son établissement, responsable d'une action), sans nouveau rôle.
+Le lien compte ↔ responsable se fait par l'e-mail, et se confirme par un admin technique en cas de doute. D'autres droits pourront se déduire de la même façon (tête de liste pour son établissement d'après la liste électorale, responsable d'une action d'après l'action), sans nouveau rôle.
 
 ### Jeton d'API
 
@@ -82,11 +82,11 @@ Pour les clients non humains : workflows externes, agent chargé des reprises.
 
 ### Année scolaire
 
-- libellé (« 2026-2027 »), date de début (1er septembre), date de fin (31 août)
+- année civile de début (2026 pour « 2026-2027 »), unique et jamais modifiée ensuite
 - montant de la cotisation
 - identifiant de la campagne HelloAsso (`formSlug`), à partir duquel le lien d'adhésion public est construit
 
-**Calculé** : le statut (à venir, en cours, précédente, archivée) se déduit des dates. Il n'y a donc ni champ à basculer ni tâche de rentrée à ne pas oublier, contrairement à la base actuelle.
+**Calculé** : le libellé (« 2026-2027 »), la date de début (1er septembre), la date de fin (31 août) et, d'après ces dates et l'heure de Paris, le statut (à venir, en cours, précédente, archivée). Deux années ne peuvent donc pas se chevaucher, et il n'y a ni champ à basculer ni tâche de rentrée à ne pas oublier, contrairement à la base actuelle.
 
 ### Établissement
 
@@ -100,15 +100,15 @@ Sert à la fiche publique, au rattachement des enfants, des mandats et des liste
 - fiche publique : photo, adresse postale, téléphone, e-mail, site web, nom de la direction, horaires, effectifs
 - informations complémentaires en contenu riche (accueil périscolaire, réseau d'aide), présentes aujourd'hui sur une seule école
 
-**Calculé** : la tête de liste et les délégués affichés viennent des mandats et des listes électorales de l'année en cours ; les dernières actualités viennent des actualités liées.
+**Calculé** : la tête de liste et les délégués affichés viennent des listes électorales de l'année en cours ; les dernières actualités viennent des actualités liées.
 
 ### Mandat
 
 Une fonction exercée par une personne pour une année. Alimente la page « L'équipe » et les droits déduits.
 
-- fonction (liste fermée reprise de la base actuelle : président, secrétaire, trésorier, vice-présidences, tête de liste, délégués, webmaster, membre du CA…). Les fonctions de responsable d'une action (bourse, forum des métiers) n'en font plus partie : elles se lisent sur l'action.
+- fonction (liste fermée reprise de la base actuelle : président, secrétaire et secrétaire adjoint, trésorier et trésorier adjoint, vice-présidences, délégués, webmaster, membre du CA…). Deux sortes de fonctions n'en font plus partie : les responsables d'une action (bourse, forum des métiers) se lisent sur l'action, et les têtes de liste sur la liste électorale (décidé le 8 décembre 2026).
 - instance : bureau ou conseil d'administration
-- responsable, année scolaire, établissement (pour une tête de liste ou une vice-présidence)
+- responsable, année scolaire, établissement (pour une vice-présidence)
 - adresse e-mail de fonction
 - **accord d'affichage public** du nom, par mandat. Sans accord, la fonction s'affiche sans nom, avec son adresse de fonction.
 - ordre d'affichage, notes internes
