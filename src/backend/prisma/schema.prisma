@@ -128,6 +128,46 @@ model SchoolYear {
   @@map("school_year")
 }
 
+enum SchoolType {
+  NURSERY
+  ELEMENTARY
+  /// Nursery and elementary in one school: it belongs to the lists of both.
+  PRIMARY
+  MIDDLE
+  HIGH
+}
+
+/// Shown on the public site, and what children, mandates and electoral lists refer to.
+model School {
+  id             String     @id @default(uuid())
+  shortName      String
+  fullName       String
+  /// Last part of the address of its public page.
+  slug           String     @unique
+  type           SchoolType
+  town           String
+  active         Boolean    @default(true)
+  /// The middle school of a school, or the high school of a middle school.
+  attachedToId   String?
+  attachedTo     School?    @relation("attachment", fields: [attachedToId], references: [id], onDelete: Restrict)
+  attached       School[]   @relation("attachment")
+  /// Exact answer in the HelloAsso form: the key that matches an order to a school.
+  helloAssoLabel String?    @unique
+  postalAddress  String?
+  phone          String?
+  email          String?
+  website        String?
+  /// Name of the head, shown to parents.
+  headName       String?
+  hours          String?
+  size           String?
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([attachedToId])
+  @@map("school")
+}
+
 enum AuditAuthorType {
   ACCOUNT
   TOKEN

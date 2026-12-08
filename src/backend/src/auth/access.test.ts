@@ -17,6 +17,8 @@ type Caller = (typeof CALLERS)[number];
 
 const REFUSED_TO_ALL_BUT_ADMIN = { anonymous: 401, reader: 403, editor: 403, token: 403 };
 const OPEN_TO_TOKENS = { ...REFUSED_TO_ALL_BUT_ADMIN, token: 200 };
+// 404: whoever passes the access rule learns that there is nothing at this address.
+const EDITORS_AND_TOKENS = { anonymous: 401, reader: 403, editor: 404, admin: 404, token: 404 };
 
 /** Expected status of every protected route, for every caller. The token holds every scope. */
 const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
@@ -48,6 +50,19 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
     { ...OPEN_TO_TOKENS, admin: 400, token: 400 },
   ],
   ['DELETE /api/school-years/unknown', {}, { ...OPEN_TO_TOKENS, admin: 404, token: 404 }],
+  ['GET /api/schools', {}, { ...EDITORS_AND_TOKENS, editor: 200, admin: 200, token: 200 }],
+  ['GET /api/schools/unknown', {}, EDITORS_AND_TOKENS],
+  [
+    'POST /api/schools',
+    { payload: {} },
+    { ...EDITORS_AND_TOKENS, editor: 400, admin: 400, token: 400 },
+  ],
+  [
+    'PATCH /api/schools/unknown',
+    { payload: {} },
+    { ...EDITORS_AND_TOKENS, editor: 400, admin: 400, token: 400 },
+  ],
+  ['DELETE /api/schools/unknown', {}, EDITORS_AND_TOKENS],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',

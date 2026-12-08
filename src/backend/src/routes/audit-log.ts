@@ -119,7 +119,7 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       const ids = entries.flatMap(({ authorId, objectId }) =>
         authorId ? [authorId, objectId] : [objectId],
       );
-      const [accounts, tokens, schoolYears] = await Promise.all([
+      const [accounts, tokens, schoolYears, schools] = await Promise.all([
         app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
         app.db.apiToken.findMany({
           where: { id: { in: ids } },
@@ -129,11 +129,16 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
           where: { id: { in: ids } },
           select: { id: true, firstYear: true },
         }),
+        app.db.school.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, shortName: true },
+        }),
       ]);
       const nameById = new Map([
         ...accounts.map(({ id, name }) => [id, name] as const),
         ...tokens.map(({ id, label }) => [id, label] as const),
         ...schoolYears.map(({ id, firstYear }) => [id, labelOfYear(firstYear)] as const),
+        ...schools.map(({ id, shortName }) => [id, shortName] as const),
       ]);
 
       const items = entries.map((entry) => ({
