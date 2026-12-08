@@ -104,7 +104,7 @@ Repris du site DevFest Toulouse.
 | `dev-j` | Dev personnel | Automatique à chaque push | Mailpit : les e-mails restent piégés | Jeu de démonstration avec comptes de test |
 | — | Local | `docker-compose.local.yml` | Mailpit | Jeu de démonstration |
 
-- Chaîne de branches : `feature/*` → `dev-j` (merge classique) → `dev` (squash) → `main` (squash). `main` et `dev` sont protégées : modification par pull request uniquement.
+- Chaîne de branches : `feature/*` → `dev-j` (merge classique) → `dev` (squash) → `main` (squash). `main` est protégée : modification par pull request uniquement, avec une CI verte. `dev` le sera de la même façon à sa création, avec la beta.
 - La branche `dev` déploie la **beta**, pas un environnement de développement.
 - Les mêmes Dockerfile pour tous les environnements : seuls changent les données initiales, le SMTP et les variables. Chaque environnement construit toutefois sa propre image du frontend, car Next.js y inscrit l'adresse du backend et celle du site.
 - Le dev personnel (`dev-j.site.alpe-plaisance.org`) tourne sur le VPS Coolify personnel de Julien ; la beta (`beta.site.alpe-plaisance.org`) et la production n'ont pas encore d'hébergement arrêté. Quand des environnements partagent un VPS : chaque backend porte un alias réseau unique (`ENV_NAME`) pour qu'un frontend ne puisse pas joindre le backend d'un autre environnement.
@@ -165,9 +165,12 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## État actuel
 
-- `src/frontend` : socle Next.js 16, tokens du design system, polices auto-hébergées, CSP par nonce et en-têtes de sécurité, relais de `/api` vers le backend, `robots.txt` fermé hors production, page d'accueil provisoire.
-- `src/backend` : socle Fastify avec configuration validée, en-têtes de sécurité, limite de débit, gestion d'erreurs sans fuite, description OpenAPI, sonde `/api/health`, tests.
-- Pas encore de base de données, d'authentification ni de déploiement.
+Lot 1 terminé le 8 décembre 2026 :
+
+- `src/frontend` : page de connexion, administration avec les écrans « Technique » (comptes, jetons d'API, journal d'audit), page d'accueil provisoire. Le site public commence au lot 2.
+- `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, journal d'audit, jetons d'API, serveur MCP.
+- dev-j est en ligne et se déploie à chaque push (`deploiement.md`). La connexion Google n'y est pas configurée.
+- Ni beta ni production : les sauvegardes sont prêtes et essayées en local, mais aucune ne tourne encore.
 
 ## Questions ouvertes
 

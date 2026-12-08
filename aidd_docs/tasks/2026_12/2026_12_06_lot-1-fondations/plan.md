@@ -1,6 +1,6 @@
 ---
 objective: "An administrator signs in without a password on dev-j, manages accounts and API tokens, reads the audit log, and an AI agent reaches the same API over MCP with no more rights than its token."
-status: in-progress
+status: implemented
 ---
 
 # Plan: Lot 1, foundations
