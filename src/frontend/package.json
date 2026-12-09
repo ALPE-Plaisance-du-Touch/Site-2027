@@ -1,6 +1,6 @@
 {
   "name": "alpe-frontend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "ALPE Plaisance du Touch — public site and back-office (Next.js)",
   "packageManager": "pnpm@12.23.0",

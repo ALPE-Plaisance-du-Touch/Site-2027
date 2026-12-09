@@ -25,7 +25,8 @@
 - `src/frontend/e2e/`. They need `pnpm db:up` and, once, `pnpm exec playwright install chromium` in `src/frontend`.
 - They build and start both apps themselves, on ports 3100 and 4100 and the `alpe_e2e` database. `.next` is left pointing at port 4100: build again before `pnpm start`.
 - Import `test` from `e2e/support/test.ts`, not from Playwright: it fails on any console message, CSP refusal or request to another site.
-- Start signed in with `test.use({ storageState: SESSIONS.admin })`. A test that signs out needs its own account: `newAccount(role)`.
+- Start signed in with `test.use({ storageState: SESSIONS.admin })`. `SESSIONS.bureau` is a reader whose rights come from a demonstration mandate only. A test that signs out, or changes the rights of its account, needs its own: `newAccount(role)`, then `signInAs(page, address)` in a context of its own.
+- Tests run side by side on one database: each creates its own far-off school years (see `farYear` in `mandates.spec.ts`) and removes what it created, so that the demonstration data stays as it was. `apiAs(playwright, baseURL, session)` writes through the API.
 - After a link, wait for the title of the next page before filling a field: the previous page may have one of the same name.
 - Add every new page to `accessibility.spec.ts`.
 
