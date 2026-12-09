@@ -167,10 +167,11 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## État actuel
 
-Lot 1 terminé le 8 décembre 2026 :
+Lot 2 « Référentiel » terminé le 9 décembre 2026 (version 0.2.0), après le lot 1 du 8 décembre :
 
-- `src/frontend` : page de connexion, administration avec les écrans « Technique » (comptes, jetons d'API, journal d'audit), page d'accueil provisoire. Le site public commence au lot 4.
-- `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, journal d'audit, jetons d'API, serveur MCP.
+- `src/frontend` : page de connexion, page d'accueil provisoire, et une administration ouverte selon le droit de chacun. « Contenu » : établissements (éditeurs). « Gestion » : années scolaires, équipe et mandats, fiches des personnes (membres du bureau en cours, quel que soit leur rôle). « Technique » : comptes, avec le lien vers une personne, jetons d'API, journal d'audit (admins techniques). Le site public commence au lot 4.
+- `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, droit du bureau tiré des mandats en cours, journal d'audit, jetons d'API, serveur MCP, années scolaires, établissements, fiches minimales des responsables (prénom, nom, e-mail) et mandats.
+- Données de démonstration sur dev-j : trois années autour de la date du jour, dix établissements, une équipe inventée et le compte `bureau@example.org`, qui n'a de droits que par son mandat.
 - dev-j est en ligne et se déploie à chaque push (`deploiement.md`). La connexion Google n'y est pas configurée.
 - Ni beta ni production : les sauvegardes sont prêtes et essayées en local, mais aucune ne tourne encore.
 
