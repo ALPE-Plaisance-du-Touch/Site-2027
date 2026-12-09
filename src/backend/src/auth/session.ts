@@ -1,16 +1,52 @@
 import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { Role } from '../generated/prisma/client.js';
+import type { Transaction } from '../audit/audit.js';
+import type { Prisma, Role } from '../generated/prisma/client.js';
+import { bureauInForce } from '../reference/in-force.js';
 
 export interface SignedInAccount {
   id: string;
   name: string;
   email: string;
   role: Role;
+  /** Through a mandate in force, whatever the role. */
+  isBureauMember: boolean;
+}
+
+/** What to read of an account to know its rights. A function: it depends on today. */
+export function rightsSelect() {
+  return {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    guardian: {
+      select: { mandates: { where: bureauInForce(), select: { id: true }, take: 1 } },
+    },
+  } satisfies Prisma.UserSelect;
+}
+
+export function withRights({
+  guardian,
+  ...account
+}: Prisma.UserGetPayload<{ select: ReturnType<typeof rightsSelect> }>): SignedInAccount {
+  return { ...account, isBureauMember: (guardian?.mandates.length ?? 0) > 0 };
+}
+
+/** An active account and its rights at this moment, or null. */
+export async function findActiveAccount(
+  db: Transaction,
+  id: string,
+): Promise<SignedInAccount | null> {
+  const account = await db.user.findFirst({
+    where: { id, disabledAt: null },
+    select: rightsSelect(),
+  });
+  return account && withRights(account);
 }
 
 /**
- * The account behind the session cookie, or null. Role and status are read from the database
+ * The account behind the session cookie, or null. Rights and status are read from the database
  * on each request: a change applies at once, whatever the age of the session.
  */
 export async function findSignedInAccount(
@@ -20,8 +56,5 @@ export async function findSignedInAccount(
   if (!request.headers.cookie) return null;
   const session = await app.auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
   if (!session) return null;
-  return app.db.user.findFirst({
-    where: { id: session.user.id, disabledAt: null },
-    select: { id: true, name: true, email: true, role: true },
-  });
+  return findActiveAccount(app.db, session.user.id);
 }

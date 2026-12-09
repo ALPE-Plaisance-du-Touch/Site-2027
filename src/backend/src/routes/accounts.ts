@@ -33,7 +33,7 @@ const nullableDateSchema = { type: ['string', 'null'], format: 'date-time' } as 
 
 const accountSchema = {
   type: 'object',
-  required: ['id', 'name', 'email', 'role', 'status', 'origin', 'createdAt'],
+  required: ['id', 'name', 'email', 'role', 'status', 'origin', 'guardianId', 'createdAt'],
   additionalProperties: false,
   properties: {
     id: { type: 'string' },
@@ -42,6 +42,8 @@ const accountSchema = {
     role: roleSchema,
     status: statusSchema,
     origin: { type: 'string', enum: ['ADMINISTRATOR', 'MEMBER_SIGN_IN'] },
+    // The identifier alone: tokens read accounts, and no scope opens guardians.
+    guardianId: { type: ['string', 'null'] },
     createdAt: dateSchema,
     disabledAt: nullableDateSchema,
     lastLoginAt: nullableDateSchema,
@@ -53,6 +55,11 @@ const inputProperties = {
   name: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
   email: { type: 'string', format: 'email', maxLength: MAX_EMAIL_LENGTH },
   role: roleSchema,
+  guardianId: {
+    type: ['string', 'null'],
+    maxLength: MAX_ID_LENGTH,
+    description: 'The person behind the account, whose mandates give it rights',
+  },
 } as const;
 
 const idParamsSchema = {
@@ -84,6 +91,7 @@ function present(account: User) {
     role: account.role,
     status: account.disabledAt ? 'disabled' : 'active',
     origin: account.origin,
+    guardianId: account.guardianId,
     createdAt: account.createdAt.toISOString(),
     disabledAt: account.disabledAt?.toISOString() ?? null,
     lastLoginAt: account.lastLoginAt?.toISOString() ?? null,
@@ -169,9 +177,14 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
         response: {
           200: {
             type: 'object',
-            required: ['account', 'sessions', 'linkedSignIns', 'apiTokens', 'auditLog'],
+            required: ['account', 'guardian', 'sessions', 'linkedSignIns', 'apiTokens', 'auditLog'],
             properties: {
               account: { type: 'object', additionalProperties: true },
+              guardian: {
+                type: ['object', 'null'],
+                additionalProperties: true,
+                description: 'The linked person and their mandates',
+              },
               sessions: { type: 'array', items: { type: 'object', additionalProperties: true } },
               linkedSignIns: {
                 type: 'array',
@@ -222,7 +235,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
     {
       config: ADMIN_ONLY,
       schema: {
-        summary: 'Change the name, e-mail address or role of an account',
+        summary: 'Change the name, e-mail address, role or person of an account',
         description:
           'A new e-mail address closes every session, unlinks Google and revokes API tokens.',
         tags: ['accounts'],

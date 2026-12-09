@@ -27,7 +27,8 @@ const MAX_PHONE_LENGTH = 30;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_ID_LENGTH = 64;
 
-const READ = { access: 'EDITOR', scope: 'reference:read' } as const;
+// The bureau attaches vice-presidencies to schools.
+const READ = { access: ['EDITOR', 'BUREAU'], scope: 'reference:read' } as const;
 const WRITE = { access: 'EDITOR', scope: 'reference:write' } as const;
 
 const typeSchema = {

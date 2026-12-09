@@ -3,6 +3,7 @@ import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { GoverningBody, MandateFunction, Prisma } from '../generated/prisma/client.js';
 import { writeMandates } from './guardians.js';
+import { NOT_ENDED } from './in-force.js';
 import { labelOfYear } from './school-years.js';
 
 const FUNCTION_LABEL: Record<MandateFunction, string> = {
@@ -57,12 +58,6 @@ export interface NewMandate extends MandateSettings {
   schoolYearId: string;
   guardianId: string;
 }
-
-/**
- * A mandate that has not been ended. With the current school year, it is "in force": the single
- * definition, for renewals and for the rights that mandates give.
- */
-export const NOT_ENDED = { endedAt: null } as const;
 
 export function labelOfMandate(mandate: {
   function: MandateFunction;

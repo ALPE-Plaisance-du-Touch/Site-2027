@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, resetDatabase, testConfig } from '../testing/test-app.js';
-import { seedDemoAccounts } from './demo.js';
+import { bureauInForce } from '../reference/in-force.js';
+import { seedDemoAccounts, seedDemoReference } from './demo.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -42,17 +43,43 @@ describe('seeds', () => {
     expect(await listAdmins()).toHaveLength(1);
   });
 
-  it('refuses to create demonstration accounts unless asked', async () => {
+  it('refuses to create demonstration data unless asked', async () => {
     await expect(seedDemoAccounts(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await expect(seedDemoReference(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    expect(await app.db.schoolYear.count()).toBe(0);
     expect(await app.db.user.count()).toBe(0);
   });
 
-  it('creates one demonstration account per role and one disabled, once', async () => {
+  it('creates one demonstration account per kind of right and one disabled, once', async () => {
     const config = testConfig({ DEMO_DATA: 'true' });
 
-    expect(await seedDemoAccounts(app.db, config)).toBe(4);
+    expect(await seedDemoAccounts(app.db, config)).toBe(5);
     expect(await seedDemoAccounts(app.db, config)).toBe(0);
     const active = await app.db.user.findMany({ where: { disabledAt: null } });
-    expect(active.map(({ role }) => role).sort()).toEqual(['ADMIN', 'EDITOR', 'READER']);
+    expect(active.map(({ role }) => role).sort()).toEqual([
+      'ADMIN',
+      'EDITOR',
+      'READER',
+      'READER',
+    ]);
+  });
+
+  it('creates a team in office whatever the date, once', async () => {
+    const config = testConfig({ DEMO_DATA: 'true' });
+    const inOffice = (date: Date) =>
+      app.db.mandate.count({ where: { ...bureauInForce(date), guardian: { account: { isNot: null } } } });
+    const today = new Date();
+    const inAYear = new Date(today);
+    inAYear.setUTCFullYear(today.getUTCFullYear() + 1);
+
+    expect(await seedDemoReference(app.db, config, today)).toBeGreaterThan(0);
+    await seedDemoAccounts(app.db, config);
+    expect(await seedDemoReference(app.db, config, today)).toBe(0);
+    expect([await inOffice(today), await inOffice(inAYear)]).toEqual([1, 0]);
+
+    await seedDemoReference(app.db, config, inAYear);
+    expect(await inOffice(inAYear)).toBe(1);
+    const years = await app.db.schoolYear.findMany();
+    expect(years).toHaveLength(4);
   });
 });

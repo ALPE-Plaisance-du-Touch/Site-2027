@@ -24,6 +24,8 @@ export interface AccountInput {
   name: string;
   email: string;
   role: Role;
+  /** The person behind the account, whose mandates give it rights. */
+  guardianId?: string | null;
 }
 
 /**
@@ -73,6 +75,21 @@ async function refuseIfEmailTaken<Result>(write: Promise<Result>): Promise<Resul
   }
 }
 
+async function refuseWrongGuardian(
+  tx: Transaction,
+  guardianId: string | null,
+  accountId?: string,
+): Promise<void> {
+  if (!guardianId) return;
+  if ((await tx.guardian.count({ where: { id: guardianId } })) === 0) {
+    throw new ApiError(409, 'unknown_reference', 'This person does not exist');
+  }
+  const holder = await tx.user.findUnique({ where: { guardianId }, select: { id: true } });
+  if (holder && holder.id !== accountId) {
+    throw new ApiError(409, 'guardian_taken', 'Another account is linked to this person');
+  }
+}
+
 /**
  * Closes every open door of an account: sessions, links already sent to its address, and API
  * tokens. For good: enabling the account again does not bring them back.
@@ -92,10 +109,11 @@ async function closeAccess(
 export function createAccount(
   db: Database,
   author: AuditAuthor,
-  { name, email, role }: AccountInput,
+  { name, email, role, guardianId = null }: AccountInput,
 ): Promise<User> {
   return refuseIfEmailTaken(
     writeAccounts(db, author, async (tx, audit) => {
+      await refuseWrongGuardian(tx, guardianId);
       const account = await tx.user.create({
         data: {
           id: randomUUID(),
@@ -104,6 +122,7 @@ export function createAccount(
           // There is no password to take over, and Google only links a verified address.
           emailVerified: true,
           role,
+          guardianId,
           origin: 'ADMINISTRATOR',
         },
       });
@@ -112,6 +131,7 @@ export function createAccount(
         objectType: 'ACCOUNT',
         objectId: account.id,
         summary: `Compte créé avec le rôle ${ROLE_LABEL[role]}`,
+        ...(guardianId && { changes: [{ field: 'guardianId', from: null, to: guardianId }] }),
       });
       return account;
     }),
@@ -130,6 +150,7 @@ export function updateAccount(
       const name = input.name ?? before.name;
       const email = input.email?.toLowerCase() ?? before.email;
       const role = input.role ?? before.role;
+      const { guardianId } = { ...before, ...input };
 
       const changes: AuditChange[] = [];
       const done: string[] = [];
@@ -146,6 +167,11 @@ export function updateAccount(
         changes.push({ field: 'role', from: before.role, to: role });
         done.push(`rôle changé (${ROLE_LABEL[before.role]} → ${ROLE_LABEL[role]})`);
       }
+      if (guardianId !== before.guardianId) {
+        await refuseWrongGuardian(tx, guardianId, id);
+        changes.push({ field: 'guardianId', from: before.guardianId, to: guardianId });
+        done.push(guardianId ? 'lié à une personne' : 'délié de sa personne');
+      }
       if (changes.length === 0) {
         audit.nothingToRecord();
         return before;
@@ -156,7 +182,10 @@ export function updateAccount(
         await closeAccess(tx, audit, before);
         await tx.account.deleteMany({ where: { userId: id } });
       }
-      const account = await tx.user.update({ where: { id }, data: { name, email, role } });
+      const account = await tx.user.update({
+        where: { id },
+        data: { name, email, role, guardianId },
+      });
       await audit.record({
         action: 'UPDATE',
         objectType: 'ACCOUNT',
@@ -237,16 +266,17 @@ export async function exportAccount(db: Database, id: string) {
       sessions: { select: { createdAt: true, expiresAt: true } },
       accounts: { select: { providerId: true, accountId: true, scope: true, createdAt: true } },
       apiTokens: { omit: { hash: true, ownerId: true } },
+      guardian: { include: { mandates: true } },
     },
   });
   if (!account) throw new ApiError(404, 'not_found', 'Account not found');
 
-  const { sessions, accounts, apiTokens, ...fields } = account;
+  const { sessions, accounts, apiTokens, guardian, ...fields } = account;
   const authorIds = [id, ...apiTokens.map((token) => token.id)];
   const auditLog = await db.auditLog.findMany({
     where: { OR: [{ authorId: { in: authorIds } }, { objectType: 'ACCOUNT', objectId: id }] },
     orderBy: { id: 'asc' },
     select: { createdAt: true, action: true, objectType: true, objectId: true, summary: true },
   });
-  return { account: fields, sessions, linkedSignIns: accounts, apiTokens, auditLog };
+  return { account: fields, guardian, sessions, linkedSignIns: accounts, apiTokens, auditLog };
 }

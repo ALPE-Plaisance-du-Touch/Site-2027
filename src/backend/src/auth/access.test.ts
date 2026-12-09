@@ -6,23 +6,43 @@ import {
   callWithToken,
   createToken,
   insertAccount,
+  insertBureauMember,
   signIn,
   startEmpty,
   type TestContext,
 } from '../testing/callers.js';
 import { SCOPES } from './scopes.js';
 
-const CALLERS = ['anonymous', 'reader', 'editor', 'admin', 'token'] as const;
+const CALLERS = ['anonymous', 'reader', 'editor', 'bureau', 'admin', 'token'] as const;
 type Caller = (typeof CALLERS)[number];
 
-const REFUSED_TO_ALL_BUT_ADMIN = { anonymous: 401, reader: 403, editor: 403, token: 403 };
+const REFUSED_TO_ALL_BUT_ADMIN = {
+  anonymous: 401,
+  reader: 403,
+  editor: 403,
+  bureau: 403,
+  token: 403,
+};
 const OPEN_TO_TOKENS = { ...REFUSED_TO_ALL_BUT_ADMIN, token: 200 };
+const bureauAndAdmin = (status: number) => ({
+  ...REFUSED_TO_ALL_BUT_ADMIN,
+  bureau: status,
+  admin: status,
+});
+const bureauAndTokens = (status: number) => ({ ...bureauAndAdmin(status), token: status });
 // 404: whoever passes the access rule learns that there is nothing at this address.
-const EDITORS_AND_TOKENS = { anonymous: 401, reader: 403, editor: 404, admin: 404, token: 404 };
+const EDITORS_AND_TOKENS = {
+  anonymous: 401,
+  reader: 403,
+  editor: 404,
+  bureau: 403,
+  admin: 404,
+  token: 404,
+};
 
 /** Expected status of every protected route, for every caller. The token holds every scope. */
 const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
-  ['GET /api/session', {}, { anonymous: 401, reader: 200, editor: 200, admin: 200, token: 403 }],
+  ['GET /api/session', {}, { ...bureauAndAdmin(200), reader: 200, editor: 200 }],
   ['GET /api/accounts', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/accounts/target', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/accounts/target/export', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
@@ -37,21 +57,13 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['GET /api/api-tokens/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['POST /api/api-tokens', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
   ['POST /api/api-tokens/unknown/revoke', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['GET /api/school-years', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
-  ['GET /api/school-years/unknown', {}, { ...OPEN_TO_TOKENS, admin: 404, token: 404 }],
-  [
-    'POST /api/school-years',
-    { payload: {} },
-    { ...OPEN_TO_TOKENS, admin: 400, token: 400 },
-  ],
-  [
-    'PATCH /api/school-years/unknown',
-    { payload: {} },
-    { ...OPEN_TO_TOKENS, admin: 400, token: 400 },
-  ],
-  ['DELETE /api/school-years/unknown', {}, { ...OPEN_TO_TOKENS, admin: 404, token: 404 }],
-  ['GET /api/schools', {}, { ...EDITORS_AND_TOKENS, editor: 200, admin: 200, token: 200 }],
-  ['GET /api/schools/unknown', {}, EDITORS_AND_TOKENS],
+  ['GET /api/school-years', {}, bureauAndTokens(200)],
+  ['GET /api/school-years/unknown', {}, bureauAndTokens(404)],
+  ['POST /api/school-years', { payload: {} }, bureauAndTokens(400)],
+  ['PATCH /api/school-years/unknown', { payload: {} }, bureauAndTokens(400)],
+  ['DELETE /api/school-years/unknown', {}, bureauAndTokens(404)],
+  ['GET /api/schools', {}, { ...bureauAndTokens(200), editor: 200 }],
+  ['GET /api/schools/unknown', {}, { ...EDITORS_AND_TOKENS, bureau: 404 }],
   [
     'POST /api/schools',
     { payload: {} },
@@ -64,24 +76,24 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ],
   ['DELETE /api/schools/unknown', {}, EDITORS_AND_TOKENS],
   // No scope: a mandate carries rights, and guardians are personal data.
-  ['GET /api/guardians', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
-  ['GET /api/guardians/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['POST /api/guardians', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['PATCH /api/guardians/unknown', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['DELETE /api/guardians/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['GET /api/mandates', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['GET /api/mandates/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['POST /api/mandates', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['PATCH /api/mandates/unknown', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['POST /api/mandates/unknown/move', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['POST /api/mandates/unknown/end', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
-  ['POST /api/mandates/renew', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
-  ['DELETE /api/mandates/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['GET /api/guardians', {}, bureauAndAdmin(200)],
+  ['GET /api/guardians/unknown', {}, bureauAndAdmin(404)],
+  ['POST /api/guardians', { payload: {} }, bureauAndAdmin(400)],
+  ['PATCH /api/guardians/unknown', { payload: {} }, bureauAndAdmin(400)],
+  ['DELETE /api/guardians/unknown', {}, bureauAndAdmin(404)],
+  ['GET /api/mandates', {}, bureauAndAdmin(400)],
+  ['GET /api/mandates/unknown', {}, bureauAndAdmin(404)],
+  ['POST /api/mandates', { payload: {} }, bureauAndAdmin(400)],
+  ['PATCH /api/mandates/unknown', { payload: {} }, bureauAndAdmin(400)],
+  ['POST /api/mandates/unknown/move', { payload: {} }, bureauAndAdmin(400)],
+  ['POST /api/mandates/unknown/end', {}, bureauAndAdmin(404)],
+  ['POST /api/mandates/renew', { payload: {} }, bureauAndAdmin(400)],
+  ['DELETE /api/mandates/unknown', {}, bureauAndAdmin(404)],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',
     { payload: {} },
-    { anonymous: 401, reader: 401, editor: 401, admin: 401, token: 400 },
+    { anonymous: 401, reader: 401, editor: 401, bureau: 401, admin: 401, token: 400 },
   ],
 ];
 
@@ -116,6 +128,9 @@ describe('access rules', () => {
       await insertAccount(context, id, role);
       cookies[id] = await signIn(context, `${id}@example.org`);
     }
+    // A reader like the other one, but for a mandate.
+    await insertBureauMember(context, 'bureau');
+    cookies.bureau = await signIn(context, 'bureau@example.org');
     ({ token } = await createToken(context, cookies.admin ?? '', [...SCOPES]));
   });
 

@@ -89,7 +89,9 @@ Cinq niveaux, volontairement simples pour démarrer. Chaque niveau inclut les dr
 Règles de mise en œuvre :
 
 - Le rôle par défaut d'un compte est **Lecteur**, le plus faible des rôles connectés. Un rôle supérieur s'attribue toujours explicitement, par un admin technique.
-- Les droits se vérifient côté backend à chaque requête, à partir du rôle **enregistré en base**. Le frontend ne fait que masquer ce qui n'est pas accessible.
+- Les droits se vérifient côté backend à chaque requête, à partir du rôle et des mandats **enregistrés en base**. Le frontend ne fait que masquer ce qui n'est pas accessible.
+- **Droit du bureau** : un compte lié à une personne qui a un mandat du bureau en vigueur gère les années scolaires, les personnes et les mandats, quel que soit son rôle. Seul un admin technique relie un compte à une personne, et peut modifier ou supprimer une personne déjà reliée.
+- Ce droit s'arrête tout seul : dès la fin du mandat, et le 31 août pour tout le bureau, sauf si des mandats existent déjà pour l'année suivante. Il faut donc reconduire l'équipe avant l'été, quitte à l'ajuster après l'assemblée générale. Un admin technique peut toujours le faire à sa place.
 - « Anonyme » n'est pas une valeur stockée : c'est l'absence de session.
 - Des droits plus fins (par établissement, par action) viendront s'ajouter à ces rôles quand un besoin réel apparaîtra, sans les remplacer.
 

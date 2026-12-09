@@ -48,7 +48,7 @@ cd src/backend
 pnpm install
 cp .env.example .env
 pnpm db:deploy   # crée ou met à jour les tables
-pnpm db:demo     # crée un compte de démonstration par rôle
+pnpm db:demo     # crée des comptes et des données de démonstration
 pnpm dev
 
 # Frontend, sur http://localhost:3000
@@ -62,7 +62,7 @@ pnpm dev
 
 Après une modification de `src/backend/prisma/schema.prisma`, `pnpm db:migrate` (dans `src/backend`) crée la migration et l'applique.
 
-Les comptes de démonstration (`admin@example.org`, `editeur@example.org`, `lecteur@example.org`, et `desactive@example.org`, désactivé) se connectent sur `http://localhost:3000/connexion`, par un lien reçu dans Mailpit. Hors démonstration, `pnpm db:seed` crée le premier administrateur à partir de `FIRST_ADMIN_EMAIL`, et ne fait rien s'il en existe déjà un.
+Les comptes de démonstration (`admin@example.org`, `editeur@example.org`, `lecteur@example.org`, `bureau@example.org`, dont les droits viennent d'un mandat, et `desactive@example.org`, désactivé) se connectent sur `http://localhost:3000/connexion`, par un lien reçu dans Mailpit. Hors démonstration, `pnpm db:seed` crée le premier administrateur à partir de `FIRST_ADMIN_EMAIL`, et ne fait rien s'il en existe déjà un.
 
 Un agent IA se connecte au serveur MCP, `http://localhost:3000/api/mcp`, avec un jeton d'API, créé dans l'administration (« Technique », puis « Jetons d'API »). Avec Claude Code :
 

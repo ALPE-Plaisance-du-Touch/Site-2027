@@ -56,14 +56,15 @@ Les sessions, les liens magiques et les connexions Google sont gérés par la bi
 
 ### Droits déduits
 
-Deux droits ne s'attribuent pas à la main : ils se déduisent des données de gestion, à travers le lien entre un compte et un responsable.
+Trois droits ne s'attribuent pas à la main : ils se déduisent des données de gestion, à travers le lien entre un compte et un responsable.
 
 | Droit | Condition |
 | --- | --- |
 | **Adhérent** | Le compte est lié à un responsable dont la famille a la qualité d'adhérent (voir « Qualité d'adhérent ») |
+| **Bureau** (années scolaires, personnes et mandats au lot 2, toute la gestion au lot 5) | Le compte est lié à un responsable qui porte un mandat du bureau en vigueur (voir « Mandat ») |
 | **Trésorerie** (marquer un règlement comme reçu, suivre les adhésions) | Le compte est lié à un responsable qui porte un mandat de trésorier ou de trésorier adjoint sur l'année en cours |
 
-Le lien compte ↔ responsable se fait par l'e-mail, et se confirme par un admin technique en cas de doute. D'autres droits pourront se déduire de la même façon (tête de liste pour son établissement d'après la liste électorale, responsable d'une action d'après l'action), sans nouveau rôle.
+Le lien compte ↔ responsable est posé par un admin technique, et un responsable n'a qu'un compte. À partir du lot 5, il se fait aussi de lui-même, par l'e-mail, quand un parent connu se connecte pour la première fois. D'autres droits pourront se déduire de la même façon (tête de liste pour son établissement d'après la liste électorale, responsable d'une action d'après l'action), sans nouveau rôle.
 
 ### Jeton d'API
 
