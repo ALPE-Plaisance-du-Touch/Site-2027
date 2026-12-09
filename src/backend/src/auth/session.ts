@@ -9,6 +9,8 @@ export interface SignedInAccount {
   name: string;
   email: string;
   role: Role;
+  /** The person this account belongs to, if an administrator linked one. */
+  guardianId: string | null;
   /** Through a mandate in force, whatever the role. */
   isBureauMember: boolean;
 }
@@ -20,6 +22,7 @@ export function rightsSelect() {
     name: true,
     email: true,
     role: true,
+    guardianId: true,
     guardian: {
       select: { mandates: { where: bureauInForce(), select: { id: true }, take: 1 } },
     },

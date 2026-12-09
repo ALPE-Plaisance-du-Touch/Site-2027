@@ -18,6 +18,15 @@ const DONE = new Map([
   ['etablissement-desactive', 'Établissement rendu inactif'],
   ['etablissement-reactive', 'Établissement réactivé'],
   ['etablissement-supprime', 'Établissement supprimé'],
+  ['mandat-cree', 'Mandat ajouté'],
+  ['mandat-modifie', 'Mandat enregistré'],
+  ['mandat-deplace', 'Ordre enregistré'],
+  ['mandat-termine', 'Fin du mandat enregistrée'],
+  ['mandat-supprime', 'Mandat supprimé'],
+  ['equipe-reconduite', 'Équipe reconduite'],
+  ['personne-modifiee', 'Personne enregistrée'],
+  ['personne-supprimee', 'Personne supprimée'],
+  ['compte-lie', 'Lien avec la personne enregistré'],
 ]);
 
 const FAILED = new Map([
@@ -33,6 +42,20 @@ const FAILED = new Map([
     {
       title: 'Action impossible : ce compte est actif',
       text: 'Désactivez-le avant de le supprimer. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'mandate_ended',
+    {
+      title: 'Action impossible : ce mandat a pris fin',
+      text: 'Il reste dans l’archive tel quel. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'linked_to_account',
+    {
+      title: 'Action impossible : cette personne est liée à un compte',
+      text: 'Seul un admin technique peut modifier ou supprimer sa fiche. Rien n’a été modifié.',
     },
   ],
   [

@@ -33,13 +33,23 @@ export default defineConfig({
     { name: 'setup', testMatch: 'accounts.setup.ts' },
     {
       name: 'desktop',
-      testMatch: ['sign-in.spec.ts', 'administration.spec.ts', 'reference.spec.ts'],
+      testMatch: [
+        'sign-in.spec.ts',
+        'administration.spec.ts',
+        'reference.spec.ts',
+        'mandates.spec.ts',
+      ],
       use: devices['Desktop Chrome'],
       dependencies: ['setup'],
     },
     {
       name: 'phone',
-      testMatch: ['sign-in.spec.ts', 'administration.spec.ts', 'reference.spec.ts'],
+      testMatch: [
+        'sign-in.spec.ts',
+        'administration.spec.ts',
+        'reference.spec.ts',
+        'mandates.spec.ts',
+      ],
       use: devices['Pixel 7'],
       dependencies: ['setup'],
     },

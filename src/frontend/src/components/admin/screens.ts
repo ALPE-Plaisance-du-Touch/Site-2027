@@ -28,6 +28,11 @@ const GROUPS: (NavGroup & { access: Access })[] = [
         label: 'Années scolaires',
         description: 'Fixer la cotisation et la campagne HelloAsso de chaque année.',
       },
+      {
+        href: '/admin/mandats',
+        label: 'Équipe et mandats',
+        description: 'Saisir le bureau et le conseil d’administration de chaque année.',
+      },
     ],
   },
   {

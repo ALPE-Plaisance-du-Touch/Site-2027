@@ -6,9 +6,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { formatDay, formatMoment } from '@/lib/dates';
 import { ACCOUNT_STATUSES, labelOf } from '@/lib/labels';
+import type { Guardian, Page } from '@/lib/api-types';
 import { withQuery } from '@/lib/query';
+import { readAsAccount } from '@/lib/session';
 import { AccountForm } from '../AccountForm';
-import { enableAccount, updateAccount } from '../actions';
+import { enableAccount, linkAccount, updateAccount } from '../actions';
+import { LinkForm } from './LinkForm';
 import { readAccount } from './read-account';
 
 type Props = PageProps<'/admin/comptes/[id]'>;
@@ -23,6 +26,7 @@ export default async function AccountPage({ params }: Props) {
   const account = await readAccount((await params).id);
   const { id, name, email, role, status } = account;
   const path = `/admin/comptes/${encodeURIComponent(id)}`;
+  const people = await readAsAccount<Page<Guardian>>('/api/guardians?pageSize=100');
 
   return (
     <>
@@ -48,6 +52,26 @@ export default async function AccountPage({ params }: Props) {
           initial={{ name, email, role }}
           submitLabel="Enregistrer"
         />
+      </Panel>
+
+      <Panel title="Personne de l’association">
+        <LinkForm
+          key={account.guardianId ?? ''}
+          action={linkAccount.bind(null, id)}
+          guardianId={account.guardianId ?? ''}
+          people={people.items.map((person) => [
+            person.id,
+            `${person.lastName} ${person.firstName}`,
+          ])}
+        />
+        {account.guardianId ? (
+          <Link
+            href={`/admin/mandats/personnes/${encodeURIComponent(account.guardianId)}`}
+            className="self-start"
+          >
+            Voir la fiche et les mandats de cette personne
+          </Link>
+        ) : null}
       </Panel>
 
       <Panel title="Historique et données personnelles">

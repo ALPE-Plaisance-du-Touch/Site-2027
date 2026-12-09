@@ -51,6 +51,8 @@ const RECORDS = new Map([
   ['ACCOUNT', '/admin/comptes'],
   ['SCHOOL_YEAR', '/admin/annees'],
   ['SCHOOL', '/admin/etablissements'],
+  ['GUARDIAN', '/admin/mandats/personnes'],
+  ['MANDATE', '/admin/mandats'],
 ]);
 
 function ChangedObject({ object }: Pick<AuditLine, 'object'>) {

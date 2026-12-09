@@ -39,8 +39,10 @@ describe('the right derived from the bureau', () => {
   /** What the same cookie opens now. */
   const canManage = async () => {
     const { statusCode } = await asMember({ url: '/api/guardians' });
-    const { isBureauMember } = (await asMember({ url: '/api/session' })).json();
+    const { isBureauMember, guardianId } = (await asMember({ url: '/api/session' })).json();
     expect(isBureauMember).toBe(statusCode === 200);
+    // The screens need it to warn someone who is about to end their own mandate.
+    if (isBureauMember) expect(guardianId).toBe(MEMBER);
     return isBureauMember as boolean;
   };
   const linkTo = (guardianId: string | null, account = MEMBER) =>
