@@ -65,6 +65,33 @@ export async function updateAccount(
   return save('PATCH', `/api/accounts/${encodeURIComponent(id)}`, 'compte-modifie', form);
 }
 
+export interface LinkFormState {
+  guardianId: string;
+  error?: string;
+}
+
+/** Links the account to a person, or unlinks it with an empty choice. */
+export async function linkAccount(
+  id: string,
+  _previous: LinkFormState | null,
+  form: FormData,
+): Promise<LinkFormState> {
+  const guardianId = String(form.get('guardianId') ?? '');
+  const key = encodeURIComponent(id);
+  const result = await callAsAccount<Account>(`/api/accounts/${key}`, {
+    method: 'PATCH',
+    body: { guardianId: guardianId || null },
+  });
+  if (result.ok) redirect(`/admin/comptes/${key}?fait=compte-lie`);
+  return {
+    guardianId,
+    error:
+      result.error === 'guardian_taken'
+        ? 'Cette personne est déjà liée à un autre compte.'
+        : 'Cette personne n’existe plus. Choisissez-en une autre.',
+  };
+}
+
 async function act(id: string, action: 'disable' | 'enable', done: string): Promise<never> {
   const key = encodeURIComponent(id);
   const result = await callAsAccount(`/api/accounts/${key}/${action}`, { method: 'POST' });

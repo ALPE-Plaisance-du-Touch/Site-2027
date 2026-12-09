@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { signInLink } from './mailpit';
 import {
   test as base,
   expect,
@@ -87,6 +88,14 @@ export async function askForLink(page: Page, address: string): Promise<void> {
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(address);
   await page.getByRole('button', { name: 'Recevoir un lien de connexion' }).click();
+}
+
+/** Signs in a page with the link sent to an address that has received no other. */
+export async function signInAs(page: Page, address: string): Promise<void> {
+  await askForLink(page, address);
+  await page.goto(await signInLink(address));
+  await page.getByRole('button', { name: 'Me connecter' }).click();
+  await page.waitForURL(/\/admin/);
 }
 
 /** Opens the menu where it is folded. */

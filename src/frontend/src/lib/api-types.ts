@@ -9,6 +9,8 @@ interface Identity {
 }
 
 export interface SignedInAccount extends Identity {
+  /** The person this account belongs to. */
+  guardianId: string | null;
   /** Holds a mandate of the bureau in force: opens the management screens, whatever the role. */
   isBureauMember: boolean;
 }
@@ -17,6 +19,7 @@ export interface Account extends Identity {
   id: string;
   status: 'active' | 'disabled';
   origin: 'ADMINISTRATOR' | 'MEMBER_SIGN_IN';
+  guardianId: string | null;
   createdAt: string;
   disabledAt: string | null;
   lastLoginAt: string | null;
@@ -67,6 +70,36 @@ export interface School {
   headName: string | null;
   hours: string | null;
   size: string | null;
+}
+
+export type GoverningBody = 'BUREAU' | 'BOARD';
+
+export interface Mandate {
+  id: string;
+  schoolYear: { id: string; label: string };
+  /** Null once the person has been deleted: the function stays in the archive. */
+  guardian: { id: string; firstName: string; lastName: string } | null;
+  function: string;
+  body: GoverningBody;
+  school: { id: string; shortName: string } | null;
+  functionEmail: string | null;
+  displayConsentAt: string | null;
+  endedAt: string | null;
+  notes: string | null;
+}
+
+export interface Guardian {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  createdAt: string;
+}
+
+export interface GuardianDetails extends Guardian {
+  /** Only an administrator may then change or delete the person. */
+  isLinkedToAccount: boolean;
+  mandates: Mandate[];
 }
 
 export interface AuditLine {

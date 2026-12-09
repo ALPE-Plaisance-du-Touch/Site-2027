@@ -4,12 +4,16 @@ import { errorResponseSchema } from './errors.js';
 
 const sessionResponseSchema = {
   type: 'object',
-  required: ['name', 'email', 'role', 'isBureauMember'],
+  required: ['name', 'email', 'role', 'guardianId', 'isBureauMember'],
   additionalProperties: false,
   properties: {
     name: { type: 'string' },
     email: { type: 'string' },
     role: { type: 'string', enum: ['READER', 'EDITOR', 'ADMIN'] },
+    guardianId: {
+      type: ['string', 'null'],
+      description: 'The person this account belongs to, as linked by an administrator',
+    },
     isBureauMember: {
       type: 'boolean',
       description: 'Holds a mandate of the bureau, in force this school year',

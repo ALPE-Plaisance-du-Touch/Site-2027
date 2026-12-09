@@ -54,7 +54,8 @@ export async function callAsAccount<Data>(
   };
   if (error === 'forbidden') redirect(REFUSED_PATH);
   if (response.status === 404) redirect(MISSING_PATH);
-  if (![400, 409].includes(response.status)) {
+  // A refusal with a reason of its own, such as a person linked to an account, is explained.
+  if (![400, 403, 409].includes(response.status)) {
     throw new Error(`API refused the call: status ${response.status}, ${error}`);
   }
   return { ok: false, error };

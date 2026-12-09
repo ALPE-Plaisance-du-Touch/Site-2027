@@ -35,6 +35,9 @@ const ADMIN_PAGES = [
   '/admin/annees',
   '/admin/annees?erreur=year_in_use',
   '/admin/annees/nouvelle',
+  '/admin/mandats',
+  '/admin/mandats?fait=mandat-cree',
+  '/admin/mandats/nouveau',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */
@@ -119,6 +122,45 @@ test.describe('administration', () => {
     await page.goto('/admin/etablissements/nouveau');
     await page.getByRole('button', { name: 'Créer l’établissement' }).click();
     await expect(page.getByLabel('Nom court')).toBeFocused();
+    await expectAccessible(page);
+  });
+
+  test('the team, a mandate, a person, their steps and a refused form', async ({ page }) => {
+    await page.goto('/admin/mandats');
+    // Every button of the table names its row, for those who reach it by the keyboard alone.
+    const team = page.getByRole('region', { name: /^Bureau, / });
+    for (const label of await team.getByRole('button').evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute('aria-label') ?? ''),
+    )) {
+      expect(label).toMatch(/^(Monter|Descendre) .+, .+ Démo$/);
+    }
+    await team.getByRole('button').first().focus();
+    await expect(team.getByRole('button').first()).toBeFocused();
+
+    await page.getByRole('link', { name: /^Modifier : Présidence/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Présidence, /);
+    await expectAccessible(page);
+    const record = new URL(page.url()).pathname;
+    for (const step of ['fin', 'supprimer']) {
+      await page.goto(`${record}/${step}`);
+      await expectAccessible(page);
+    }
+
+    await page.goto('/admin/mandats');
+    await page.getByRole('link', { name: 'Dominique Démo', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dominique Démo');
+    await expectAccessible(page);
+    await page.goto(`${new URL(page.url()).pathname}/supprimer`);
+    await expectAccessible(page);
+
+    await page.goto('/admin/mandats');
+    await page.getByRole('link', { name: /^Reconduire / }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Reconduire l’équipe/);
+    await expectAccessible(page);
+
+    await page.goto('/admin/mandats/nouveau');
+    await page.getByRole('button', { name: 'Ajouter le mandat' }).click();
+    await expect(page.getByLabel('Prénom')).toBeFocused();
     await expectAccessible(page);
   });
 

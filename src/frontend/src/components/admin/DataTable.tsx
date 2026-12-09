@@ -10,8 +10,9 @@ export interface Column<Row> {
 interface DataTableProps<Row> {
   /** What the table lists, for screen readers: the page title already shows it. */
   caption: string;
-  /** The first column names the row. */
   columns: Column<Row>[];
+  /** The column that names the row: the first one, unless it holds controls. */
+  rowHeader?: number;
   rows: Row[];
   rowKey: (row: Row) => string | number;
   /** Shown instead of the table when there is nothing to list. */
@@ -19,7 +20,14 @@ interface DataTableProps<Row> {
 }
 
 /** A list. On a phone it scrolls inside its frame, which takes the focus to allow the arrow keys. */
-export function DataTable<Row>({ caption, columns, rows, rowKey, empty }: DataTableProps<Row>) {
+export function DataTable<Row>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  empty,
+  rowHeader = 0,
+}: DataTableProps<Row>) {
   if (rows.length === 0) {
     return (
       <p className="m-0 rounded-lg border border-line-subtle bg-card p-6 text-md shadow-sm">
@@ -51,7 +59,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, empty }: DataTa
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-t border-line-subtle align-top">
               {columns.map(({ header, cell, isCompact }, index) =>
-                index === 0 ? (
+                index === rowHeader ? (
                   <th key={header} scope="row" className="px-5 py-4 font-regular">
                     {cell(row)}
                   </th>
