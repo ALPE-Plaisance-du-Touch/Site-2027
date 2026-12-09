@@ -1,15 +1,38 @@
-import type { Role } from '@/lib/api-types';
+import { canOpen, type Access } from '@/lib/access';
+import type { SignedInAccount } from '@/lib/api-types';
 
 export interface NavGroup {
   label: string;
   screens: { href: string; label: string; description: string }[];
 }
 
-/** Every screen of the administration, with the role that opens it. Pages check it again. */
-const GROUPS: (NavGroup & { role: Role })[] = [
+/** Every screen of the administration, with what opens it. Pages check it again. */
+const GROUPS: (NavGroup & { access: Access })[] = [
+  {
+    label: 'Contenu',
+    access: 'EDITOR',
+    screens: [
+      {
+        href: '/admin/etablissements',
+        label: 'Établissements',
+        description: 'Tenir à jour les écoles, collèges et lycées et leurs coordonnées.',
+      },
+    ],
+  },
+  {
+    label: 'Gestion',
+    access: 'BUREAU',
+    screens: [
+      {
+        href: '/admin/annees',
+        label: 'Années scolaires',
+        description: 'Fixer la cotisation et la campagne HelloAsso de chaque année.',
+      },
+    ],
+  },
   {
     label: 'Technique',
-    role: 'ADMIN',
+    access: 'ADMIN',
     screens: [
       {
         href: '/admin/comptes',
@@ -30,6 +53,7 @@ const GROUPS: (NavGroup & { role: Role })[] = [
   },
 ];
 
-export function screensFor(canOpen: (role: Role) => boolean): NavGroup[] {
-  return GROUPS.filter(({ role }) => canOpen(role));
+/** The groups this account may open; none for someone who has no place in the administration. */
+export function screensFor(account: SignedInAccount): NavGroup[] {
+  return GROUPS.filter(({ access }) => canOpen(account, access));
 }

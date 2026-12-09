@@ -5,7 +5,7 @@ import { AdminNav } from '@/components/admin/AdminNav';
 import { Notice } from '@/components/admin/Notice';
 import { screensFor } from '@/components/admin/screens';
 import { Main } from '@/components/Main';
-import { hasRole, requireAccount } from '@/lib/session';
+import { requireAccount } from '@/lib/session';
 import { signOut } from './actions';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="flex min-h-dvh flex-col bg-page-muted md:flex-row">
       <AdminNav
-        groups={screensFor((role) => hasRole(account, role))}
+        groups={screensFor(account)}
         footer={
           <div className="flex flex-col items-start">
             <span className="text-sm wrap-anywhere">{account.name}</span>

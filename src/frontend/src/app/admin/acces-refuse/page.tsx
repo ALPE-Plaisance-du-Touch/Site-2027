@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { hasRole, requireAccount } from '@/lib/session';
+import { screensFor } from '@/components/admin/screens';
+import { requireAccount } from '@/lib/session';
 import { signOut } from '../actions';
 
 export const metadata: Metadata = { title: 'Accès refusé' };
 
 export default async function RefusedPage() {
   const account = await requireAccount();
-  if (hasRole(account, 'EDITOR')) {
+  if (screensFor(account).length > 0) {
     return (
       <>
         <PageHeader

@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+  type PlaywrightWorkerArgs,
+} from '@playwright/test';
 
 export { expect };
 
@@ -10,7 +17,22 @@ export const SESSIONS = {
   admin: 'test-results/.sessions/admin.json',
   editeur: 'test-results/.sessions/editeur.json',
   lecteur: 'test-results/.sessions/lecteur.json',
+  // A reader whose rights come from a mandate of the bureau only.
+  bureau: 'test-results/.sessions/bureau.json',
 } as const;
+
+/** Calls the API as one of the demonstration accounts, as the site itself would. */
+export async function apiAs(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  baseURL: string | undefined,
+  session: keyof typeof SESSIONS,
+): Promise<APIRequestContext> {
+  return playwright.request.newContext({
+    baseURL,
+    storageState: SESSIONS[session],
+    extraHTTPHeaders: { origin: baseURL ?? '' },
+  });
+}
 
 /** Notes everything a visitor's browser must never report or send. */
 function watch(context: BrowserContext, siteOrigin: string): string[] {
@@ -46,11 +68,7 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
   newAccount: async ({ playwright, baseURL }, run) => {
-    const admin = await playwright.request.newContext({
-      baseURL,
-      storageState: SESSIONS.admin,
-      extraHTTPHeaders: { origin: baseURL ?? '' },
-    });
+    const admin = await apiAs(playwright, baseURL, 'admin');
     await run(async (role) => {
       const email = uniqueAddress();
       const response = await admin.post('/api/accounts', { data: { name: 'Essai', email, role } });
