@@ -10,6 +10,14 @@ const DONE = new Map([
   ['compte-reactive', 'Compte réactivé'],
   ['compte-supprime', 'Compte supprimé'],
   ['jeton-revoque', 'Jeton révoqué'],
+  ['annee-creee', 'Année scolaire créée'],
+  ['annee-modifiee', 'Année scolaire enregistrée'],
+  ['annee-supprimee', 'Année scolaire supprimée'],
+  ['etablissement-cree', 'Établissement créé'],
+  ['etablissement-modifie', 'Établissement enregistré'],
+  ['etablissement-desactive', 'Établissement rendu inactif'],
+  ['etablissement-reactive', 'Établissement réactivé'],
+  ['etablissement-supprime', 'Établissement supprimé'],
 ]);
 
 const FAILED = new Map([
@@ -25,6 +33,20 @@ const FAILED = new Map([
     {
       title: 'Action impossible : ce compte est actif',
       text: 'Désactivez-le avant de le supprimer. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'year_in_use',
+    {
+      title: 'Suppression impossible : des mandats se rattachent à cette année',
+      text: 'Elle reste dans l’archive, avec ce qui s’y rattache. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'school_in_use',
+    {
+      title: 'Suppression impossible : des établissements ou des mandats s’y rattachent',
+      text: 'Rendez-le plutôt inactif : il ne sera plus proposé, et son historique reste. Rien n’a été modifié.',
     },
   ],
 ]);

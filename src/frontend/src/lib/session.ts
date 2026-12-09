@@ -1,18 +1,12 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import { canOpen, type Access } from './access';
 import { callApi, type ApiRequest } from './api';
 import type { Role, SignedInAccount } from './api-types';
 
 const REFUSED_PATH = '/admin/acces-refuse';
 const MISSING_PATH = '/admin/introuvable';
-
-// Each role includes the previous one, as in the backend, which has the last word.
-const ROLE_RANK: Record<Role, number> = { READER: 1, EDITOR: 2, ADMIN: 3 };
-
-export function hasRole(account: SignedInAccount, role: Role): boolean {
-  return ROLE_RANK[account.role] >= ROLE_RANK[role];
-}
 
 /** The signed-in account; anyone else is sent to the sign-in page. Read once per request. */
 export const requireAccount = cache(async (): Promise<SignedInAccount> => {
@@ -26,10 +20,14 @@ export const requireAccount = cache(async (): Promise<SignedInAccount> => {
  * To call in every page of the administration, not only in a layout: a layout does not run again
  * when moving between its pages.
  */
-export async function requireRole(role: Role): Promise<SignedInAccount> {
+export async function requireAccess(access: Access | readonly Access[]): Promise<SignedInAccount> {
   const account = await requireAccount();
-  if (!hasRole(account, role)) redirect(REFUSED_PATH);
+  if (!canOpen(account, access)) redirect(REFUSED_PATH);
   return account;
+}
+
+export function requireRole(role: Role): Promise<SignedInAccount> {
+  return requireAccess(role);
 }
 
 type ApiResult<Data> = { ok: true; data: Data } | { ok: false; error: string };

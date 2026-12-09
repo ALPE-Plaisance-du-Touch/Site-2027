@@ -39,7 +39,7 @@ Two independent apps under `src/`, each with its own `package.json` and lockfile
 - A route refuses every API token unless it declares `config.scope`, which also exposes it to AI agents through `/api/mcp`. Never give a scope to a route that manages tokens or sign-ins.
 - Write to the database through `writeWithAudit` (`writeAccounts` for accounts, `writeMandates` for guardians and mandates), which rolls back a write that records no audit line. Audit lines hold identifiers, never a name or an e-mail address.
 - The frontend server calls the API through `callApi` (`src/frontend/src/lib/api.ts`), which vouches for the origin: write from Server Actions only, never while rendering.
-- Every page under `/admin` calls `requireRole` itself (a layout does not run again between its pages) and is listed in `src/frontend/src/components/admin/screens.ts`. Reach the API there through `readAsAccount` and `callAsAccount` (`src/lib/session.ts`).
+- Every page under `/admin` calls `requireRole` or `requireAccess` itself (a layout does not run again between its pages) and is listed in `src/frontend/src/components/admin/screens.ts`, with the same access as its API routes (`src/lib/access.ts`). Reach the API there through `readAsAccount` and `callAsAccount` (`src/lib/session.ts`).
 - Forms work without JavaScript, back-office included: Server Actions, outcome in the address or in `useActionState`. `notFound()` called while rendering gives a blank page without JavaScript (verified): redirect instead.
 - Never return internal error details to a client, never log secrets or personal data.
 - Every security rule and business rule on the backend gets a test that asserts the observable result.

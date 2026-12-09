@@ -13,9 +13,10 @@ import {
   AUDIT_AUTHORS,
   AUDIT_OBJECTS,
   FIELDS,
-  ROLES,
+  VALUES_OF_FIELD,
   labelOf,
 } from '@/lib/labels';
+import { formatEuros } from '@/lib/money';
 import { choiceParam, pageParam, textParam, withQuery } from '@/lib/query';
 import { readAsAccount, requireRole } from '@/lib/session';
 
@@ -45,12 +46,20 @@ function Author({ author }: Pick<AuditLine, 'author'>) {
   );
 }
 
+/** Where the record of each kind of object is. */
+const RECORDS = new Map([
+  ['ACCOUNT', '/admin/comptes'],
+  ['SCHOOL_YEAR', '/admin/annees'],
+  ['SCHOOL', '/admin/etablissements'],
+]);
+
 function ChangedObject({ object }: Pick<AuditLine, 'object'>) {
+  const records = RECORDS.get(object.type);
   return (
     <>
       <span className="block text-sm text-muted">{labelOf(AUDIT_OBJECTS, object.type)}</span>
-      {object.name && object.type === 'ACCOUNT' ? (
-        <Link href={`/admin/comptes/${encodeURIComponent(object.id)}`}>{object.name}</Link>
+      {object.name && records ? (
+        <Link href={`${records}/${encodeURIComponent(object.id)}`}>{object.name}</Link>
       ) : (
         (object.name ?? 'Supprimé')
       )}
@@ -58,8 +67,15 @@ function ChangedObject({ object }: Pick<AuditLine, 'object'>) {
   );
 }
 
+/** A value as the screens show it: a label rather than a code, euros rather than cents. */
+function valueOf(field: string, value?: string | null): string {
+  if (!value) return 'vide';
+  if (field === 'feeCents') return formatEuros(Number(value));
+  const labels = VALUES_OF_FIELD.get(field);
+  return labels ? labelOf(labels, value) : value;
+}
+
 function Changes({ changes }: Pick<AuditLine, 'changes'>) {
-  const valueOf = (value?: string | null) => (value ? labelOf(ROLES, value) : 'vide');
   return (
     <details>
       <summary className="cursor-pointer py-1 text-sm font-bold text-link">
@@ -71,7 +87,7 @@ function Changes({ changes }: Pick<AuditLine, 'changes'>) {
             {labelOf(FIELDS, field)} :{' '}
             {from === undefined && to === undefined
               ? 'valeurs non conservées'
-              : `de « ${valueOf(from)} » à « ${valueOf(to)} »`}
+              : `de « ${valueOf(field, from)} » à « ${valueOf(field, to)} »`}
           </li>
         ))}
       </ul>

@@ -28,6 +28,13 @@ const ADMIN_PAGES = [
   '/admin/jetons',
   '/admin/jetons/nouveau',
   '/admin/journal',
+  '/admin/journal?objet=SCHOOL',
+  '/admin/etablissements',
+  '/admin/etablissements?type=MIDDLE&etat=actif',
+  '/admin/etablissements/nouveau',
+  '/admin/annees',
+  '/admin/annees?erreur=year_in_use',
+  '/admin/annees/nouvelle',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */
@@ -91,6 +98,27 @@ test.describe('administration', () => {
     await page.goto('/admin/jetons/nouveau');
     await page.getByRole('button', { name: 'Créer le jeton' }).click();
     await expect(page.getByLabel('Nom du jeton')).toBeFocused();
+    await expectAccessible(page);
+  });
+
+  test('a school, a year, their confirmation steps and a refused form', async ({ page }) => {
+    await page.goto('/admin/etablissements?recherche=Jules');
+    await page.getByRole('link', { name: 'Jules Verne', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Collège Jules Verne');
+    await expectAccessible(page);
+    await page.goto(`${new URL(page.url()).pathname}/supprimer`);
+    await expectAccessible(page);
+
+    await page.goto('/admin/annees');
+    await page.getByRole('row').filter({ hasText: 'En cours' }).getByRole('link').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Année /);
+    await expectAccessible(page);
+    await page.goto(`${new URL(page.url()).pathname}/supprimer`);
+    await expectAccessible(page);
+
+    await page.goto('/admin/etablissements/nouveau');
+    await page.getByRole('button', { name: 'Créer l’établissement' }).click();
+    await expect(page.getByLabel('Nom court')).toBeFocused();
     await expectAccessible(page);
   });
 

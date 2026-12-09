@@ -17,6 +17,48 @@ export const TOKEN_STATUSES = new Map([
   ['revoked', 'Révoqué'],
 ]);
 
+export const YEAR_STATUSES = new Map([
+  ['upcoming', 'À venir'],
+  ['current', 'En cours'],
+  ['previous', 'Précédente'],
+  ['archived', 'Archivée'],
+]);
+
+export const SCHOOL_TYPES = new Map([
+  ['NURSERY', 'Maternelle'],
+  ['ELEMENTARY', 'Élémentaire'],
+  ['PRIMARY', 'Primaire'],
+  ['MIDDLE', 'Collège'],
+  ['HIGH', 'Lycée'],
+]);
+
+/** The state filter of the schools, as the address writes it. */
+export const SCHOOL_STATES = new Map([
+  ['actif', 'Actif'],
+  ['inactif', 'Inactif'],
+]);
+
+export const FUNCTIONS = new Map([
+  ['PRESIDENT', 'Présidence'],
+  ['VICE_PRESIDENT_HIGH', 'Vice-présidence lycée'],
+  ['VICE_PRESIDENT_MIDDLE', 'Vice-présidence collège'],
+  ['VICE_PRESIDENT_PRIMARY', 'Vice-présidence école'],
+  ['TREASURER', 'Trésorerie'],
+  ['DEPUTY_TREASURER', 'Trésorerie adjointe'],
+  ['SECRETARY', 'Secrétariat'],
+  ['DEPUTY_SECRETARY', 'Secrétariat adjoint'],
+  ['WEBMASTER', 'Site web'],
+  ['COMMUNICATION', 'Communication'],
+  ['TECHNICAL_COMMISSION', 'Commission technique'],
+  ['MENU_COMMISSION', 'Commission menus'],
+  ['BOARD_MEMBER', 'Membre du conseil d’administration'],
+]);
+
+export const BODIES = new Map([
+  ['BUREAU', 'Bureau'],
+  ['BOARD', 'Conseil d’administration'],
+]);
+
 export const SCOPES = new Map([
   ['accounts:read', 'Lire les comptes'],
   ['audit:read', 'Lire le journal d’audit'],
@@ -55,14 +97,14 @@ export const FIELDS = new Map([
   ['name', 'Nom'],
   ['email', 'Adresse e-mail'],
   ['role', 'Rôle'],
-  ['feeCents', 'Cotisation, en centimes'],
+  ['feeCents', 'Cotisation'],
   ['helloAssoFormSlug', 'Campagne HelloAsso'],
   ['shortName', 'Nom court'],
   ['fullName', 'Nom complet'],
   ['slug', 'Adresse de la page'],
   ['type', 'Type'],
   ['town', 'Commune'],
-  ['active', 'Actif'],
+  ['active', 'État'],
   ['attachedToId', 'Établissement de rattachement'],
   ['helloAssoLabel', 'Libellé HelloAsso'],
   ['postalAddress', 'Adresse postale'],
@@ -80,6 +122,26 @@ export const FIELDS = new Map([
   ['functionEmail', 'Adresse de fonction'],
   ['displayConsent', 'Accord d’affichage'],
   ['notes', 'Notes internes'],
+]);
+
+const BOOLEANS = new Map([
+  ['true', 'Oui'],
+  ['false', 'Non'],
+]);
+
+const ACTIVE = new Map([
+  ['true', 'Actif'],
+  ['false', 'Inactif'],
+]);
+
+/** How the values of each field read, where they are codes rather than text. */
+export const VALUES_OF_FIELD = new Map([
+  ['role', ROLES],
+  ['type', SCHOOL_TYPES],
+  ['active', ACTIVE],
+  ['function', FUNCTIONS],
+  ['body', BODIES],
+  ['displayConsent', BOOLEANS],
 ]);
 
 /** The French label, or the value itself when the API is ahead of this file. */
