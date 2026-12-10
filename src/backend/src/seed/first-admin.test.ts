@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, resetDatabase, testConfig } from '../testing/test-app.js';
 import { bureauInForce } from '../reference/in-force.js';
-import { seedDemoAccounts, seedDemoReference } from './demo.js';
+import { seedDemoAccounts, seedDemoMedia, seedDemoReference } from './demo.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -46,6 +46,7 @@ describe('seeds', () => {
   it('refuses to create demonstration data unless asked', async () => {
     await expect(seedDemoAccounts(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
     await expect(seedDemoReference(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await expect(seedDemoMedia(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
     expect(await app.db.schoolYear.count()).toBe(0);
     expect(await app.db.user.count()).toBe(0);
   });
@@ -81,5 +82,15 @@ describe('seeds', () => {
     expect(await inOffice(inAYear)).toBe(1);
     const years = await app.db.schoolYear.findMany();
     expect(years).toHaveLength(4);
+  });
+
+  it('adds the demonstration files once, some without alt text', async () => {
+    const config = testConfig({ DEMO_DATA: 'true' });
+
+    expect(await seedDemoMedia(app.db, config)).toBe(4);
+    expect(await seedDemoMedia(app.db, config)).toBe(0);
+    const files = await app.db.media.findMany({ select: { kind: true, altText: true } });
+    expect(files.filter(({ kind }) => kind === 'DOCUMENT')).toHaveLength(1);
+    expect(files.filter(({ kind, altText }) => kind === 'IMAGE' && !altText)).toHaveLength(1);
   });
 });

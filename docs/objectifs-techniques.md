@@ -23,7 +23,7 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place |
 | Journal d'audit des écritures et des connexions | En place |
 | Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place pour la connexion ; formulaire de contact à faire, lot 4 |
-| Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | À faire, lot 3 |
+| Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | En place (médiathèque) : JPEG, PNG, WebP et PDF reconnus à leurs premiers octets, 10 Mo au plus ; images réencodées sans métadonnées. Un PDF garde ses propriétés |
 | `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | En place : audit à chaque pull request, mises à jour proposées par Dependabot sur `dev-j` |
 | Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | En place, conteneurs vérifiés sur dev-j, restauration essayée en local ; copie des sauvegardes hors du serveur à faire avec la production |
 | Fichier `security.txt` et procédure de signalement | À faire, lot 7 |

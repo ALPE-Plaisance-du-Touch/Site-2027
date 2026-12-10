@@ -85,6 +85,7 @@ export const AUDIT_OBJECTS = new Map([
   ['SCHOOL', 'Établissement'],
   ['GUARDIAN', 'Personne'],
   ['MANDATE', 'Mandat'],
+  ['MEDIA', 'Fichier'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([

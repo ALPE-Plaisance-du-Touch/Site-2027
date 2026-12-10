@@ -30,6 +30,11 @@ const bureauAndAdmin = (status: number) => ({
   admin: status,
 });
 const bureauAndTokens = (status: number) => ({ ...bureauAndAdmin(status), token: status });
+const editorsOnly = (status: number) => ({
+  ...REFUSED_TO_ALL_BUT_ADMIN,
+  editor: status,
+  admin: status,
+});
 // 404: whoever passes the access rule learns that there is nothing at this address.
 const EDITORS_AND_TOKENS = {
   anonymous: 401,
@@ -89,6 +94,12 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/mandates/unknown/end', {}, bureauAndAdmin(404)],
   ['POST /api/mandates/renew', { payload: {} }, bureauAndAdmin(400)],
   ['DELETE /api/mandates/unknown', {}, bureauAndAdmin(404)],
+  // No scope yet: how a program sends a file is settled with the content import.
+  ['GET /api/media', {}, editorsOnly(200)],
+  ['GET /api/media/unknown', {}, editorsOnly(404)],
+  ['POST /api/media', { payload: {} }, editorsOnly(400)],
+  ['PATCH /api/media/unknown', { payload: {} }, editorsOnly(400)],
+  ['DELETE /api/media/unknown', {}, editorsOnly(404)],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',
@@ -105,6 +116,9 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/sign-in/magic-link',
   'GET /api/auth/magic-link/verify',
   'POST /api/auth/sign-out',
+  // Files are fetched by their identifier, which only a content that shows them gives away.
+  'GET /api/media/{id}/file',
+  'GET /api/media/{id}/{width}',
 ];
 
 describe('access rules', () => {

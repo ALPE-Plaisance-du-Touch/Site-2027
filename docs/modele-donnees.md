@@ -131,6 +131,16 @@ Tout contenu éditorial a un état (brouillon ou publié), une date de publicati
 
 Les images sont réencodées et leurs métadonnées retirées à l'arrivée.
 
+Décidé le 10 décembre 2026 :
+
+- **Fichiers acceptés** : images JPEG, PNG et WebP, et documents PDF, reconnus à leurs premiers octets et non à leur nom ; 10 Mo au plus.
+- **Images** : l'orientation de la prise de vue est appliquée, puis toutes les métadonnées sont retirées (lieu, appareil, profil de couleur). Largeur ramenée à 2 400 px au plus, et copies WebP de 480, 960 et 1 600 px quand l'image est plus large.
+- **PDF** : gardé tel quel. Ses propriétés (auteur, logiciel) restent, l'écran le signale à l'envoi.
+- **Stockage** : dans la base, avec les copies, pour qu'une seule sauvegarde contienne tout. Un fichier ne change jamais : le remplacer, c'est en choisir un autre.
+- **Accord des personnes reconnaissables** : une case par fichier.
+- **Fichier utilisé** : chaque contenu note, à chaque enregistrement, les fichiers qu'il montre ou propose. Un fichier utilisé ne se supprime pas.
+- **Accès** : chacun peut lire un fichier par son identifiant, que seul un contenu qui le montre révèle. La médiathèque elle-même est réservée aux éditeurs et aux admins techniques.
+
 ### Page
 
 Les pages de fond : présentation, informations pratiques, pages légales.
