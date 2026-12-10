@@ -35,6 +35,7 @@ const editorsOnly = (status: number) => ({
   editor: status,
   admin: status,
 });
+const editorsAndTokens = (status: number) => ({ ...editorsOnly(status), token: status });
 // 404: whoever passes the access rule learns that there is nothing at this address.
 const EDITORS_AND_TOKENS = {
   anonymous: 401,
@@ -100,6 +101,22 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/media', { payload: {} }, editorsOnly(400)],
   ['PATCH /api/media/unknown', { payload: {} }, editorsOnly(400)],
   ['DELETE /api/media/unknown', {}, editorsOnly(404)],
+  ['GET /api/pages', {}, editorsAndTokens(200)],
+  ['GET /api/pages/unknown', {}, editorsAndTokens(404)],
+  ['POST /api/pages', { payload: {} }, editorsAndTokens(400)],
+  ['PATCH /api/pages/unknown', { payload: {} }, editorsAndTokens(400)],
+  ['POST /api/pages/unknown/move', { payload: {} }, editorsAndTokens(400)],
+  ['POST /api/pages/unknown/publish', {}, editorsAndTokens(404)],
+  ['POST /api/pages/unknown/unpublish', {}, editorsAndTokens(404)],
+  ['DELETE /api/pages/unknown', {}, editorsAndTokens(404)],
+  ['GET /api/actions', {}, editorsAndTokens(200)],
+  ['GET /api/actions/unknown', {}, editorsAndTokens(404)],
+  ['POST /api/actions', { payload: {} }, editorsAndTokens(400)],
+  ['PATCH /api/actions/unknown', { payload: {} }, editorsAndTokens(400)],
+  ['POST /api/actions/unknown/move', { payload: {} }, editorsAndTokens(400)],
+  ['POST /api/actions/unknown/publish', {}, editorsAndTokens(404)],
+  ['POST /api/actions/unknown/unpublish', {}, editorsAndTokens(404)],
+  ['DELETE /api/actions/unknown', {}, editorsAndTokens(404)],
   // Tokens only: an empty message passes the access rule and is then refused as invalid.
   [
     'POST /api/mcp',

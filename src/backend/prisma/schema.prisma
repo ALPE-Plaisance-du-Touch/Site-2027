@@ -23,26 +23,30 @@ enum AccountOrigin {
 
 /// A person who can sign in. Model and field names follow better-auth.
 model User {
-  id            String        @id
-  name          String
-  email         String        @unique
-  emailVerified Boolean       @default(false)
-  image         String?
-  role          Role          @default(READER)
-  origin        AccountOrigin
-  disabledAt    DateTime?     @db.Timestamptz(3)
+  id             String          @id
+  name           String
+  email          String          @unique
+  emailVerified  Boolean         @default(false)
+  image          String?
+  role           Role            @default(READER)
+  origin         AccountOrigin
+  disabledAt     DateTime?       @db.Timestamptz(3)
   /// Creation or last reactivation: inactivity never counts from before.
-  activeSince   DateTime      @default(now()) @db.Timestamptz(3)
-  lastLoginAt   DateTime?     @db.Timestamptz(3)
-  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
-  sessions      Session[]
-  accounts      Account[]
-  apiTokens     ApiToken[]
+  activeSince    DateTime        @default(now()) @db.Timestamptz(3)
+  lastLoginAt    DateTime?       @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  sessions       Session[]
+  accounts       Account[]
+  apiTokens      ApiToken[]
   /// Who the account is, set by an administrator: it hands over the rights of the mandates.
-  guardianId    String?       @unique
-  guardian      Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
-  uploads       Media[]
+  guardianId     String?         @unique
+  guardian       Guardian?       @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  uploads        Media[]
+  pagesCreated   Page[]          @relation("pageCreatedBy")
+  pagesChanged   Page[]          @relation("pageUpdatedBy")
+  actionsCreated ContentAction[] @relation("actionCreatedBy")
+  actionsChanged ContentAction[] @relation("actionUpdatedBy")
 
   @@map("user")
 }
@@ -166,6 +170,10 @@ model School {
   headName       String?
   hours          String?
   size           String?
+  /// A file of the library, kept from deletion by its use.
+  photoId        String?
+  /// Rich content, from the closed list of blocks.
+  information    Json?
   createdAt      DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
 
@@ -335,4 +343,72 @@ model MediaUse {
   @@id([mediaId, contentKind, contentId])
   @@index([contentKind, contentId])
   @@map("media_use")
+}
+
+/// Draft until published. A published content with a future date is scheduled.
+enum PublicationState {
+  DRAFT
+  PUBLISHED
+}
+
+/// A background page: presentation, practical information, legal pages.
+model Page {
+  id             String           @id @default(uuid())
+  title          String
+  /// Unique among its sisters; the address chains the slugs of its ancestors.
+  slug           String
+  parentId       String?
+  parent         Page?            @relation("pageTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       Page[]           @relation("pageTree")
+  /// Order among its sisters.
+  position       Int
+  lead           String?
+  /// Rich content, from the closed list of blocks.
+  body           Json
+  seoDescription String?
+  /// A file of the library, kept from deletion by its use.
+  shareImageId   String?
+  state          PublicationState @default(DRAFT)
+  publishedAt    DateTime?        @db.Timestamptz(3)
+  createdById    String?
+  createdBy      User?            @relation("pageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById    String?
+  updatedBy      User?            @relation("pageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([parentId, position])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("page")
+}
+
+/// A recurring activity of the association: a page now, a commission and a category later.
+model ContentAction {
+  id            String           @id @default(uuid())
+  name          String
+  slug          String           @unique
+  /// One sentence, for its card.
+  summary       String
+  /// A file of the library, kept from deletion by its use.
+  imageId       String?
+  position      Int
+  /// Rich content, from the closed list of blocks.
+  body          Json
+  /// Up to four { value, label, subLabel }, shown as a band.
+  keyFigures    Json             @default("[]")
+  contactEmails String[]         @default([])
+  state         PublicationState @default(DRAFT)
+  publishedAt   DateTime?        @db.Timestamptz(3)
+  createdById   String?
+  createdBy     User?            @relation("actionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById   String?
+  updatedBy     User?            @relation("actionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([position])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("action")
 }

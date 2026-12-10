@@ -123,6 +123,13 @@ Un mandat est **en vigueur** pendant son année scolaire, tant qu'il n'a pas pri
 
 Tout contenu éditorial a un état (brouillon ou publié), une date de publication, un auteur et une date de dernière modification. L'auteur n'est pas affiché sur le site public : aujourd'hui, c'est une adresse e-mail qui apparaît sous les articles.
 
+Décidé le 10 décembre 2026, pour les pages, les actions, les actualités et les événements :
+
+- **Publication** : un contenu publié avec une date à venir est **programmé** ; il paraît à cette date. Repasser en brouillon efface la date.
+- **Texte alternatif** : un contenu ne se publie pas tant qu'il montre une image sans texte alternatif dans la médiathèque, image de carte ou de partage comprise, sauf si le bloc image y est marqué décoratif. Un contenu publié reste soumis à cette règle à chaque enregistrement ; un brouillon, non.
+- **Contenu riche** : JSON contrôlé par le serveur contre la liste fermée des blocs ; le Markdown est accepté et converti.
+- **Journal** : une ligne par écriture, qui nomme les champs changés sans reprendre les textes.
+
 ### Média
 
 - fichier, type, dimensions, poids
@@ -145,7 +152,7 @@ Décidé le 10 décembre 2026 :
 
 Les pages de fond : présentation, informations pratiques, pages légales.
 
-- titre, adresse, page parente, ordre parmi ses sœurs
+- titre, adresse (unique parmi ses sœurs), page parente, ordre parmi ses sœurs, chapeau
 - contenu riche, description pour les moteurs de recherche et le partage, image de partage
 
 ### Action
@@ -153,7 +160,7 @@ Les pages de fond : présentation, informations pratiques, pages légales.
 Bourse, forum des métiers, représentation des parents, commission cantine, actions éco-citoyennes : un type de données à part. Une action est à la fois une **page**, une **commission** et une **catégorie**.
 
 - nom, adresse, résumé d'une phrase, image, ordre
-- **page descriptive** en contenu riche, avec ses chiffres clés (valeur + libellé) affichés en bandeau
+- **page descriptive** en contenu riche, avec ses chiffres clés (valeur, libellé et sous-libellé facultatif ; quatre au plus) affichés en bandeau
 - **membres de la commission** : des responsables, chacun avec son rôle dans l'action — **responsable** (un ou plusieurs), responsable adjoint ou membre. Ce rôle se saisit ici et nulle part ailleurs : la page « L'équipe » le lit sur l'action.
 - **adresses de contact** : une ou plusieurs adresses e-mail, saisies séparées par des points-virgules
 - **catégorie** : l'action sert de catégorie pour les actualités, les événements et le formulaire de contact
