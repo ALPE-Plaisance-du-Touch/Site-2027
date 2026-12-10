@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import { writeAccounts } from '../accounts/accounts.js';
 import type { AuditEntry, AuditRecorder } from '../audit/audit.js';
 import { loadConfig, type AppConfig } from '../config.js';
@@ -10,6 +11,7 @@ import type {
   Role,
   SchoolType,
 } from '../generated/prisma/client.js';
+import { cleanFile, storeFile, updateTexts } from '../content/media.js';
 import { writeMandates } from '../reference/guardians.js';
 import { currentFirstYear } from '../reference/school-years.js';
 import { runSeed } from './run.js';
@@ -127,6 +129,79 @@ async function recordCreations(
   return created.length;
 }
 
+/** Plain images and a one-page PDF: enough to try the library without anyone's photo. */
+const DEMO_FILES: {
+  id: string;
+  fileName: string;
+  make: () => Promise<Buffer>;
+  altText?: string;
+  caption?: string;
+}[] = [
+  {
+    id: 'demo-media-cour',
+    fileName: 'cour-de-recreation.jpg',
+    make: () => plainImage(1800, 1200, '#1f5aa0', 'jpeg'),
+    altText: 'Une cour d’école vide, sous un ciel bleu',
+    caption: 'Image de démonstration',
+  },
+  {
+    id: 'demo-media-bourse',
+    fileName: 'bourse-aux-vetements.jpg',
+    make: () => plainImage(1600, 900, '#e5a12b', 'jpeg'),
+    altText: 'Des portants de vêtements alignés dans une salle',
+  },
+  {
+    id: 'demo-media-affiche',
+    fileName: 'affiche-forum.png',
+    make: () => plainImage(800, 1100, '#3f8f5a', 'png'),
+  },
+  { id: 'demo-media-programme', fileName: 'programme-forum.pdf', make: async () => demoPdf() },
+];
+
+function plainImage(width: number, height: number, colour: string, format: 'jpeg' | 'png') {
+  const image = sharp({ create: { width, height, channels: 3, background: colour } });
+  return (format === 'jpeg' ? image.jpeg() : image.png()).toBuffer();
+}
+
+/** One empty A4 page. */
+function demoPdf(): Buffer {
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets = objects.map((object, index) => {
+    const offset = body.length;
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  body += offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('');
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+}
+
+/** Adds the demonstration files that are missing, and leaves the others as they are. */
+export async function seedDemoMedia(db: Database, config: AppConfig): Promise<number> {
+  refuseUnlessAsked(config);
+  const existing = await db.media.findMany({
+    where: { id: { in: DEMO_FILES.map(({ id }) => id) } },
+    select: { id: true },
+  });
+  let count = 0;
+  for (const { id, fileName, make, altText, caption } of DEMO_FILES) {
+    if (existing.some((media) => media.id === id)) continue;
+    await storeFile(db, SYSTEM, fileName, await cleanFile(await make()), id);
+    if (altText || caption) {
+      await updateTexts(db, SYSTEM, id, { altText: altText ?? null, caption: caption ?? null });
+    }
+    count += 1;
+  }
+  return count;
+}
+
 /** Creates the demonstration accounts that are missing, and leaves the others as they are. */
 export async function seedDemoAccounts(db: Database, config: AppConfig): Promise<number> {
   refuseUnlessAsked(config);
@@ -236,6 +311,7 @@ if (import.meta.main) {
     // People first: an account is linked to one of them.
     const reference = await seedDemoReference(db, config);
     const accounts = await seedDemoAccounts(db, config);
-    return `Demonstration data created: ${accounts} accounts, ${reference} other records.`;
+    const files = await seedDemoMedia(db, config);
+    return `Demonstration data created: ${accounts} accounts, ${files} files, ${reference} other records.`;
   });
 }

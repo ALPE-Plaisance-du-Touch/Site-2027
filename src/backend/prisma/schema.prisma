@@ -42,6 +42,7 @@ model User {
   /// Who the account is, set by an administrator: it hands over the rights of the mandates.
   guardianId    String?       @unique
   guardian      Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  uploads       Media[]
 
   @@map("user")
 }
@@ -264,4 +265,74 @@ model AuditLog {
   @@index([authorId])
   @@index([objectType, objectId])
   @@map("audit_log")
+}
+
+enum MediaKind {
+  IMAGE
+  DOCUMENT
+}
+
+/// A file of the library. An image is re-encoded without metadata on arrival; a PDF is kept as
+/// sent. The bytes stay in the database, so that one backup holds everything.
+model Media {
+  id            String         @id @default(uuid())
+  kind          MediaKind
+  /// As sent, without its folders. May name someone: never written to the audit log.
+  fileName      String
+  contentType   String
+  /// In bytes, of what is stored.
+  size          Int
+  width         Int?
+  height        Int?
+  /// Required to publish a content that shows the image, unless it is decorative there.
+  altText       String?
+  caption       String?
+  credit        String?
+  /// The people who can be recognised agreed to be shown.
+  peopleConsent Boolean        @default(false)
+  uploadedById  String?
+  uploadedBy    User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  data          Bytes
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  versions      MediaVersion[]
+  uses          MediaUse[]
+
+  @@index([createdAt])
+  @@index([uploadedById])
+  @@map("media")
+}
+
+/// A smaller WebP copy of an image, made once at upload.
+model MediaVersion {
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  width   Int
+  height  Int
+  size    Int
+  data    Bytes
+
+  @@id([mediaId, width])
+  @@map("media_version")
+}
+
+enum ContentKind {
+  PAGE
+  ACTION
+  NEWS
+  EVENT
+  SCHOOL
+}
+
+/// A file that a content shows or offers, replaced at each save of that content. A file in use
+/// cannot be deleted.
+model MediaUse {
+  mediaId     String
+  media       Media       @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  contentKind ContentKind
+  contentId   String
+
+  @@id([mediaId, contentKind, contentId])
+  @@index([contentKind, contentId])
+  @@map("media_use")
 }

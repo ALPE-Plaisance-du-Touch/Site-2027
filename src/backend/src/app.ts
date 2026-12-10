@@ -19,6 +19,7 @@ import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
 import { mandateRoutes } from './routes/mandates.js';
 import { mcpRoutes } from './routes/mcp.js';
+import { mediaRoutes } from './routes/media.js';
 import { schoolYearRoutes } from './routes/school-years.js';
 import { schoolRoutes } from './routes/schools.js';
 import { sessionRoutes } from './routes/session.js';
@@ -133,6 +134,7 @@ export async function buildApp(
   await app.register(schoolRoutes, { prefix: '/api/schools' });
   await app.register(guardianRoutes, { prefix: '/api/guardians' });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
+  await app.register(mediaRoutes, { prefix: '/api/media' });
   await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>
