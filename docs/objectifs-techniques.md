@@ -17,7 +17,7 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Configuration validée au démarrage, secrets fournis par l'environnement, jamais dans le dépôt ni dans les journaux | En place (backend) |
 | Erreurs internes journalisées, jamais renvoyées au client | En place (backend) |
 | Limite de débit globale, taille des requêtes bornée | En place (backend) |
-| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche à faire, lot 3 |
+| Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche en place : JSON contrôlé contre une liste fermée de blocs, de marques et de liens (https, mailto, chemins du site), Markdown converti sur le serveur, HTML gardé en texte brut |
 | Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | En place |
 | Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | En place |
 | Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place |
