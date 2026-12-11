@@ -184,12 +184,22 @@ describe('media library', () => {
 
   it('cannot be deleted while a content uses them', async () => {
     const { id } = await uploaded('sortie.png', await smallPng());
-    await context.app.db.mediaUse.create({
-      data: { mediaId: id, contentKind: 'NEWS', contentId: 'article' },
+    await context.app.db.news.create({ data: { id: 'article', title: 'La sortie', slug: 'sortie', body: {} } });
+    await context.app.db.mediaUse.createMany({
+      data: [
+        { mediaId: id, contentKind: 'NEWS', contentId: 'article' },
+        { mediaId: id, contentKind: 'PAGE', contentId: 'gone' },
+      ],
     });
 
+    // Named for the editor; a use whose content is gone has no title.
     const detail = await call(context, editor, { url: `${URL}/${id}` });
-    expect(detail.json()).toMatchObject({ uses: [{ kind: 'NEWS', id: 'article' }] });
+    expect(detail.json()).toMatchObject({
+      uses: [
+        { kind: 'PAGE', id: 'gone', title: null },
+        { kind: 'NEWS', id: 'article', title: 'La sortie' },
+      ],
+    });
 
     const refused = await call(context, editor, { method: 'DELETE', url: `${URL}/${id}` });
     expect(refused.statusCode).toBe(409);

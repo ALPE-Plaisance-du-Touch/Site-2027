@@ -120,7 +120,7 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       const ids = entries.flatMap(({ authorId, objectId }) =>
         authorId ? [authorId, objectId] : [objectId],
       );
-      const [accounts, tokens, schoolYears, schools, mandates, guardians] = await Promise.all([
+      const [accounts, tokens, schoolYears, schools, mandates, guardians, files] = await Promise.all([
         app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
         app.db.apiToken.findMany({
           where: { id: { in: ids } },
@@ -145,6 +145,10 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
               where: { id: { in: ids } },
               select: { id: true, firstName: true, lastName: true },
             }),
+        // Nor the media library.
+        request.apiToken
+          ? []
+          : app.db.media.findMany({ where: { id: { in: ids } }, select: { id: true, fileName: true } }),
       ]);
       const nameById = new Map([
         ...accounts.map(({ id, name }) => [id, name] as const),
@@ -153,6 +157,7 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
         ...schools.map(({ id, shortName }) => [id, shortName] as const),
         ...mandates.map((mandate) => [mandate.id, labelOfMandate(mandate)] as const),
         ...guardians.map(({ id, firstName, lastName }) => [id, `${firstName} ${lastName}`] as const),
+        ...files.map(({ id, fileName }) => [id, fileName] as const),
       ]);
 
       const items = entries.map((entry) => ({

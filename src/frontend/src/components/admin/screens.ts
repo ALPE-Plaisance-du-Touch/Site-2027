@@ -17,6 +17,11 @@ const GROUPS: (NavGroup & { access: Access })[] = [
         label: 'Établissements',
         description: 'Tenir à jour les écoles, collèges et lycées et leurs coordonnées.',
       },
+      {
+        href: '/admin/mediatheque',
+        label: 'Médiathèque',
+        description: 'Ajouter les images et les documents, et décrire chaque image.',
+      },
     ],
   },
   {

@@ -27,6 +27,9 @@ const DONE = new Map([
   ['personne-modifiee', 'Personne enregistrée'],
   ['personne-supprimee', 'Personne supprimée'],
   ['compte-lie', 'Lien avec la personne enregistré'],
+  ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
+  ['fichier-modifie', 'Fichier enregistré'],
+  ['fichier-supprime', 'Fichier supprimé'],
 ]);
 
 const FAILED = new Map([
@@ -70,6 +73,13 @@ const FAILED = new Map([
     {
       title: 'Suppression impossible : des établissements ou des mandats s’y rattachent',
       text: 'Rendez-le plutôt inactif : il ne sera plus proposé, et son historique reste. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'media_in_use',
+    {
+      title: 'Suppression impossible : un contenu utilise ce fichier',
+      text: 'Retirez-le d’abord de ce contenu. Rien n’a été modifié.',
     },
   ],
 ]);

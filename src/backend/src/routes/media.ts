@@ -13,8 +13,9 @@ import {
   type MediaRecord,
   type MediaTexts,
 } from '../content/media.js';
+import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
-import type { MediaKind, Prisma } from '../generated/prisma/client.js';
+import type { ContentKind, MediaKind, Prisma } from '../generated/prisma/client.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageWindow, type PageQuery } from './pagination.js';
 
@@ -84,11 +85,12 @@ const detailSchema = {
       description: 'The contents that show or offer this file',
       items: {
         type: 'object',
-        required: ['kind', 'id'],
+        required: ['kind', 'id', 'title'],
         additionalProperties: false,
         properties: {
           kind: { type: 'string', enum: ['PAGE', 'ACTION', 'NEWS', 'EVENT', 'SCHOOL'] },
           id: { type: 'string' },
+          title: { type: ['string', 'null'], description: 'Null if it no longer exists' },
         },
       },
     },
@@ -150,6 +152,30 @@ function sendFile(
     void reply.header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(download)}`);
   }
   return reply.send(Buffer.from(file.data));
+}
+
+/** The title of each content that uses a file, as its editors know it. */
+async function titlesOf(
+  db: Database,
+  uses: { contentKind: ContentKind; contentId: string }[],
+): Promise<Map<string, string>> {
+  const idsOf = (kind: ContentKind) =>
+    uses.filter(({ contentKind }) => contentKind === kind).map(({ contentId }) => contentId);
+  const where = (kind: ContentKind) => ({ where: { id: { in: idsOf(kind) } } });
+  const [pages, actions, news, events, schools] = await Promise.all([
+    db.page.findMany({ ...where('PAGE'), select: { id: true, title: true } }),
+    db.contentAction.findMany({ ...where('ACTION'), select: { id: true, name: true } }),
+    db.news.findMany({ ...where('NEWS'), select: { id: true, title: true } }),
+    db.event.findMany({ ...where('EVENT'), select: { id: true, title: true } }),
+    db.school.findMany({ ...where('SCHOOL'), select: { id: true, shortName: true } }),
+  ]);
+  return new Map([
+    ...pages.map(({ id, title }) => [`PAGE:${id}`, title] as const),
+    ...actions.map(({ id, name }) => [`ACTION:${id}`, name] as const),
+    ...news.map(({ id, title }) => [`NEWS:${id}`, title] as const),
+    ...events.map(({ id, title }) => [`EVENT:${id}`, title] as const),
+    ...schools.map(({ id, shortName }) => [`SCHOOL:${id}`, shortName] as const),
+  ]);
 }
 
 export async function mediaRoutes(app: FastifyInstance): Promise<void> {
@@ -241,7 +267,15 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
       });
       if (!media) throw new ApiError(404, 'not_found', 'File not found');
       const { uses, ...fields } = media;
-      return { ...fields, uses: uses.map(({ contentKind, contentId }) => ({ kind: contentKind, id: contentId })) };
+      const titles = await titlesOf(app.db, uses);
+      return {
+        ...fields,
+        uses: uses.map(({ contentKind, contentId }) => ({
+          kind: contentKind,
+          id: contentId,
+          title: titles.get(`${contentKind}:${contentId}`) ?? null,
+        })),
+      };
     },
   );
 
