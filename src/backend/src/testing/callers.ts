@@ -112,3 +112,22 @@ export function callWithToken({ app }: TestContext, token: string, request: Inje
     headers: { authorization: `Bearer ${token}`, ...request.headers },
   });
 }
+
+/** A file of the library, written straight to the database: its bytes do not matter here. */
+export function insertMedia(
+  { app }: TestContext,
+  id: string,
+  { kind = 'IMAGE', altText = null }: { kind?: 'IMAGE' | 'DOCUMENT'; altText?: string | null } = {},
+) {
+  return app.db.media.create({
+    data: {
+      id,
+      kind,
+      altText,
+      fileName: `${id}.${kind === 'IMAGE' ? 'png' : 'pdf'}`,
+      contentType: kind === 'IMAGE' ? 'image/png' : 'application/pdf',
+      size: 1,
+      data: new Uint8Array([1]),
+    },
+  });
+}

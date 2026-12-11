@@ -12,6 +12,8 @@ import {
   type SchoolInput,
   type SchoolRecord,
 } from '../reference/schools.js';
+import { richInput } from '../content/publication.js';
+import { mediaIdSchema, richInputSchema, richOutputSchema } from './content-schemas.js';
 import { errorResponseSchema } from './errors.js';
 import {
   pageQueryProperties,
@@ -84,6 +86,12 @@ const inputProperties = {
   headName: optionalText(MAX_LINE_LENGTH, 'Name of the head, shown to parents'),
   hours: optionalText(MAX_TEXT_LENGTH),
   size: optionalText(MAX_LINE_LENGTH, 'Like "5 classes"'),
+  photoId: { ...mediaIdSchema, description: 'An image of the library' },
+  information: {
+    // Null first: the string branch would otherwise take it, coerced to an empty text.
+    anyOf: [{ type: 'null' }, ...richInputSchema.anyOf],
+    description: 'Additional information: Tiptap JSON from the closed list of blocks, or Markdown',
+  },
 } as const;
 
 const schoolProperties = {
@@ -108,6 +116,8 @@ const schoolProperties = {
   headName: { type: ['string', 'null'] },
   hours: { type: ['string', 'null'] },
   size: { type: ['string', 'null'] },
+  photoId: { type: ['string', 'null'] },
+  information: { ...richOutputSchema, type: ['object', 'null'] },
 } as const;
 
 const schoolSchema = {
@@ -138,13 +148,23 @@ function present(school: SchoolRecord) {
   return fields;
 }
 
-function trimTexts<Input extends Partial<SchoolInput>>(input: Input): Input {
-  return Object.fromEntries(
-    Object.entries(input).map(([field, value]) => [
+type SchoolBody = Partial<Omit<SchoolInput, 'information'>> & { information?: unknown };
+
+/** Texts trimmed, additional information checked against the closed list of blocks. */
+function toInput<Body extends SchoolBody>(body: Body) {
+  const { information, ...fields } = body;
+  const trimmed = Object.fromEntries(
+    Object.entries(fields).map(([field, value]) => [
       field,
       typeof value === 'string' ? value.trim() : value,
     ]),
-  ) as Input;
+  ) as Omit<Body, 'information'>;
+  return {
+    ...trimmed,
+    ...(information !== undefined && {
+      information: information === null ? null : richInput(information),
+    }),
+  };
 }
 
 export async function schoolRoutes(app: FastifyInstance): Promise<void> {
@@ -213,7 +233,7 @@ export async function schoolRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  app.post<{ Body: NewSchool }>(
+  app.post<{ Body: SchoolBody & Pick<NewSchool, 'shortName' | 'fullName' | 'slug' | 'type' | 'town'> }>(
     '/',
     {
       config: WRITE,
@@ -235,12 +255,12 @@ export async function schoolRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     async (request, reply) => {
-      const school = await createSchool(app.db, authorOf(request), trimTexts(request.body));
+      const school = await createSchool(app.db, authorOf(request), toInput(request.body));
       return reply.code(201).send(present(school));
     },
   );
 
-  app.patch<WithId & { Body: Partial<SchoolInput> }>(
+  app.patch<WithId & { Body: SchoolBody }>(
     '/:id',
     {
       config: WRITE,
@@ -269,7 +289,7 @@ export async function schoolRoutes(app: FastifyInstance): Promise<void> {
           app.db,
           authorOf(request),
           request.params.id,
-          trimTexts(request.body),
+          toInput(request.body),
         ),
       ),
   );

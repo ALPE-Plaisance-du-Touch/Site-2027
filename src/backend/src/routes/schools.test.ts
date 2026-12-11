@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { call, insertAccount, signIn, startEmpty, type TestContext } from '../testing/callers.js';
+import {
+  call,
+  insertAccount,
+  insertMedia,
+  signIn,
+  startEmpty,
+  type TestContext,
+} from '../testing/callers.js';
 
 const URL = '/api/schools';
 
@@ -71,6 +78,8 @@ describe('schools', () => {
       website: null,
       headName: null,
       hours: null,
+      photoId: null,
+      information: null,
       size: null,
     });
     const read = await call(context, editor, { url: `${URL}/${created.id}` });
@@ -237,5 +246,38 @@ describe('schools', () => {
     expect((await remove(primary)).statusCode).toBe(204);
     expect((await remove(middle)).statusCode).toBe(204);
     expect((await snapshot()).schools).toEqual([]);
+  });
+  it('show a photo and additional information, recorded as uses of their files', async () => {
+    await insertMedia(context, 'facade', { altText: 'La façade du collège' });
+    await insertMedia(context, 'plan', { kind: 'DOCUMENT' });
+    const id = await idOf(MIDDLE);
+
+    const response = await change(id, {
+      photoId: 'facade',
+      information: '### Accès\n\nBus 32, arrêt Collège.\n\n[Le plan](/api/media/plan/file)',
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      photoId: 'facade',
+      information: {
+        type: 'doc',
+        content: [
+          { type: 'heading', attrs: { level: 3 } },
+          { type: 'paragraph' },
+          { type: 'document', attrs: { mediaId: 'plan', label: 'Le plan' } },
+        ],
+      },
+    });
+    const uses = await context.app.db.mediaUse.findMany({ where: { contentKind: 'SCHOOL' } });
+    expect(uses.map(({ mediaId }) => mediaId).sort()).toEqual(['facade', 'plan']);
+    const line = await context.app.db.auditLog.findFirst({ where: { action: 'UPDATE', objectId: id } });
+    expect(line?.summary).toBe('Établissement modifié : photo, informations complémentaires');
+
+    expect((await change(id, { photoId: 'plan' })).statusCode).toBe(400);
+    expect((await change(id, { information: '# Titre' })).statusCode).toBe(400);
+
+    const cleared = await change(id, { photoId: null, information: null });
+    expect(cleared.json()).toMatchObject({ photoId: null, information: null });
+    expect(await context.app.db.mediaUse.count()).toBe(0);
   });
 });

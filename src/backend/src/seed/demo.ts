@@ -11,7 +11,10 @@ import type {
   Role,
   SchoolType,
 } from '../generated/prisma/client.js';
+import { createAction, publishAction, type NewAction } from '../content/actions.js';
+import { markdownToRichContent } from '../content/markdown.js';
 import { cleanFile, storeFile, updateTexts } from '../content/media.js';
+import { createPage, publishPage, type NewPage } from '../content/pages.js';
 import { writeMandates } from '../reference/guardians.js';
 import { currentFirstYear } from '../reference/school-years.js';
 import { runSeed } from './run.js';
@@ -183,6 +186,98 @@ function demoPdf(): Buffer {
   return Buffer.from(body, 'latin1');
 }
 
+/** The actions of the current site, with invented texts. Their files come from `DEMO_FILES`. */
+const DEMO_ACTIONS: (NewAction & { publish: boolean })[] = [
+  {
+    name: 'Représentation des parents',
+    slug: 'representation-des-parents',
+    summary: 'Des parents élus portent la voix des familles aux conseils d’école et d’administration.',
+    publish: true,
+  },
+  {
+    name: 'Actions éco-citoyennes',
+    slug: 'actions-eco-citoyennes',
+    summary: 'Collectes, ateliers et petits gestes pour des écoles plus sobres.',
+    publish: true,
+  },
+  {
+    name: 'Bourse aux vêtements',
+    slug: 'bourse-aux-vetements',
+    summary: 'Deux fois par an, des vêtements d’enfants à petits prix, vendus par des familles.',
+    imageId: 'demo-media-bourse',
+    keyFigures: [
+      { value: '2', label: 'éditions par an' },
+      { value: '30', label: 'bénévoles', subLabel: 'texte de démonstration' },
+    ],
+    contactEmails: ['bourse@example.org'],
+    publish: true,
+  },
+  {
+    name: 'Forum des métiers et des formations',
+    slug: 'forum-des-metiers',
+    summary: 'Des professionnels présentent leur métier aux collégiens.',
+    // Its poster has no alt text yet: it stays a draft, to show the rule.
+    imageId: 'demo-media-affiche',
+    publish: false,
+  },
+  {
+    name: 'Commission cantine',
+    slug: 'commission-cantine',
+    summary: 'Des parents suivent les menus et la qualité des repas avec la commune.',
+    publish: true,
+  },
+];
+
+/** A small tree of background pages. Parents come before their children. */
+const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSlug?: string })[] = [
+  {
+    title: 'L’association',
+    slug: 'association',
+    body: [
+      '## Qui sommes-nous',
+      'Texte de démonstration.',
+      '![Une cour](/api/media/demo-media-cour/960)',
+    ].join('\n\n'),
+  },
+  {
+    title: 'Informations pratiques',
+    slug: 'informations-pratiques',
+    parentSlug: 'association',
+    body: '## Nous écrire\n\nTexte de démonstration, avec un [lien](https://example.org).',
+  },
+  {
+    title: 'Statuts',
+    slug: 'statuts',
+    parentSlug: 'association',
+    body: 'Texte de démonstration.\n\n[Le programme du forum](/api/media/demo-media-programme/file)',
+  },
+  { title: 'Mentions légales', slug: 'mentions-legales', body: 'Texte de démonstration.' },
+];
+
+/** Adds the demonstration actions and pages that are missing, after the files they show. */
+export async function seedDemoContent(db: Database, config: AppConfig): Promise<number> {
+  refuseUnlessAsked(config);
+  let count = 0;
+  const actions = await db.contentAction.findMany({ select: { slug: true } });
+  for (const { publish, ...input } of DEMO_ACTIONS) {
+    if (actions.some(({ slug }) => slug === input.slug)) continue;
+    const action = await createAction(db, SYSTEM, input);
+    if (publish) await publishAction(db, SYSTEM, action.id);
+    count += 1;
+  }
+  for (const { parentSlug, body, ...input } of DEMO_PAGES) {
+    const parent = parentSlug
+      ? await db.page.findFirst({ where: { slug: parentSlug, parentId: null } })
+      : null;
+    const parentId = parent?.id ?? null;
+    if (await db.page.findFirst({ where: { slug: input.slug, parentId } })) continue;
+    const page = await createPage(db, SYSTEM, { ...input, parentId, body: markdownToRichContent(body) });
+    await publishPage(db, SYSTEM, page.id);
+    count += 1;
+  }
+  return count;
+}
+
 /** Adds the demonstration files that are missing, and leaves the others as they are. */
 export async function seedDemoMedia(db: Database, config: AppConfig): Promise<number> {
   refuseUnlessAsked(config);
@@ -312,6 +407,7 @@ if (import.meta.main) {
     const reference = await seedDemoReference(db, config);
     const accounts = await seedDemoAccounts(db, config);
     const files = await seedDemoMedia(db, config);
-    return `Demonstration data created: ${accounts} accounts, ${files} files, ${reference} other records.`;
+    const content = await seedDemoContent(db, config);
+    return `Demonstration data created: ${accounts} accounts, ${files} files, ${content} contents, ${reference} other records.`;
   });
 }

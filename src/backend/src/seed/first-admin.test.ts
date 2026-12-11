@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, resetDatabase, testConfig } from '../testing/test-app.js';
 import { bureauInForce } from '../reference/in-force.js';
-import { seedDemoAccounts, seedDemoMedia, seedDemoReference } from './demo.js';
+import { seedDemoAccounts, seedDemoContent, seedDemoMedia, seedDemoReference } from './demo.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -92,5 +92,20 @@ describe('seeds', () => {
     const files = await app.db.media.findMany({ select: { kind: true, altText: true } });
     expect(files.filter(({ kind }) => kind === 'DOCUMENT')).toHaveLength(1);
     expect(files.filter(({ kind, altText }) => kind === 'IMAGE' && !altText)).toHaveLength(1);
+  });
+
+  it('adds the actions of the site and a tree of pages once, after their files', async () => {
+    const config = testConfig({ DEMO_DATA: 'true' });
+    await expect(seedDemoContent(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await seedDemoMedia(app.db, config);
+
+    expect(await seedDemoContent(app.db, config)).toBe(9);
+    expect(await seedDemoContent(app.db, config)).toBe(0);
+    const drafts = await app.db.contentAction.findMany({ where: { state: 'DRAFT' } });
+    // Its poster lacks alt text: the publication rule keeps it a draft.
+    expect(drafts.map(({ slug }) => slug)).toEqual(['forum-des-metiers']);
+    const children = await app.db.page.count({ where: { parent: { slug: 'association' } } });
+    expect(children).toBe(2);
+    expect(await app.db.mediaUse.count()).toBeGreaterThan(0);
   });
 });

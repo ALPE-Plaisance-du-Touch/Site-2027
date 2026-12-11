@@ -8,6 +8,8 @@ import {
 import { isStillReferenced, type Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import { Prisma, type SchoolType } from '../generated/prisma/client.js';
+import { checkContentFiles, recordUses, type ContentFiles } from '../content/publication.js';
+import type { RichContent } from '../content/rich-content.js';
 
 // Any constant, as long as nothing else locks with it.
 const SCHOOLS_LOCK = 2027_02;
@@ -38,6 +40,8 @@ const FIELDS = {
   headName: 'direction',
   hours: 'horaires',
   size: 'effectifs',
+  photoId: 'photo',
+  information: 'informations complémentaires',
 } as const;
 
 /** Values the log may keep. The others name someone, or are free text that could. */
@@ -50,6 +54,7 @@ const LOGGED_VALUES: ReadonlySet<string> = new Set<keyof SchoolInput>([
   'active',
   'attachedToId',
   'helloAssoLabel',
+  'photoId',
 ]);
 
 export const WITH_ATTACHMENT = {
@@ -73,6 +78,9 @@ export interface SchoolInput {
   headName: string | null;
   hours: string | null;
   size: string | null;
+  photoId: string | null;
+  /** Rich content, already checked. */
+  information: RichContent | null;
 }
 
 export type NewSchool = Partial<SchoolInput> &
@@ -81,6 +89,22 @@ export type NewSchool = Partial<SchoolInput> &
 /** The types a list of this type shows: a primary school is both a nursery and an elementary. */
 export function typesListedAs(type: SchoolType): SchoolType[] {
   return type === 'NURSERY' || type === 'ELEMENTARY' ? [type, 'PRIMARY'] : [type];
+}
+
+const filesOf = ({ photoId, information }: Pick<SchoolInput, 'photoId' | 'information'>): ContentFiles => ({
+  contents: information ? [information] : [],
+  images: { photoId },
+});
+
+/** The information to write, if it is given. */
+function dataOf<Input extends { information?: RichContent | null }>(input: Input) {
+  const { information, ...fields } = input;
+  if (information === undefined) return fields;
+  return {
+    ...fields,
+    information:
+      information === null ? Prisma.DbNull : (information as unknown as Prisma.InputJsonValue),
+  };
 }
 
 /** One write at a time: an attachment depends on the type of two schools. */
@@ -140,7 +164,13 @@ export function createSchool(
     const { attachedToId = null, helloAssoLabel = null } = input;
     await refuseWrongAttachment(tx, { type: input.type, attachedToId });
     await refuseIfTaken(tx, { slug: input.slug, helloAssoLabel });
-    const school = await tx.school.create({ data: input, include: WITH_ATTACHMENT });
+    const files = filesOf({ photoId: input.photoId ?? null, information: input.information ?? null });
+    await checkContentFiles(tx, files);
+    const school = await tx.school.create({
+      data: dataOf(input),
+      include: WITH_ATTACHMENT,
+    });
+    await recordUses(tx, 'SCHOOL', school.id, files);
     await audit.record({
       action: 'CREATE',
       objectType: 'SCHOOL',
@@ -159,9 +189,12 @@ export function updateSchool(
 ): Promise<SchoolRecord> {
   return writeSchools(db, author, async (tx, audit) => {
     const before = await findSchool(tx, id);
-    const after = { ...before, ...input };
-    const changed = (Object.keys(FIELDS) as (keyof SchoolInput)[]).filter(
-      (field) => after[field] !== before[field],
+    const current = { ...before, information: before.information as unknown as RichContent | null };
+    const after = { ...current, ...input };
+    const changed = (Object.keys(FIELDS) as (keyof SchoolInput)[]).filter((field) =>
+      field === 'information'
+        ? JSON.stringify(after.information) !== JSON.stringify(current.information)
+        : after[field] !== current[field],
     );
     if (changed.length === 0) {
       audit.nothingToRecord();
@@ -177,13 +210,16 @@ export function updateSchool(
       );
     }
     await refuseIfTaken(tx, after, id);
+    const files = filesOf(after);
+    await checkContentFiles(tx, files);
 
     const school = await tx.school.update({
       where: { id },
-      data: input,
+      data: dataOf(input),
       include: WITH_ATTACHMENT,
     });
-    const textOf = (value: string | boolean | null) => (value === null ? null : String(value));
+    await recordUses(tx, 'SCHOOL', id, files);
+    const textOf = (value: unknown) => (value === null ? null : String(value));
     await audit.record({
       action: 'UPDATE',
       objectType: 'SCHOOL',
@@ -192,7 +228,7 @@ export function updateSchool(
       changes: changed.map(
         (field): AuditChange =>
           LOGGED_VALUES.has(field)
-            ? { field, from: textOf(before[field]), to: textOf(after[field]) }
+            ? { field, from: textOf(current[field]), to: textOf(after[field]) }
             : { field },
       ),
     });
@@ -208,6 +244,7 @@ export async function deleteSchool(
 ): Promise<void> {
   await writeSchools(db, author, async (tx, audit) => {
     const { shortName } = await findSchool(tx, id);
+    await tx.mediaUse.deleteMany({ where: { contentKind: 'SCHOOL', contentId: id } });
     await tx.school.delete({ where: { id } });
     await audit.record({
       action: 'DELETE',

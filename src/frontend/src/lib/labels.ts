@@ -62,6 +62,8 @@ export const BODIES = new Map([
 export const SCOPES = new Map([
   ['accounts:read', 'Lire les comptes'],
   ['audit:read', 'Lire le journal d’audit'],
+  ['content:read', 'Lire les contenus du site'],
+  ['content:write', 'Modifier les contenus du site'],
   ['reference:read', 'Lire les années scolaires et les établissements'],
   ['reference:write', 'Modifier les années scolaires et les établissements'],
 ]);
@@ -86,6 +88,8 @@ export const AUDIT_OBJECTS = new Map([
   ['GUARDIAN', 'Personne'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
+  ['PAGE', 'Page'],
+  ['ACTION', 'Action'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([

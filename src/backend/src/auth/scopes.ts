@@ -5,6 +5,8 @@
 export const SCOPES = [
   'accounts:read',
   'audit:read',
+  'content:read',
+  'content:write',
   'reference:read',
   'reference:write',
 ] as const;
