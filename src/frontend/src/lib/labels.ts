@@ -103,6 +103,19 @@ export const CONTENT_KINDS = new Map([
   ['SCHOOL', 'Établissement'],
 ]);
 
+export const EVENT_TYPES = new Map([
+  ['GENERAL_MEETING', 'Assemblée générale'],
+  ['MEETING', 'Réunion'],
+  ['CAREERS_FORUM', 'Forum des métiers'],
+  ['CLOTHES_SALE', 'Bourse aux vêtements'],
+  ['OTHER', 'Autre'],
+]);
+
+export const VISIBILITIES = new Map([
+  ['PUBLIC', 'Public : dans l’agenda du site'],
+  ['INTERNAL', 'Interne : dans l’administration seulement'],
+]);
+
 export const AUDIT_AUTHORS = new Map([
   ['ACCOUNT', 'Un compte'],
   ['TOKEN', 'Un jeton d’API'],
@@ -135,6 +148,20 @@ export const FIELDS = new Map([
   ['caption', 'Légende'],
   ['credit', 'Crédit'],
   ['peopleConsent', 'Accord des personnes'],
+  ['title', 'Titre'],
+  ['startsAt', 'Début'],
+  ['endsAt', 'Fin'],
+  ['allDay', 'Journée entière'],
+  ['visibility', 'Visibilité'],
+  ['placeId', 'Lieu'],
+  ['actionId', 'Catégorie'],
+  ['imageId', 'Image'],
+  ['coverImageId', 'Image à la une'],
+  ['shareImageId', 'Image de partage'],
+  ['photoId', 'Photo'],
+  ['parentId', 'Page parente'],
+  ['externalUrl', 'Lien externe'],
+  ['publishedAt', 'Date de publication'],
   ['guardianId', 'Personne'],
   ['function', 'Fonction'],
   ['body', 'Instance'],
@@ -157,7 +184,10 @@ const ACTIVE = new Map([
 /** How the values of each field read, where they are codes rather than text. */
 export const VALUES_OF_FIELD = new Map([
   ['role', ROLES],
-  ['type', SCHOOL_TYPES],
+  // School and event types never share a value.
+  ['type', new Map([...SCHOOL_TYPES, ...EVENT_TYPES])],
+  ['visibility', new Map([['PUBLIC', 'Public'], ['INTERNAL', 'Interne']])],
+  ['allDay', BOOLEANS],
   ['active', ACTIVE],
   ['function', FUNCTIONS],
   ['body', BODIES],

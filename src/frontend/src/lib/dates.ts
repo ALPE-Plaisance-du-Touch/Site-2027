@@ -61,3 +61,35 @@ const LOCAL_PARTS = new Intl.DateTimeFormat('sv-SE', {
 export function parisLocal(instant: string): string {
   return LOCAL_PARTS.format(new Date(instant)).replace(' ', 'T');
 }
+
+const TIME_OF_DAY = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: TIME_ZONE });
+
+/**
+ * When an event takes place, as people say it: « 14 mars 2027 », « 14 mars 2027 au 15 mars 2027 »,
+ * « 14 mars 2027 à 20:00 – 22:00 ». Days of an all-day event are read as they are, in Paris.
+ */
+export function formatEventDates({
+  allDay,
+  startsAt,
+  endsAt,
+}: {
+  allDay: boolean;
+  startsAt: string;
+  endsAt: string | null;
+}): string {
+  if (allDay) {
+    const first = formatDay(`${startsAt}T12:00:00Z`);
+    return endsAt && endsAt !== startsAt ? `${first} au ${formatDay(`${endsAt}T12:00:00Z`)}` : first;
+  }
+  const start = formatMoment(startsAt);
+  if (!endsAt) return start;
+  const sameDay = parisLocal(startsAt).slice(0, 10) === parisLocal(endsAt).slice(0, 10);
+  return sameDay ? `${start} – ${TIME_OF_DAY.format(new Date(endsAt))}` : `${start} au ${formatMoment(endsAt)}`;
+}
+
+/** The school year in progress, as « 2026-2027 »: it starts in September, in Paris. */
+export function currentSchoolYear(now = new Date()): string {
+  const [year = 0, month = 0] = parisLocal(now.toISOString()).split('-').map(Number);
+  const first = month >= 9 ? year : year - 1;
+  return `${first}-${first + 1}`;
+}

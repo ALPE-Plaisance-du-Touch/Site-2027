@@ -72,6 +72,8 @@ export interface School {
   headName: string | null;
   hours: string | null;
   size: string | null;
+  photoId: string | null;
+  information: RichContent | null;
 }
 
 export type GoverningBody = 'BUREAU' | 'BOARD';
@@ -186,6 +188,50 @@ export interface ContentAction extends Publication {
   body?: RichContent;
   keyFigures?: KeyFigure[];
   contactEmails?: string[];
+}
+
+export interface News extends Publication {
+  id: string;
+  title: string;
+  slug: string;
+  lead: string | null;
+  coverImageId: string | null;
+  actions: { id: string; name: string; slug: string }[];
+  schools: { id: string; shortName: string; slug: string }[];
+  body?: RichContent;
+}
+
+export type NewsCounts = Record<'ALL' | PublicationStatus, number>;
+
+export interface Place {
+  id: string;
+  name: string;
+  postalAddress: string;
+  /** Events there, past ones included. */
+  events: number;
+}
+
+export type EventType = 'GENERAL_MEETING' | 'MEETING' | 'CAREERS_FORUM' | 'CLOTHES_SALE' | 'OTHER';
+export type EventVisibility = 'PUBLIC' | 'INTERNAL';
+
+export interface AgendaEvent extends Publication {
+  id: string;
+  title: string;
+  slug: string;
+  allDay: boolean;
+  /** A day like 2027-03-14 when all day, an instant otherwise. */
+  startsAt: string;
+  /** The last day when all day, an instant otherwise. */
+  endsAt: string | null;
+  schoolYear: string;
+  type: EventType;
+  place: { id: string; name: string; postalAddress: string } | null;
+  action: { id: string; name: string; slug: string } | null;
+  imageId: string | null;
+  visibility: EventVisibility;
+  statusNote: string | null;
+  externalUrl: string | null;
+  body?: RichContent;
 }
 
 export interface Page<Item> {

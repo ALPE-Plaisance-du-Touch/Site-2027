@@ -56,6 +56,9 @@ const RECORDS = new Map([
   ['MEDIA', '/admin/mediatheque'],
   ['PAGE', '/admin/pages'],
   ['ACTION', '/admin/actions'],
+  ['NEWS', '/admin/actualites'],
+  ['EVENT', '/admin/agenda'],
+  ['PLACE', '/admin/agenda/lieux'],
 ]);
 
 function ChangedObject({ object }: Pick<AuditLine, 'object'>) {

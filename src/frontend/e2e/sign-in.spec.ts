@@ -19,7 +19,8 @@ for (const javaScriptEnabled of [true, false]) {
       await page.goto(link);
       await page.getByRole('button', { name: 'Me connecter' }).click();
       await expect(page).toHaveURL(/\/admin$/);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bonjour Essai');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tableau de bord');
+      await expect(page.getByText(/^Bonjour Essai\. Année scolaire /)).toBeVisible();
 
       await unfoldMenu(page);
       await page.getByRole('button', { name: 'Se déconnecter' }).click();

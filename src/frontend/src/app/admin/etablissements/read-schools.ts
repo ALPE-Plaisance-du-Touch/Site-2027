@@ -45,5 +45,7 @@ export function formValuesOf(school: School): SchoolFormState['values'] {
     website: text(school.website),
     hours: text(school.hours),
     size: text(school.size),
+    photoId: text(school.photoId),
+    bodyMarkdown: '',
   };
 }

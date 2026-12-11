@@ -50,6 +50,14 @@ const ADMIN_PAGES = [
   '/admin/pages/nouvelle',
   '/admin/actions',
   '/admin/actions/nouvelle',
+  '/admin/actualites',
+  '/admin/actualites?etat=brouillons&recherche=personne',
+  '/admin/actualites/nouvelle',
+  '/admin/agenda',
+  '/admin/agenda?quand=passes&visibilite=INTERNAL',
+  '/admin/agenda/nouveau',
+  '/admin/agenda/lieux',
+  '/admin/agenda/lieux?fait=lieu-cree',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */
@@ -176,11 +184,13 @@ test.describe('administration', () => {
     await expectAccessible(page);
   });
 
-  test('a page and an action, their preview, their steps and a refused form', async ({ page }) => {
-    for (const [list, name] of [
-      ['/admin/pages', 'Informations pratiques'],
-      ['/admin/actions', 'Bourse aux vêtements'],
-    ] as const) {
+  for (const [list, name] of [
+    ['/admin/pages', 'Informations pratiques'],
+    ['/admin/actions', 'Bourse aux vêtements'],
+    ['/admin/actualites', 'Une belle bourse d’automne'],
+    ['/admin/agenda', 'Bourse aux vêtements de printemps'],
+  ] as const) {
+    test(`a content of ${list}, its preview, its steps and a refused publication`, async ({ page }) => {
       await page.goto(list);
       await page.getByRole('link', { name, exact: true }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -192,11 +202,24 @@ test.describe('administration', () => {
         await page.goto(step.startsWith('?') ? `${record}${step}` : `${record}/${step}`);
         await expectAccessible(page);
       }
-    }
+    });
+  }
 
+  test('a refused form of a page', async ({ page }) => {
     await page.goto('/admin/pages/nouvelle');
     await page.getByRole('button', { name: 'Créer la page' }).click();
     await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
+    await expectAccessible(page);
+  });
+
+  test('a place and a school with its information', async ({ page }) => {
+    await page.goto('/admin/agenda/lieux');
+    await page.getByRole('link', { name: 'Espace Monestié', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Espace Monestié');
+    await expectAccessible(page);
+    await page.goto('/admin/etablissements?recherche=Jules');
+    await page.getByRole('link', { name: 'Jules Verne', exact: true }).click();
+    await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
     await expectAccessible(page);
   });
 

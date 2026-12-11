@@ -15,6 +15,8 @@ import { PATH, fileUrl, imageSources, lacksAltText } from './read';
 const RECORDS = new Map([
   ['PAGE', '/admin/pages'],
   ['ACTION', '/admin/actions'],
+  ['NEWS', '/admin/actualites'],
+  ['EVENT', '/admin/agenda'],
   ['SCHOOL', '/admin/etablissements'],
 ]);
 

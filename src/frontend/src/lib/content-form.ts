@@ -47,6 +47,16 @@ export function contentRefusal(error: string, message: string): [string, string]
       return ['slug', 'Un autre contenu utilise déjà cette adresse. Choisissez-en une autre.'];
     case 'invalid_parent':
       return ['parentId', 'Cette page parente n’existe plus, ou c’est la page elle-même ou l’une de ses sous-pages.'];
+    case 'invalid_dates':
+      // The event form gives its dates as a day and a time.
+      return message.startsWith('endsAt')
+        ? ['endDate', 'La fin vient après le début.']
+        : ['startDate', 'Ce début n’est pas valide : un jour, et une heure sauf pour une journée entière.'];
+    case 'invalid_link': {
+      // « actionIds: unknown action », « placeId: unknown place »…
+      const field = message.split(':')[0] ?? 'form';
+      return [field, 'Ce choix n’existe plus : il a peut-être été supprimé entre-temps. Choisissez-en un autre.'];
+    }
     case 'invalid_image': {
       const field = message.split(':')[0] ?? 'form';
       return [field, 'Ce fichier n’est plus une image de la médiathèque. Choisissez-en une autre.'];
