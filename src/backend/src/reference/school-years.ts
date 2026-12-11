@@ -32,6 +32,16 @@ export function currentFirstYear(now = new Date()): number {
   return read('month') >= SEPTEMBER ? read('year') : read('year') - 1;
 }
 
+const JULY = 7;
+
+/** The year a family joins: the one in progress until 30 June, the next one from 1 July, in Paris. */
+export function membershipFirstYear(now = new Date()): number {
+  const parts = PARIS_MONTH.formatToParts(now);
+  const read = (type: 'year' | 'month') =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return read('month') >= JULY ? read('year') : read('year') - 1;
+}
+
 export function statusOfYear(firstYear: number, now = new Date()): YearStatus {
   const current = currentFirstYear(now);
   if (firstYear > current) return 'upcoming';
