@@ -117,6 +117,8 @@ rm .env.essai
 0 3 * * * root /usr/local/sbin/backup-db.sh prod >> /var/log/alpe-backup.log 2>&1
 ```
 
+Depuis le lot 3, la base contient aussi la médiathèque : chaque sauvegarde emporte les fichiers et leurs copies. Le script écrit un export SQL en clair avant de le chiffrer, où un fichier pèse environ deux fois son poids (mesuré le 11 décembre 2026 sur les données de démonstration : 22 ko de fichiers ajoutent 46 ko à l'export). Estimation pour la beta et la production : quelques centaines de photos d'environ 1 Mo avec leurs copies, soit 300 Mo de fichiers, donc un export d'environ 650 Mo et **9 Go pour 14 copies, par environnement**. Compresser l'export avant de le chiffrer le ramènerait près du poids des fichiers, environ 4,5 Go pour 14 copies : à décider avec l'hébergement.
+
 Le script rend 1 quand il n'y a pas de sauvegarde, et 2 quand seule la copie hors du serveur a échoué. Rien ne prévient encore d'un échec : à brancher avec la production, comme la copie hors du serveur.
 
 **Avant un déploiement qui migre la base** : `sudo backup-db.sh prod avant-v1.2.0`.

@@ -167,11 +167,12 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## État actuel
 
-Lot 2 « Référentiel » terminé le 9 décembre 2026 (version 0.2.0), après le lot 1 du 8 décembre :
+Lot 3 « Contenu » terminé le 11 décembre 2026 (version 0.3.0), après le lot 2 du 9 décembre et le lot 1 du 8 décembre :
 
-- `src/frontend` : page de connexion, page d'accueil provisoire, et une administration ouverte selon le droit de chacun. « Contenu » : établissements (éditeurs). « Gestion » : années scolaires, équipe et mandats, fiches des personnes (membres du bureau en cours, quel que soit leur rôle). « Technique » : comptes, avec le lien vers une personne, jetons d'API, journal d'audit (admins techniques). Le site public commence au lot 4.
-- `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, droit du bureau tiré des mandats en cours, journal d'audit, jetons d'API, serveur MCP, années scolaires, établissements, fiches minimales des responsables (prénom, nom, e-mail) et mandats.
-- Données de démonstration sur dev-j : trois années autour de la date du jour, dix établissements, une équipe inventée et le compte `bureau@example.org`, qui n'a de droits que par son mandat.
+- `src/frontend` : page de connexion, page d'accueil provisoire, et une administration ouverte selon le droit de chacun, qui s'ouvre sur un tableau de bord (brouillons en cours et prochains événements pour les éditeurs). « Contenu » (éditeurs) : actualités, agenda et lieux, pages, actions, établissements avec leur photo et leurs informations, médiathèque. « Gestion » : années scolaires, équipe et mandats, fiches des personnes (membres du bureau en cours, quel que soit leur rôle). « Technique » : comptes, avec le lien vers une personne, jetons d'API, journal d'audit (admins techniques). Le site public commence au lot 4.
+- Éditeur de contenu : Tiptap limité à la liste fermée des blocs, enregistrement automatique des brouillons, Markdown sans JavaScript, aperçu rendu par nos propres composants, que le lot 4 reprend pour les pages publiques.
+- `src/backend` : base PostgreSQL, connexion par lien reçu par e-mail ou par Google, rôles, droit du bureau tiré des mandats en cours, journal d'audit, jetons d'API, serveur MCP, années scolaires, établissements, fiches minimales des responsables (prénom, nom, e-mail) et mandats. Depuis le lot 3 : médiathèque (fichiers contrôlés, images nettoyées et déclinées en WebP, gardés dans la base), contenu riche contrôlé contre la liste fermée des blocs, pages, actions, actualités, lieux et événements, avec la règle de publication et du texte alternatif. Les jetons `content:read` et `content:write` ouvrent les contenus aux programmes, jamais les événements internes ni l'envoi de fichiers.
+- Données de démonstration sur dev-j : trois années autour de la date du jour, dix établissements, une équipe inventée et le compte `bureau@example.org`, qui n'a de droits que par son mandat ; quatre fichiers, les cinq actions du site actuel, quatre pages, six actualités sur deux ans, trois lieux et des événements passés et à venir, publics et internes.
 - dev-j est en ligne et se déploie à chaque push (`deploiement.md`). La connexion Google n'y est pas configurée.
 - Ni beta ni production : les sauvegardes sont prêtes et essayées en local, mais aucune ne tourne encore.
 

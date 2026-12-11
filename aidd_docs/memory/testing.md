@@ -23,6 +23,8 @@
 ## Browser tests
 
 - `src/frontend/e2e/`. They need `pnpm db:up` and, once, `pnpm exec playwright install chromium` in `src/frontend`.
+- Files to upload sit in `e2e/fixtures/`; heavier ones are built from them in the test (`media.spec.ts`), so the repository stays light.
+- Wait for the toolbar « Mise en forme » before typing in an editor: the Markdown field gives way to it once JavaScript runs.
 - They build and start both apps themselves, on ports 3100 and 4100 and the `alpe_e2e` database. `.next` is left pointing at port 4100: build again before `pnpm start`.
 - Import `test` from `e2e/support/test.ts`, not from Playwright: it fails on any console message, CSP refusal or request to another site.
 - Start signed in with `test.use({ storageState: SESSIONS.admin })`. `SESSIONS.bureau` is a reader whose rights come from a demonstration mandate only. A test that signs out, or changes the rights of its account, needs its own: `newAccount(role)`, then `signInAs(page, address)` in a context of its own.
