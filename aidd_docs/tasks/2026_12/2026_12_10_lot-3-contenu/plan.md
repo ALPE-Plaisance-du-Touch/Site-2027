@@ -1,6 +1,6 @@
 ---
 objective: "Editors write, illustrate and publish pages, actions, news and events from the administration, with a media library whose files are checked and cleaned on arrival, so that the public site of lot 4 only has to display them."
-status: in-progress
+status: implemented
 ---
 
 # Plan: Lot 3, editorial content

@@ -25,6 +25,7 @@ import { mediaRoutes } from './routes/media.js';
 import { newsRoutes } from './routes/news.js';
 import { pageRoutes } from './routes/pages.js';
 import { placeRoutes } from './routes/places.js';
+import { publicRoutes } from './routes/public.js';
 import { schoolYearRoutes } from './routes/school-years.js';
 import { schoolRoutes } from './routes/schools.js';
 import { sessionRoutes } from './routes/session.js';
@@ -145,6 +146,7 @@ export async function buildApp(
   await app.register(newsRoutes, { prefix: '/api/news' });
   await app.register(placeRoutes, { prefix: '/api/places' });
   await app.register(eventRoutes, { prefix: '/api/events' });
+  await app.register(publicRoutes, { prefix: '/api/public' });
   await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>

@@ -154,6 +154,19 @@ const PUBLIC_ROUTES = [
   // Files are fetched by their identifier, which only a content that shows them gives away.
   'GET /api/media/{id}/file',
   'GET /api/media/{id}/{width}',
+  // What the public site reads: published, public and consented only (routes/public.test.ts).
+  'GET /api/public/pages/tree',
+  'GET /api/public/pages',
+  'GET /api/public/actions',
+  'GET /api/public/actions/{slug}',
+  'GET /api/public/news',
+  'GET /api/public/news/{slug}',
+  'GET /api/public/events',
+  'GET /api/public/events/{slug}',
+  'GET /api/public/schools',
+  'GET /api/public/schools/{slug}',
+  'GET /api/public/team',
+  'GET /api/public/membership',
 ];
 
 describe('access rules', () => {
