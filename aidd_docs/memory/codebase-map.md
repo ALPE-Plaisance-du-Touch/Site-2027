@@ -4,11 +4,15 @@
 
 - `src/backend/src/routes/`: one Fastify plugin per resource, registered under `/api` in `src/backend/src/app.ts`.
 - `src/backend/src/reference/`: school years, schools, guardians and mandates, and the bureau right derived from mandates in force; routes stay thin.
+- `src/backend/src/content/`: media library, rich content checked against the closed list of blocks, the publication rule, and pages, actions, news, places and events; routes stay thin.
 - `src/backend/src/mcp/`: the MCP server; it replays calls through the routes and holds no access rule.
 - `src/frontend/src/proxy.ts`: runs before every page to set the security policy; it is not the API relay.
 - `src/frontend/src/styles/`: the copied design tokens, the foundations the site adds to them, and the Tailwind theme that maps both.
 - `src/frontend/src/lib/access.ts`: what opens a screen, mirroring the API; `components/admin/screens.ts` lists the screens with it.
 - `src/frontend/src/components/admin/`: menu, table, pagination, filters and confirmation step shared by every screen of the administration.
+- `src/frontend/src/components/admin/editor/`: the Tiptap editor, whose schema is the closed list of blocks, its toolbar, node views, media picker and autosave; `ContentForm` lays out every content screen.
+- `src/frontend/src/components/content/`: the renderer of rich content, server components only, shared by the previews and the public pages of lot 4.
+- `src/frontend/src/lib/content-actions.ts`: save, publish, move and delete, shared by the Server Actions of every content screen.
 - `src/frontend/src/components/ui/`: design system components, reimplemented for the site and the back-office.
 - `design-system/`: visual reference synced from a Claude artifact, never built or imported.
 

@@ -63,7 +63,8 @@ for (const javaScriptEnabled of [true, false]) {
     test('adds a photo and a PDF, describes the photo and finds it again', async ({ page }) => {
       const photo = `${tag}-photo.jpg`;
       const pdf = `${tag}-programme.pdf`;
-      await page.goto('/admin/mediatheque');
+      // Filtered by its own name: files of tests running beside may vanish from an open list.
+      await page.goto(`/admin/mediatheque?recherche=${tag}`);
       await expect(title(page)).toHaveText('Médiathèque');
       await page.getByLabel('Fichiers à ajouter').setInputFiles([
         { name: photo, mimeType: 'image/jpeg', buffer: heavyPhoto() },
@@ -88,7 +89,7 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(page.getByRole('region', { name: photo }).getByText('Texte alternatif manquant')).toHaveCount(0);
       await expect(page.getByRole('region', { name: photo }).getByLabel('Légende')).toHaveValue(caption);
 
-      await page.goto('/admin/mediatheque');
+      await page.goto(`/admin/mediatheque?recherche=${tag}`);
       await page.getByLabel('Nom, légende ou texte alternatif').fill(caption);
       await press(page, 'Filtrer');
       const files = page.getByRole('list', { name: 'Fichiers' }).getByRole('listitem');
@@ -105,7 +106,7 @@ for (const javaScriptEnabled of [true, false]) {
     });
 
     test('is told next to the field that a disguised file was refused', async ({ page, playwright, baseURL }) => {
-      await page.goto('/admin/mediatheque');
+      await page.goto(`/admin/mediatheque?recherche=${tag}`);
       await expect(title(page)).toHaveText('Médiathèque');
       await page.getByLabel('Fichiers à ajouter').setInputFiles({
         name: `${tag}.jpg`,

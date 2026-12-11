@@ -52,7 +52,14 @@ export async function uploadFiles(_previous: UploadState | null, form: FormData)
 
   const last = added.at(-1);
   if (refused.length === 0 && last) {
-    redirect(`${PATH}?fichier=${encodeURIComponent(last.id)}&fait=fichiers-ajoutes`);
+    // Back to the list as it was: its tab and its search only, whatever the form says.
+    const given = new URLSearchParams(String(form.get('liste') ?? ''));
+    const query = new URLSearchParams(
+      ['type', 'recherche'].flatMap((name) => (given.get(name) ? [[name, String(given.get(name))]] : [])),
+    );
+    query.set('fichier', last.id);
+    query.set('fait', 'fichiers-ajoutes');
+    redirect(`${PATH}?${query}`);
   }
   return {
     error: `${refused.length > 1 ? 'Ces fichiers n’ont pas été ajoutés' : 'Ce fichier n’a pas été ajouté'} : ${refused
