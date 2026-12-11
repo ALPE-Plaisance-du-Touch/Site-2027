@@ -4,13 +4,16 @@ import { BASE_URL } from './site';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
 const TIMEOUT_MS = 10_000;
+// An image of 10 MB is decoded, re-encoded and copied at three widths.
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 // The session, and the visitor's address: without it, every visitor would share one rate limit.
 const FORWARDED_HEADERS = ['cookie', 'x-forwarded-for'];
 
 export interface ApiRequest {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  body?: object;
+  /** JSON, or a form that carries a file. */
+  body?: object | FormData;
 }
 
 /**
@@ -27,14 +30,16 @@ export async function callApi(path: `/api/${string}`, { method = 'GET', body }: 
     const value = visitor.get(name);
     if (value) outgoing.set(name, value);
   }
-  if (body) outgoing.set('content-type', 'application/json');
+  const isForm = body instanceof FormData;
+  // A form sets its own type, with the boundary between its parts.
+  if (body && !isForm) outgoing.set('content-type', 'application/json');
 
   return fetch(`${BACKEND_URL}${path}`, {
     method,
     headers: outgoing,
-    body: body && JSON.stringify(body),
+    body: isForm ? body : body && JSON.stringify(body),
     cache: 'no-store',
     redirect: 'manual',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(isForm ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
   });
 }

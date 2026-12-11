@@ -112,6 +112,34 @@ export interface AuditLine {
   changes: { field: string; from?: string | null; to?: string | null }[];
 }
 
+export type MediaKind = 'IMAGE' | 'DOCUMENT';
+export type ContentKind = 'PAGE' | 'ACTION' | 'NEWS' | 'EVENT' | 'SCHOOL';
+
+export interface Media {
+  id: string;
+  kind: MediaKind;
+  fileName: string;
+  contentType: string;
+  /** In bytes. */
+  size: number;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  caption: string | null;
+  credit: string | null;
+  peopleConsent: boolean;
+  uploadedBy: { id: string; name: string } | null;
+  createdAt: string;
+  updatedAt: string;
+  /** Smaller WebP copies, at /api/media/{id}/{width}. */
+  versions: { width: number; height: number }[];
+}
+
+export interface MediaDetail extends Media {
+  /** The contents that show or offer it. A title of null: the content no longer exists. */
+  uses: { kind: ContentKind; id: string; title: string | null }[];
+}
+
 export interface Page<Item> {
   items: Item[];
   total: number;

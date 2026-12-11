@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { call, insertAccount, signIn, startEmpty, type TestContext } from '../testing/callers.js';
+import { call, insertAccount, insertMedia, signIn, startEmpty, type TestContext } from '../testing/callers.js';
 
 interface Line {
   author: { type: string; id: string | null; name: string | null };
@@ -97,6 +97,16 @@ describe('reading the audit log', () => {
       const response = await call(context, admin, { url: '/api/audit-log', query });
       expect(response.statusCode).toBe(400);
     }
+  });
+
+  it('names a file of the library by its file name', async () => {
+    await insertMedia(context, 'kermesse');
+    await context.app.db.auditLog.create({
+      data: { authorType: 'SYSTEM', action: 'CREATE', objectType: 'MEDIA', objectId: 'kermesse', summary: 'Fichier ajouté' },
+    });
+
+    const { items } = await read({ objectType: 'MEDIA' });
+    expect(items[0]?.object).toMatchObject({ id: 'kermesse', name: 'kermesse.png' });
   });
 
   it('offers no way to write', async () => {

@@ -38,6 +38,13 @@ const ADMIN_PAGES = [
   '/admin/mandats',
   '/admin/mandats?fait=mandat-cree',
   '/admin/mandats/nouveau',
+  '/admin/mediatheque',
+  '/admin/mediatheque?type=sans-texte',
+  '/admin/mediatheque?fichier=demo-media-bourse',
+  '/admin/mediatheque?fichier=demo-media-programme&fait=fichier-modifie',
+  '/admin/mediatheque/demo-media-affiche',
+  '/admin/mediatheque/demo-media-cour?erreur=media_in_use',
+  '/admin/mediatheque/demo-media-programme/supprimer',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */

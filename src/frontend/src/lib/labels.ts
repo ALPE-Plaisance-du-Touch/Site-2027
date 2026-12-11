@@ -95,6 +95,14 @@ export const AUDIT_OBJECTS = new Map([
   ['EVENT', 'Événement'],
 ]);
 
+export const CONTENT_KINDS = new Map([
+  ['PAGE', 'Page'],
+  ['ACTION', 'Action'],
+  ['NEWS', 'Actualité'],
+  ['EVENT', 'Événement'],
+  ['SCHOOL', 'Établissement'],
+]);
+
 export const AUDIT_AUTHORS = new Map([
   ['ACCOUNT', 'Un compte'],
   ['TOKEN', 'Un jeton d’API'],
@@ -123,6 +131,10 @@ export const FIELDS = new Map([
   ['size', 'Effectifs'],
   ['firstName', 'Prénom'],
   ['lastName', 'Nom de famille'],
+  ['altText', 'Texte alternatif'],
+  ['caption', 'Légende'],
+  ['credit', 'Crédit'],
+  ['peopleConsent', 'Accord des personnes'],
   ['guardianId', 'Personne'],
   ['function', 'Fonction'],
   ['body', 'Instance'],

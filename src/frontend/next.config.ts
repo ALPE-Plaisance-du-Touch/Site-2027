@@ -5,6 +5,10 @@ const backendUrl = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
 
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 
+// Files sent to the media library go through a Server Action: several of 10 MB at most each, as
+// the API accepts them, and the boundaries of the form. Kept in step with mediatheque/limits.ts.
+const UPLOAD_BODY_LIMIT = '50mb';
+
 // Browser features the site never uses are switched off for the page and any embedded frame.
 const PERMISSIONS_POLICY = [
   'accelerometer=()',
@@ -26,6 +30,11 @@ const nextConfig: NextConfig = {
   // The instructions for AI agents are in CLAUDE.md, at the root: no generated AGENTS.md.
   agentRules: false,
   reactStrictMode: true,
+  experimental: {
+    serverActions: { bodySizeLimit: UPLOAD_BODY_LIMIT },
+    // src/proxy.ts runs before each action, and would cut a larger body short.
+    proxyClientMaxBodySize: UPLOAD_BODY_LIMIT,
+  },
   images: { formats: ['image/avif', 'image/webp'] },
   async rewrites() {
     return [
