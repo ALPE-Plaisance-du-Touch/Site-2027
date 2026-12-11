@@ -13,6 +13,16 @@ const GROUPS: (NavGroup & { access: Access })[] = [
     access: 'EDITOR',
     screens: [
       {
+        href: '/admin/actualites',
+        label: 'Actualités',
+        description: 'Écrire, programmer et publier les actualités de l’association.',
+      },
+      {
+        href: '/admin/agenda',
+        label: 'Agenda',
+        description: 'Annoncer les événements publics et noter les réunions internes.',
+      },
+      {
         href: '/admin/pages',
         label: 'Pages',
         description: 'Écrire et publier les pages de fond : présentation, informations pratiques.',

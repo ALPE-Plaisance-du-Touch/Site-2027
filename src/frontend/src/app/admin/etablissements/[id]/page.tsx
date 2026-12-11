@@ -4,6 +4,9 @@ import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { SCHOOL_TYPES, labelOf } from '@/lib/labels';
+import { Figure } from '@/components/content/blocks/Figure';
+import { imageChoices, readFiles, readLibrary } from '@/lib/library';
+import { mediaIdsOf, toMarkdown } from '@/lib/rich-content';
 import { SchoolForm } from '../SchoolForm';
 import { SchoolState } from '../SchoolState';
 import { setSchoolActive, updateSchool } from '../actions';
@@ -21,6 +24,12 @@ export default async function SchoolPage({ params }: Props) {
   const school = await readSchool((await params).id);
   const { id, fullName, active } = school;
   const values = formValuesOf(school);
+  const used = [school.photoId, ...(school.information ? mediaIdsOf(school.information) : [])];
+  const [library, photos] = await Promise.all([
+    readLibrary(used),
+    readFiles(school.photoId ? [school.photoId] : []),
+  ]);
+  const photo = school.photoId ? photos[school.photoId] : undefined;
 
   return (
     <>
@@ -34,11 +43,20 @@ export default async function SchoolPage({ params }: Props) {
         }
       />
 
+      {photo ? (
+        <div className="max-w-form">
+          <Figure media={photo} caption={null} decorative={false} />
+        </div>
+      ) : null}
       <Panel>
         <SchoolForm
           // A new form after each change, so that it starts from what is stored.
-          key={Object.values(values).join('\u0000')}
+          key={`${Object.values(values).join('\u0000')}${JSON.stringify(school.information)}`}
           action={updateSchool.bind(null, id)}
+          images={imageChoices(library)}
+          library={library}
+          information={school.information}
+          markdown={school.information ? toMarkdown(school.information) : ''}
           initial={values}
           attachments={await attachmentChoices(id)}
           submitLabel="Enregistrer"

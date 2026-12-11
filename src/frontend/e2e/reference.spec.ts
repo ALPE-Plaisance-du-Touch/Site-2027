@@ -215,3 +215,31 @@ test.describe('an administrator', () => {
     await api.dispose();
   });
 });
+
+test.describe('an editor with JavaScript', () => {
+  test.use({ storageState: SESSIONS.editeur });
+
+  test('gives a school its photo and its additional information', async ({ page, playwright, baseURL }) => {
+    const tag = randomUUID().slice(0, 8);
+    const api = await apiAs(playwright, baseURL, 'editeur');
+    const school = await (
+      await api.post('/api/schools', {
+        data: { shortName: `Essai ${tag}`, fullName: `École ${tag}`, slug: `essai-${tag}`, type: 'NURSERY', town: 'Plaisance du Touch' },
+      })
+    ).json();
+    try {
+      await page.goto(`/admin/etablissements/${school.id}`);
+      await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+      await page.getByLabel('Photo').selectOption({ label: 'cour-de-recreation.jpg' });
+      await page.getByRole('textbox', { name: 'Informations complémentaires' }).click();
+      await page.keyboard.type('Accueil périscolaire dès 7 h 30.');
+      await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+      await expect(page.getByRole('status').getByText('Établissement enregistré')).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Une cour d’école vide, sous un ciel bleu' })).toBeVisible();
+      await expect(page.getByRole('textbox', { name: 'Informations complémentaires' })).toContainText('Accueil périscolaire');
+    } finally {
+      await api.delete(`/api/schools/${school.id}`);
+      await api.dispose();
+    }
+  });
+});

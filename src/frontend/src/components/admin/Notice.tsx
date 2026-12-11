@@ -31,6 +31,13 @@ const DONE = new Map([
   ['page-creee', 'Page créée, en brouillon'],
   ['page-modifiee', 'Page enregistrée'],
   ['action-creee', 'Action créée, en brouillon'],
+  ['actualite-creee', 'Actualité créée, en brouillon'],
+  ['actualite-modifiee', 'Actualité enregistrée'],
+  ['evenement-cree', 'Événement créé, en brouillon'],
+  ['evenement-modifie', 'Événement enregistré'],
+  ['lieu-cree', 'Lieu ajouté'],
+  ['lieu-modifie', 'Lieu enregistré'],
+  ['lieu-supprime', 'Lieu supprimé'],
   ['action-modifiee', 'Action enregistrée'],
   ['publie', 'Publication enregistrée'],
   ['depublie', 'Repassé en brouillon : ce contenu n’est plus sur le site'],
@@ -95,6 +102,13 @@ const FAILED = new Map([
     {
       title: 'Suppression impossible : cette page a des sous-pages',
       text: 'Rattachez-les à une autre page, ou supprimez-les d’abord. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'place_in_use',
+    {
+      title: 'Suppression impossible : un événement se tient dans ce lieu',
+      text: 'Changez d’abord le lieu de ses événements, même passés. Rien n’a été modifié.',
     },
   ],
   [

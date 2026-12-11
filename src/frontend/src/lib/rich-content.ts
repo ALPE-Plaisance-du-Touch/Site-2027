@@ -43,6 +43,13 @@ export function isAllowedHref(value: unknown): value is string {
   }
 }
 
+/** True when a content holds nothing but empty paragraphs, as an untouched editor gives. */
+export function isEmptyContent(content: unknown): boolean {
+  if (typeof content !== 'object' || content === null) return false;
+  const nodes = (content as RichContent).content ?? [];
+  return nodes.every((node) => node.type === 'paragraph' && !node.content?.length);
+}
+
 /** Every node of a content, depth first. */
 export function* walk(nodes: RichNode[] = []): Generator<RichNode> {
   for (const node of nodes) {

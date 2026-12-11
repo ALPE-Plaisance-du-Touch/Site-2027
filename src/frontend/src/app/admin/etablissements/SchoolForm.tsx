@@ -1,13 +1,16 @@
 'use client';
 
 import { useActionState } from 'react';
+import { ContentEditor } from '@/components/admin/editor/ContentEditor';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
+import type { Media } from '@/lib/api-types';
 import { SCHOOL_TYPES } from '@/lib/labels';
+import { EMPTY_CONTENT, type RichContent } from '@/lib/rich-content';
 import type { SchoolFormState } from './actions';
 
 interface SchoolFormProps {
@@ -17,18 +20,33 @@ interface SchoolFormProps {
   /** The middle and high schools one may be attached to, as [id, label]. */
   attachments: [string, string][];
   submitLabel: string;
+  /** The images of the library, as [id, label], for its photo. */
+  images: [string, string][];
+  library: Media[];
+  /** The additional information as stored, and in Markdown when it can be. */
+  information?: RichContent | null;
+  markdown?: string | null;
 }
 
 const SECTION = 'flex flex-col gap-5 border-0 p-0 m-0 min-w-0';
 const LEGEND = 'mb-5 p-0 font-heading text-lg font-bold text-strong';
 
-export function SchoolForm({ action, initial, attachments, submitLabel }: SchoolFormProps) {
+export function SchoolForm({
+  action,
+  initial,
+  attachments,
+  submitLabel,
+  images,
+  library,
+  information,
+  markdown = '',
+}: SchoolFormProps) {
   const [state, submit, isPending] = useActionState(action, null);
   const form = useFocusOnError(state);
   const values = state?.values ?? initial;
   const errors = state?.errors ?? {};
   // Every field but the type and the attachment is plain text.
-  const text = (name: keyof SchoolFormState['values']) => ({
+  const text = (name: Exclude<keyof SchoolFormState['values'], 'bodyMarkdown'>) => ({
     name,
     defaultValue: values?.[name],
     error: errors[name],
@@ -116,6 +134,29 @@ export function SchoolForm({ action, initial, attachments, submitLabel }: School
           {...text('size')}
           maxLength={200}
           optional
+        />
+      </fieldset>
+
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>Photo et informations complémentaires</legend>
+        <Select
+          key={`photo-${values?.photoId}`}
+          label="Photo"
+          name="photoId"
+          placeholder="Aucune"
+          hint="Une image de la médiathèque, en haut de sa page publique."
+          options={images}
+          defaultValue={values?.photoId ?? ''}
+          error={errors.photoId}
+          optional
+        />
+        <ContentEditor
+          label="Informations complémentaires"
+          initial={information ?? EMPTY_CONTENT}
+          markdown={markdown}
+          markdownValue={values?.bodyMarkdown || undefined}
+          library={library}
+          error={errors.body}
         />
       </fieldset>
 

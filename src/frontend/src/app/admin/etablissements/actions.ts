@@ -3,6 +3,8 @@
 import { redirect } from 'next/navigation';
 import type { School } from '@/lib/api-types';
 import { SCHOOL_TYPES } from '@/lib/labels';
+import { contentRefusal, readBody } from '@/lib/content-form';
+import { isEmptyContent } from '@/lib/rich-content';
 import { callAsAccount } from '@/lib/session';
 
 const PATH = '/admin/etablissements';
@@ -28,13 +30,14 @@ const OPTIONAL = [
   'website',
   'hours',
   'size',
+  'photoId',
 ] as const;
 
 type Field = (typeof REQUIRED)[number] | (typeof OPTIONAL)[number];
 
 export interface SchoolFormState {
-  values: Record<Field, string>;
-  errors: Partial<Record<Field | 'form', string>>;
+  values: Record<Field, string> & { bodyMarkdown: string };
+  errors: Partial<Record<Field | 'body' | 'form', string>>;
 }
 
 /** « Jacques Prévert » gives « jacques-prevert ». */
@@ -64,9 +67,10 @@ function tooLong(value: string, maxLength: number): boolean {
 
 function readForm(form: FormData): SchoolFormState {
   const read = (name: Field) => String(form.get(name) ?? '').trim();
-  const values = Object.fromEntries(
-    [...REQUIRED, ...OPTIONAL].map((field) => [field, read(field)]),
-  ) as SchoolFormState['values'];
+  const values = {
+    ...Object.fromEntries([...REQUIRED, ...OPTIONAL].map((field) => [field, read(field)])),
+    bodyMarkdown: String(form.get('bodyMarkdown') ?? ''),
+  } as SchoolFormState['values'];
   // Suggested from the short name when left empty.
   values.slug = values.slug.toLowerCase() || slugOf(values.shortName);
 
@@ -153,8 +157,23 @@ async function save(
   const { values, errors } = readForm(form);
   if (Object.keys(errors).length > 0) return { values, errors };
 
-  const result = await callAsAccount<School>(path, { method, body: bodyOf(values) });
+  // The additional information, from the editor or in Markdown; empty erases it.
+  const information = readBody(form);
+  if (information.error) return { values, errors: { body: information.error } };
+  const body = {
+    ...bodyOf(values),
+    // An empty editor is no information, as left out.
+    ...(information.body !== undefined && {
+      information: information.body === '' || isEmptyContent(information.body) ? null : information.body,
+    }),
+  };
+  const result = await callAsAccount<School>(path, { method, body });
   if (result.ok) redirect(`${PATH}/${encodeURIComponent(result.data.id)}?fait=${done}`);
+  const refusal = contentRefusal(result.error, result.message);
+  if (refusal && ['invalid_image', 'invalid_content'].includes(result.error)) {
+    const [field, message] = refusal;
+    return { values, errors: { [field === 'body' ? 'body' : 'photoId']: message } };
+  }
   const [field, message] = REFUSALS[result.error] ?? [
     'form',
     'Le site n’a pas accepté ces valeurs. Vérifiez chaque champ.',
