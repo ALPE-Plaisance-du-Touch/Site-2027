@@ -94,12 +94,14 @@ describe('seeds', () => {
     expect(files.filter(({ kind, altText }) => kind === 'IMAGE' && !altText)).toHaveLength(1);
   });
 
-  it('adds the actions of the site and a tree of pages once, after their files', async () => {
+  it('adds the actions of the site, pages, news and an agenda once, after their files', async () => {
     const config = testConfig({ DEMO_DATA: 'true' });
     await expect(seedDemoContent(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await seedDemoReference(app.db, config);
     await seedDemoMedia(app.db, config);
 
-    expect(await seedDemoContent(app.db, config)).toBe(9);
+    // 5 actions, 4 pages, 3 places, 6 news items and 5 events.
+    expect(await seedDemoContent(app.db, config)).toBe(23);
     expect(await seedDemoContent(app.db, config)).toBe(0);
     const drafts = await app.db.contentAction.findMany({ where: { state: 'DRAFT' } });
     // Its poster lacks alt text: the publication rule keeps it a draft.
@@ -107,5 +109,18 @@ describe('seeds', () => {
     const children = await app.db.page.count({ where: { parent: { slug: 'association' } } });
     expect(children).toBe(2);
     expect(await app.db.mediaUse.count()).toBeGreaterThan(0);
+
+    const now = new Date();
+    const upcoming = await app.db.event.groupBy({
+      by: ['visibility'],
+      where: { endsAt: { gt: now } },
+      _count: true,
+    });
+    expect(upcoming.map(({ visibility, _count }) => `${visibility}:${_count}`).sort()).toEqual([
+      'INTERNAL:1',
+      'PUBLIC:2',
+    ]);
+    expect(await app.db.event.count({ where: { endsAt: { lte: now } } })).toBe(2);
+    expect(await app.db.news.count({ where: { schools: { some: {} } } })).toBe(3);
   });
 });

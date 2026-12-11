@@ -177,6 +177,8 @@ Les membres d'une commission ne sont pas affichés publiquement par défaut ; l'
 
 Actions et établissements remplacent les catégories du WordPress.
 
+La liste du back-office compte les actualités par état (brouillon, programmée, publiée) dans les filtres en cours, et se cherche par action et par titre.
+
 Les commentaires, ouverts aujourd'hui sans être utilisés, ne sont pas repris.
 
 ### Événement
@@ -192,9 +194,20 @@ Une seule notion pour l'agenda public et pour les réunions internes.
 
 **Calculé** : l'année scolaire, d'après la date. Un événement passé sort de lui-même de la liste « à venir ».
 
+Décidé le 11 décembre 2026 :
+
+- **Types** : assemblée générale, réunion, forum des métiers, bourse aux vêtements, autre.
+- **Dates** : un événement d'une journée entière se saisit en jours (premier et dernier jour, le dernier facultatif) ; les autres en date et heure, la fin facultative. Une fin avant le début est refusée, une heure sur un événement d'une journée entière aussi.
+- **À venir** : jusqu'à sa fin, ou jusqu'à son début s'il n'a pas de fin. Un événement d'une journée entière le reste jusqu'au soir de son dernier jour, heure de Paris.
+- **Année scolaire** : celle de son début, heure de Paris : le 31 août à 23 h 30 appartient encore à l'année qui se termine.
+- **Internes** : jamais montrés à un programme (jeton d'API, agent MCP), quelle que soit sa portée.
+- **Lien externe** : en `https` seulement.
+
 ### Lieu
 
 - nom, adresse. Réutilisable d'un événement à l'autre (« Espace Monestié »).
+
+Un lieu où se tient un événement, même passé, ne se supprime pas.
 
 ### Redirection
 

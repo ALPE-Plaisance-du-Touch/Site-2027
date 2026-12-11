@@ -12,9 +12,12 @@ import type {
   SchoolType,
 } from '../generated/prisma/client.js';
 import { createAction, publishAction, type NewAction } from '../content/actions.js';
+import { createEvent, parisDay, parisMidnight, publishEvent, type NewEvent } from '../content/events.js';
 import { markdownToRichContent } from '../content/markdown.js';
 import { cleanFile, storeFile, updateTexts } from '../content/media.js';
+import { createNews, publishNews } from '../content/news.js';
 import { createPage, publishPage, type NewPage } from '../content/pages.js';
+import { createPlace } from '../content/places.js';
 import { writeMandates } from '../reference/guardians.js';
 import { currentFirstYear } from '../reference/school-years.js';
 import { runSeed } from './run.js';
@@ -254,8 +257,178 @@ const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSl
   { title: 'Mentions légales', slug: 'mentions-legales', body: 'Texte de démonstration.' },
 ];
 
-/** Adds the demonstration actions and pages that are missing, after the files they show. */
-export async function seedDemoContent(db: Database, config: AppConfig): Promise<number> {
+const DEMO_PLACES = [
+  { name: 'Espace Monestié', postalAddress: 'Plaisance du Touch' },
+  { name: 'Gymnase du collège', postalAddress: 'Plaisance du Touch' },
+  { name: 'Salle de réunion de la mairie', postalAddress: 'Plaisance du Touch' },
+];
+
+/** Published some days ago, over two school years, with the actions and schools they concern. */
+const DEMO_NEWS: {
+  title: string;
+  slug: string;
+  daysAgo: number;
+  lead?: string;
+  coverImageId?: string;
+  actions?: string[];
+  schools?: string[];
+}[] = [
+  {
+    title: 'Une belle bourse d’automne',
+    slug: 'bourse-automne',
+    daysAgo: 20,
+    lead: 'Texte de démonstration.',
+    coverImageId: 'demo-media-bourse',
+    actions: ['bourse-aux-vetements'],
+  },
+  {
+    title: 'Les résultats des élections de parents',
+    slug: 'resultats-elections',
+    daysAgo: 60,
+    actions: ['representation-des-parents'],
+    schools: ['alphonse-daudet', 'jacques-prevert', 'jules-verne'],
+  },
+  { title: 'C’est la rentrée', slug: 'rentree', daysAgo: 100, coverImageId: 'demo-media-cour' },
+  {
+    title: 'Le compte rendu de la commission cantine',
+    slug: 'commission-cantine-printemps',
+    daysAgo: 220,
+    actions: ['commission-cantine'],
+    schools: ['la-riviere', 'marcel-pagnol'],
+  },
+  {
+    title: 'Le forum des métiers en images',
+    slug: 'forum-en-images',
+    daysAgo: 300,
+    actions: ['forum-des-metiers'],
+    schools: ['jules-verne'],
+  },
+  {
+    title: 'Une collecte de fournitures réussie',
+    slug: 'collecte-fournitures',
+    daysAgo: 480,
+    actions: ['actions-eco-citoyennes'],
+  },
+];
+
+/** Some days from today, at an hour in Paris, or all day. */
+const DEMO_EVENTS: (Omit<NewEvent, 'startsAt' | 'endsAt' | 'placeId' | 'actionId'> & {
+  inDays: number;
+  hours?: [start: number, end: number];
+  days?: number;
+  place?: string;
+  action?: string;
+})[] = [
+  { title: 'Assemblée générale', slug: 'assemblee-generale', type: 'GENERAL_MEETING', inDays: -60, hours: [20, 22], place: 'Espace Monestié' },
+  {
+    title: 'Préparation des conseils d’école',
+    slug: 'preparation-conseils',
+    type: 'MEETING',
+    inDays: -14,
+    hours: [20, 22],
+    visibility: 'INTERNAL',
+    action: 'representation-des-parents',
+  },
+  {
+    title: 'Réunion du bureau',
+    slug: 'reunion-bureau',
+    type: 'MEETING',
+    inDays: 7,
+    hours: [20, 22],
+    visibility: 'INTERNAL',
+    place: 'Salle de réunion de la mairie',
+  },
+  {
+    title: 'Bourse aux vêtements de printemps',
+    slug: 'bourse-printemps',
+    type: 'CLOTHES_SALE',
+    inDays: 20,
+    days: 2,
+    place: 'Espace Monestié',
+    action: 'bourse-aux-vetements',
+    imageId: 'demo-media-bourse',
+    statusNote: 'Dépôts complets',
+  },
+  {
+    title: 'Forum des métiers',
+    slug: 'forum-des-metiers',
+    type: 'CAREERS_FORUM',
+    inDays: 45,
+    hours: [9, 13],
+    place: 'Gymnase du collège',
+    action: 'forum-des-metiers',
+    externalUrl: 'https://example.org/forum',
+  },
+];
+
+const HOUR_MS = 3_600_000;
+
+/** Adds the demonstration places, news and events that are missing, after actions and schools. */
+async function seedDemoAgenda(db: Database, now: Date): Promise<number> {
+  let count = 0;
+  const places = await db.place.findMany();
+  for (const place of DEMO_PLACES) {
+    if (places.some(({ name }) => name === place.name)) continue;
+    places.push(await createPlace(db, SYSTEM, place));
+    count += 1;
+  }
+  const actions = await db.contentAction.findMany({ select: { id: true, slug: true } });
+  const schools = await db.school.findMany({ select: { id: true, slug: true } });
+  const idsOf = (rows: { id: string; slug: string }[], slugs: string[] = []) =>
+    rows.filter(({ slug }) => slugs.includes(slug)).map(({ id }) => id);
+
+  const news = await db.news.findMany({ select: { slug: true } });
+  for (const { daysAgo, actions: actionSlugs, schools: schoolSlugs, ...input } of DEMO_NEWS) {
+    if (news.some(({ slug }) => slug === input.slug)) continue;
+    const created = await createNews(db, SYSTEM, {
+      ...input,
+      body: markdownToRichContent('Texte de démonstration.'),
+      actionIds: idsOf(actions, actionSlugs),
+      schoolIds: idsOf(schools, schoolSlugs),
+    });
+    await publishNews(db, SYSTEM, created.id, new Date(now.getTime() - daysAgo * 24 * HOUR_MS));
+    count += 1;
+  }
+
+  const events = await db.event.findMany({ select: { slug: true } });
+  for (const { inDays, hours, days, place, action, ...input } of DEMO_EVENTS) {
+    if (events.some(({ slug }) => slug === input.slug)) continue;
+    const first = parisDay(new Date(now.getTime() + inDays * 24 * HOUR_MS));
+    const midnight = parisMidnight(first).getTime();
+    const dates = hours
+      ? {
+          startsAt: new Date(midnight + hours[0] * HOUR_MS).toISOString(),
+          endsAt: new Date(midnight + hours[1] * HOUR_MS).toISOString(),
+        }
+      : {
+          allDay: true,
+          startsAt: first,
+          endsAt: parisDay(new Date(midnight + ((days ?? 1) - 1) * 24 * HOUR_MS + 12 * HOUR_MS)),
+        };
+    const created = await createEvent(
+      db,
+      SYSTEM,
+      {
+        ...input,
+        ...dates,
+        body: markdownToRichContent('Texte de démonstration.'),
+        placeId: places.find(({ name }) => name === place)?.id ?? null,
+        actionId: actions.find(({ slug }) => slug === action)?.id ?? null,
+      },
+      { publicOnly: false },
+    );
+    await publishEvent(db, SYSTEM, created.id, { publicOnly: false });
+    count += 1;
+  }
+  return count;
+}
+
+/** Adds the demonstration contents that are missing, after the files they show and the schools. */
+export async function seedDemoContent(
+  db: Database,
+  config: AppConfig,
+  now = new Date(),
+): Promise<number> {
   refuseUnlessAsked(config);
   let count = 0;
   const actions = await db.contentAction.findMany({ select: { slug: true } });
@@ -275,7 +448,7 @@ export async function seedDemoContent(db: Database, config: AppConfig): Promise<
     await publishPage(db, SYSTEM, page.id);
     count += 1;
   }
-  return count;
+  return count + (await seedDemoAgenda(db, now));
 }
 
 /** Adds the demonstration files that are missing, and leaves the others as they are. */

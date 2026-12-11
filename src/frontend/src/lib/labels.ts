@@ -90,6 +90,9 @@ export const AUDIT_OBJECTS = new Map([
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],
   ['ACTION', 'Action'],
+  ['NEWS', 'Actualité'],
+  ['PLACE', 'Lieu'],
+  ['EVENT', 'Événement'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([

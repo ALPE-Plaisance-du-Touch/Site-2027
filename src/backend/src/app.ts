@@ -20,8 +20,11 @@ import { healthRoutes } from './routes/health.js';
 import { mandateRoutes } from './routes/mandates.js';
 import { mcpRoutes } from './routes/mcp.js';
 import { contentActionRoutes } from './routes/content-actions.js';
+import { eventRoutes } from './routes/events.js';
 import { mediaRoutes } from './routes/media.js';
+import { newsRoutes } from './routes/news.js';
 import { pageRoutes } from './routes/pages.js';
+import { placeRoutes } from './routes/places.js';
 import { schoolYearRoutes } from './routes/school-years.js';
 import { schoolRoutes } from './routes/schools.js';
 import { sessionRoutes } from './routes/session.js';
@@ -139,6 +142,9 @@ export async function buildApp(
   await app.register(mediaRoutes, { prefix: '/api/media' });
   await app.register(pageRoutes, { prefix: '/api/pages' });
   await app.register(contentActionRoutes, { prefix: '/api/actions' });
+  await app.register(newsRoutes, { prefix: '/api/news' });
+  await app.register(placeRoutes, { prefix: '/api/places' });
+  await app.register(eventRoutes, { prefix: '/api/events' });
   await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>
