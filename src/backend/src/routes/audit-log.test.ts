@@ -109,6 +109,16 @@ describe('reading the audit log', () => {
     expect(items[0]?.object).toMatchObject({ id: 'kermesse', name: 'kermesse.png' });
   });
 
+  it('names a content by its title', async () => {
+    await context.app.db.page.create({ data: { id: 'statuts', title: 'Statuts', slug: 'statuts', position: 1, body: {} } });
+    await context.app.db.auditLog.create({
+      data: { authorType: 'SYSTEM', action: 'CREATE', objectType: 'PAGE', objectId: 'statuts', summary: 'Page créée' },
+    });
+
+    const { items } = await read({ objectType: 'PAGE' });
+    expect(items[0]?.object).toMatchObject({ id: 'statuts', name: 'Statuts' });
+  });
+
   it('offers no way to write', async () => {
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'] as const) {
       const response = await call(context, admin, { method, url: '/api/audit-log' });

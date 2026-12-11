@@ -106,6 +106,18 @@ describe('a rich content', () => {
     expect(checked.content[1]).toEqual(paragraph(text('lien', [{ type: 'link', attrs: { href: '/a' } }])));
   });
 
+  it('loses the width and alignment of table cells', () => {
+    const cell = (type: string) => ({
+      type,
+      attrs: { colspan: 1, rowspan: 1, colwidth: null, align: 'center' },
+      content: [paragraph(text('x'))],
+    });
+    const checked = checkRichContent(
+      withBlock({ type: 'table', content: [{ type: 'tableRow', content: [cell('tableHeader'), cell('tableCell')] }] }),
+    );
+    expect(JSON.stringify(checked.content[1])).not.toMatch(/align|colwidth/);
+  });
+
   it.each([
     ['an element outside the list', { type: 'codeBlock', content: [text('x')] }, 'content[1].type', 'not an allowed element'],
     ['a mark outside the list', paragraph(text('x', [{ type: 'strike' }])), 'content[1].content[0].marks[0].type', 'not an allowed mark'],

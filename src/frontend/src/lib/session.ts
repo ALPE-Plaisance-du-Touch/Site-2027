@@ -30,7 +30,10 @@ export function requireRole(role: Role): Promise<SignedInAccount> {
   return requireAccess(role);
 }
 
-type ApiResult<Data> = { ok: true; data: Data } | { ok: false; error: string };
+type ApiResult<Data> =
+  | { ok: true; data: Data }
+  /** The message names the field or the files at fault, in English: never shown as is. */
+  | { ok: false; error: string; message: string };
 
 /**
  * Calls the API for a signed-in person. A closed session, a missing right or something that no
@@ -49,8 +52,9 @@ export async function callAsAccount<Data>(
   }
   if (response.status === 401) redirect('/connexion');
 
-  const { error } = (await response.json().catch(() => ({ error: 'unreadable' }))) as {
+  const { error, message = '' } = (await response.json().catch(() => ({ error: 'unreadable' }))) as {
     error: string;
+    message?: string;
   };
   if (error === 'forbidden') redirect(REFUSED_PATH);
   if (response.status === 404) redirect(MISSING_PATH);
@@ -58,7 +62,7 @@ export async function callAsAccount<Data>(
   if (![400, 403, 409].includes(response.status)) {
     throw new Error(`API refused the call: status ${response.status}, ${error}`);
   }
-  return { ok: false, error };
+  return { ok: false, error, message };
 }
 
 /** Reads what a page shows. */

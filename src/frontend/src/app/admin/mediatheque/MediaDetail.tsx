@@ -12,7 +12,11 @@ import { formatSize } from './limits';
 import { PATH, fileUrl, imageSources, lacksAltText } from './read';
 
 /** Where the record of each kind of content is, once it has a screen. */
-const RECORDS = new Map([['SCHOOL', '/admin/etablissements']]);
+const RECORDS = new Map([
+  ['PAGE', '/admin/pages'],
+  ['ACTION', '/admin/actions'],
+  ['SCHOOL', '/admin/etablissements'],
+]);
 
 interface MediaDetailProps {
   media: Detail;

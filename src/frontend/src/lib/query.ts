@@ -31,3 +31,10 @@ export function withQuery<Path extends string>(
   }
   return query.size > 0 ? `${path}?${query}` : path;
 }
+
+/** Identifiers given in the address as a list, such as the files a refused publication named. */
+export function idsParam(params: SearchParams, name: string): string[] {
+  return textParam(params, name)
+    .split(',')
+    .filter((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id));
+}

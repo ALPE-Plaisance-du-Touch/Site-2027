@@ -13,6 +13,16 @@ const GROUPS: (NavGroup & { access: Access })[] = [
     access: 'EDITOR',
     screens: [
       {
+        href: '/admin/pages',
+        label: 'Pages',
+        description: 'Écrire et publier les pages de fond : présentation, informations pratiques.',
+      },
+      {
+        href: '/admin/actions',
+        label: 'Actions',
+        description: 'Présenter chaque action de l’association, ses chiffres clés et ses contacts.',
+      },
+      {
         href: '/admin/etablissements',
         label: 'Établissements',
         description: 'Tenir à jour les écoles, collèges et lycées et leurs coordonnées.',

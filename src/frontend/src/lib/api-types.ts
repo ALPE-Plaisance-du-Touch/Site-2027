@@ -1,3 +1,5 @@
+import type { RichContent } from './rich-content';
+
 // Answers of the API that the administration reads. The reference is /api/openapi.json.
 
 export type Role = 'READER' | 'EDITOR' | 'ADMIN';
@@ -138,6 +140,52 @@ export interface Media {
 export interface MediaDetail extends Media {
   /** The contents that show or offer it. A title of null: the content no longer exists. */
   uses: { kind: ContentKind; id: string; title: string | null }[];
+}
+
+export type PublicationStatus = 'DRAFT' | 'SCHEDULED' | 'PUBLISHED';
+
+interface Publication {
+  state: 'DRAFT' | 'PUBLISHED';
+  status: PublicationStatus;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: { id: string; name: string } | null;
+  updatedBy: { id: string; name: string } | null;
+}
+
+export interface ContentPage extends Publication {
+  id: string;
+  title: string;
+  slug: string;
+  /** The slugs of its ancestors and its own, as « /association/statuts ». */
+  path: string;
+  parentId: string | null;
+  position: number;
+  /** In the tree order of the list. */
+  depth?: number;
+  lead: string | null;
+  seoDescription: string | null;
+  shareImageId: string | null;
+  body?: RichContent;
+}
+
+export interface KeyFigure {
+  value: string;
+  label: string;
+  subLabel?: string | null;
+}
+
+export interface ContentAction extends Publication {
+  id: string;
+  name: string;
+  slug: string;
+  summary: string;
+  imageId: string | null;
+  position: number;
+  body?: RichContent;
+  keyFigures?: KeyFigure[];
+  contactEmails?: string[];
 }
 
 export interface Page<Item> {
