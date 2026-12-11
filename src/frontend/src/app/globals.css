@@ -7,6 +7,7 @@
 @import '../styles/tokens.css' layer(base);
 @import '../styles/foundations.css' layer(base);
 @import '../styles/theme.css';
+@import '../styles/editor.css' layer(base);
 @import 'tailwindcss/utilities' layer(utilities);
 
 /*
@@ -14,6 +15,12 @@
  * The transparent outline becomes visible in forced colours, where shadows disappear.
  */
 :is(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+/* The editor's surface is a contenteditable element: the same ring as any field. */
+.editor-surface:focus-visible {
   outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
 }

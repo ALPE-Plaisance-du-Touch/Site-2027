@@ -19,22 +19,7 @@ export const readMedia = cache(async (segment: string): Promise<MediaDetail> => 
   return readAsAccount<MediaDetail>(`/api/media/${segment}`);
 });
 
-export const fileUrl = (id: string) => `/api/media/${encodeURIComponent(id)}/file`;
-
-/** The stored copies of an image, for the browser to pick the one that fits. */
-export function imageSources({ id, width, versions }: Pick<Media, 'id' | 'width' | 'versions'>) {
-  const copies = versions.map(
-    (version) => `/api/media/${encodeURIComponent(id)}/${version.width} ${version.width}w`,
-  );
-  const smallest = versions.reduce<number | null>(
-    (least, version) => (least === null || version.width < least ? version.width : least),
-    null,
-  );
-  return {
-    src: smallest ? `/api/media/${encodeURIComponent(id)}/${smallest}` : fileUrl(id),
-    srcSet: [...copies, ...(width ? [`${fileUrl(id)} ${width}w`] : [])].join(', ') || undefined,
-  };
-}
+export { fileUrl, mediaSources as imageSources } from '@/components/content/media-sources';
 
 /** True when the image needs an alt text before a content can show it. */
 export const lacksAltText = ({ kind, altText }: Pick<Media, 'kind' | 'altText'>) =>

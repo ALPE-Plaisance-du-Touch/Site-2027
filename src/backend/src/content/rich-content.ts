@@ -151,13 +151,13 @@ const NODES: Record<string, NodeRule> = {
   tableRow: { content: ['tableHeader', 'tableCell'], min: 1, max: 20 },
   tableHeader: {
     attrs: { colspan: { check: optional(integer(1, 20)) }, rowspan: { check: optional(integer(1, 200)) } },
-    ignored: ['colwidth'],
+    ignored: ['colwidth', 'align'],
     content: TEXT_BLOCKS,
     min: 1,
   },
   tableCell: {
     attrs: { colspan: { check: optional(integer(1, 20)) }, rowspan: { check: optional(integer(1, 200)) } },
-    ignored: ['colwidth'],
+    ignored: ['colwidth', 'align'],
     content: TEXT_BLOCKS,
     min: 1,
   },

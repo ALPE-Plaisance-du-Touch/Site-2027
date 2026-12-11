@@ -120,7 +120,8 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
       const ids = entries.flatMap(({ authorId, objectId }) =>
         authorId ? [authorId, objectId] : [objectId],
       );
-      const [accounts, tokens, schoolYears, schools, mandates, guardians, files] = await Promise.all([
+      const [accounts, tokens, schoolYears, schools, mandates, guardians, files, pages, actions, news, events, places] =
+        await Promise.all([
         app.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
         app.db.apiToken.findMany({
           where: { id: { in: ids } },
@@ -149,6 +150,11 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
         request.apiToken
           ? []
           : app.db.media.findMany({ where: { id: { in: ids } }, select: { id: true, fileName: true } }),
+        app.db.page.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } }),
+        app.db.contentAction.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+        app.db.news.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } }),
+        app.db.event.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } }),
+        app.db.place.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
       ]);
       const nameById = new Map([
         ...accounts.map(({ id, name }) => [id, name] as const),
@@ -158,6 +164,8 @@ export async function auditLogRoutes(app: FastifyInstance): Promise<void> {
         ...mandates.map((mandate) => [mandate.id, labelOfMandate(mandate)] as const),
         ...guardians.map(({ id, firstName, lastName }) => [id, `${firstName} ${lastName}`] as const),
         ...files.map(({ id, fileName }) => [id, fileName] as const),
+        ...[...pages, ...news, ...events].map(({ id, title }) => [id, title] as const),
+        ...[...actions, ...places].map(({ id, name }) => [id, name] as const),
       ]);
 
       const items = entries.map((entry) => ({

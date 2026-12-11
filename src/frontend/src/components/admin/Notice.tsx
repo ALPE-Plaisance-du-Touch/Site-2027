@@ -28,6 +28,14 @@ const DONE = new Map([
   ['personne-supprimee', 'Personne supprimée'],
   ['compte-lie', 'Lien avec la personne enregistré'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
+  ['page-creee', 'Page créée, en brouillon'],
+  ['page-modifiee', 'Page enregistrée'],
+  ['action-creee', 'Action créée, en brouillon'],
+  ['action-modifiee', 'Action enregistrée'],
+  ['publie', 'Publication enregistrée'],
+  ['depublie', 'Repassé en brouillon : ce contenu n’est plus sur le site'],
+  ['ordre-enregistre', 'Ordre enregistré'],
+  ['contenu-supprime', 'Contenu supprimé'],
   ['fichier-modifie', 'Fichier enregistré'],
   ['fichier-supprime', 'Fichier supprimé'],
 ]);
@@ -73,6 +81,27 @@ const FAILED = new Map([
     {
       title: 'Suppression impossible : des établissements ou des mandats s’y rattachent',
       text: 'Rendez-le plutôt inactif : il ne sera plus proposé, et son historique reste. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'missing_alt_text',
+    {
+      title: 'Publication impossible : une image n’a pas de texte alternatif',
+      text: 'Les images en cause sont listées dans le panneau « Publication ». Rien n’a été publié.',
+    },
+  ],
+  [
+    'page_has_children',
+    {
+      title: 'Suppression impossible : cette page a des sous-pages',
+      text: 'Rattachez-les à une autre page, ou supprimez-les d’abord. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'invalid_date',
+    {
+      title: 'Cette date de publication n’est pas valide',
+      text: 'Choisissez un jour et une heure. Rien n’a été publié.',
     },
   ],
   [

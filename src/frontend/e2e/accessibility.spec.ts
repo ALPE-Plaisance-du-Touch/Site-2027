@@ -45,6 +45,11 @@ const ADMIN_PAGES = [
   '/admin/mediatheque/demo-media-affiche',
   '/admin/mediatheque/demo-media-cour?erreur=media_in_use',
   '/admin/mediatheque/demo-media-programme/supprimer',
+  '/admin/pages',
+  '/admin/pages?fait=ordre-enregistre',
+  '/admin/pages/nouvelle',
+  '/admin/actions',
+  '/admin/actions/nouvelle',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */
@@ -169,6 +174,51 @@ test.describe('administration', () => {
     await page.getByRole('button', { name: 'Ajouter le mandat' }).click();
     await expect(page.getByLabel('Prénom')).toBeFocused();
     await expectAccessible(page);
+  });
+
+  test('a page and an action, their preview, their steps and a refused form', async ({ page }) => {
+    for (const [list, name] of [
+      ['/admin/pages', 'Informations pratiques'],
+      ['/admin/actions', 'Bourse aux vêtements'],
+    ] as const) {
+      await page.goto(list);
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+      // The editor is there before the page is measured.
+      await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+      await expectAccessible(page);
+      const record = new URL(page.url()).pathname;
+      for (const step of ['apercu', 'supprimer', '?erreur=missing_alt_text&fichiers=demo-media-affiche']) {
+        await page.goto(step.startsWith('?') ? `${record}${step}` : `${record}/${step}`);
+        await expectAccessible(page);
+      }
+    }
+
+    await page.goto('/admin/pages/nouvelle');
+    await page.getByRole('button', { name: 'Créer la page' }).click();
+    await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
+    await expectAccessible(page);
+  });
+
+  test('the toolbar of the editor, from the keyboard', async ({ page }) => {
+    await page.goto('/admin/pages/nouvelle');
+    const toolbar = page.getByRole('toolbar', { name: 'Mise en forme' });
+    await expect(toolbar).toBeVisible();
+    await page.getByLabel('Chapeau').focus();
+    await page.keyboard.press('Tab');
+    // One stop for the whole toolbar, then the arrows from button to button.
+    const first = toolbar.getByRole('button').first();
+    await expect(first).toBeFocused();
+    const names = await toolbar.getByRole('button', { disabled: false }).evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute('aria-label')),
+    );
+    for (const name of names.slice(1)) {
+      await page.keyboard.press('ArrowRight');
+      await expect(toolbar.getByRole('button', { name: name ?? '', exact: true })).toBeFocused();
+    }
+    expect(names.every(Boolean)).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('textbox', { name: 'Contenu' })).toBeFocused();
   });
 
   test('the unfolded menu of a phone', async ({ page }) => {

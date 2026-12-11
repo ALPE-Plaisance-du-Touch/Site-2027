@@ -1,0 +1,36 @@
+import type { Media } from '@/lib/api-types';
+import { mediaSources } from '../media-sources';
+
+interface FigureProps {
+  media: Media;
+  caption: string | null;
+  /** Shown for its look only: an empty alternative, whatever the library says. */
+  decorative: boolean;
+}
+
+/** An image of the library, at the width the browser needs, with its caption and credit. */
+export function Figure({ media, caption, decorative }: FigureProps) {
+  const credit = media.credit;
+  return (
+    <figure className="m-0 my-6 flex flex-col gap-2">
+      {/* The API already stores the copies that next/image would make again. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        {...mediaSources(media)}
+        sizes="(min-width: 48rem) 760px, 100vw"
+        width={media.width ?? undefined}
+        height={media.height ?? undefined}
+        alt={decorative ? '' : (media.altText ?? '')}
+        loading="lazy"
+        className="h-auto w-full rounded-md"
+      />
+      {caption || credit ? (
+        <figcaption className="text-sm text-muted">
+          {caption}
+          {caption && credit ? ' ' : null}
+          {credit ? <span>({credit})</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}

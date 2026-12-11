@@ -1,0 +1,148 @@
+/*
+ * The content editor. Tiptap injects no style of its own (`injectCSS: false`, which the security
+ * policy would refuse anyway): ProseMirror's few required rules are here, with the tokens.
+ */
+
+.editor-surface {
+  position: relative;
+  min-height: calc(var(--space-32) * 2);
+  padding: var(--space-4);
+  border: 1px solid var(--grey-500);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--white);
+  color: var(--text-body);
+  font-size: var(--text-md);
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+}
+
+.editor-surface h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--text-2xl);
+}
+
+.editor-surface h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.editor-surface ul {
+  list-style: disc;
+  padding-left: var(--space-6);
+}
+
+.editor-surface ol {
+  list-style: decimal;
+  padding-left: var(--space-6);
+}
+
+.editor-surface li > p {
+  margin-bottom: var(--space-1);
+}
+
+.editor-surface a {
+  text-decoration: underline;
+}
+
+.editor-surface blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-card-muted);
+  font-style: italic;
+}
+
+.editor-surface .tableWrapper {
+  margin: var(--space-4) 0;
+  overflow-x: auto;
+}
+
+.editor-surface table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.editor-surface th,
+.editor-surface td {
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+
+.editor-surface th {
+  background: var(--surface-card-muted);
+}
+
+.editor-surface :is(th, td) > p {
+  margin: 0;
+}
+
+.editor-surface .selectedCell {
+  background: var(--surface-brand-soft);
+}
+
+.editor-columns {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+@media (min-width: 48rem) {
+  .editor-columns {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.editor-column {
+  padding: var(--space-3);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.editor-callout[data-tone='info'] {
+  background: var(--info-bg);
+}
+
+.editor-callout[data-tone='success'] {
+  background: var(--success-bg);
+}
+
+.editor-callout[data-tone='warning'] {
+  background: var(--warning-bg);
+}
+
+.editor-callout[data-tone='danger'] {
+  background: var(--danger-bg);
+}
+
+.editor-surface .ProseMirror-selectednode {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+
+.ProseMirror-gapcursor {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.ProseMirror-gapcursor::after {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  display: block;
+  width: var(--space-5);
+  border-top: 1px solid var(--text-strong);
+  content: '';
+}
+
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
