@@ -4,6 +4,7 @@ import type { Page, Prisma, SchoolType } from '../generated/prisma/client.js';
 import { NOT_ENDED } from '../reference/in-force.js';
 import { currentFirstYear, labelOfYear, membershipFirstYear } from '../reference/school-years.js';
 import { typesListedAs } from '../reference/schools.js';
+import { readSettings, type RoleEmails } from '../settings/settings.js';
 import { shownDates, whereWhen } from './events.js';
 import { mediaIdsOf } from './media-uses.js';
 import { inTreeOrder } from './pages.js';
@@ -386,9 +387,13 @@ export async function schoolItem(db: Database, slug: string, now = new Date()) {
 // Team and membership.
 // ---------------------------------------------------------------------------------------------
 
-/** The mandates in force this year: a name only with its consent, the role address always. */
+/**
+ * The mandates in force this year: a name and a face only with its consent, the address of the
+ * function always, the one set in the settings when the mandate has none.
+ */
 export async function team(db: Database, now = new Date()) {
   const firstYear = currentFirstYear(now);
+  const { roleEmails } = await readSettings(db);
   const mandates = await db.mandate.findMany({
     where: { ...NOT_ENDED, schoolYear: { firstYear } },
     orderBy: [{ body: 'asc' }, { position: 'asc' }],
@@ -398,20 +403,33 @@ export async function team(db: Database, now = new Date()) {
       body: true,
       functionEmail: true,
       displayConsentAt: true,
+      photoId: true,
       guardian: { select: { firstName: true, lastName: true } },
       school: { select: { shortName: true, slug: true, active: true } },
     },
   });
-  const members = mandates.map(({ displayConsentAt, guardian, school, ...mandate }) => ({
-    ...mandate,
-    name: displayConsentAt && guardian ? `${guardian.firstName} ${guardian.lastName}` : null,
-    school: school?.active ? { shortName: school.shortName, slug: school.slug } : null,
-  }));
+  const members = mandates.map(({ displayConsentAt, guardian, school, photoId, functionEmail, ...mandate }) => {
+    const isShown = displayConsentAt !== null && guardian !== null;
+    return {
+      ...mandate,
+      functionEmail: functionEmail ?? roleEmails[mandate.function as keyof RoleEmails] ?? null,
+      name: isShown ? `${guardian.firstName} ${guardian.lastName}` : null,
+      photoId: isShown ? photoId : null,
+      school: school?.active ? { shortName: school.shortName, slug: school.slug } : null,
+    };
+  });
   return {
     schoolYear: labelOfYear(firstYear),
     bureau: members.filter(({ body }) => body === 'BUREAU'),
     board: members.filter(({ body }) => body === 'BOARD'),
+    files: await filesOf(db, [], members.map(({ photoId }) => photoId)),
   };
+}
+
+/** What the whole site shows of the settings: never an address, which the contact form replaces. */
+export async function publicSettings(db: Database) {
+  const { contactEmail: _general, roleEmails: _roles, ...shown } = await readSettings(db);
+  return shown;
 }
 
 /** The year a family joins today, its fee and its HelloAsso form, when they are decided. */

@@ -5,6 +5,7 @@ import {
   callWithToken,
   createToken,
   insertAccount,
+  insertMedia,
   signIn,
   startEmpty,
   type TestContext,
@@ -209,6 +210,50 @@ describe('mandates', () => {
     expect(Date.parse(given.displayConsentAt ?? '')).toBeGreaterThan(Date.now() - 60_000);
     expect(unrelated.displayConsentAt).toBe(given.displayConsentAt);
     expect(withdrawn.displayConsentAt).toBeNull();
+  });
+
+  it('show their photo on the public team only with the display consent', async () => {
+    await insertMedia(context, 'face', { altText: 'Portrait' });
+    await insertMedia(context, 'other-face', { altText: 'Portrait' });
+    await insertMedia(context, 'report', { kind: 'DOCUMENT' });
+    await context.app.db.settings.create({
+      data: { roleEmails: { TREASURER: 'tresorerie@alpe.example.org', PRESIDENT: 'non@alpe.example.org' } },
+    });
+    const shown = await idOf('alix', 'PRESIDENT', {
+      photoId: 'face',
+      displayConsent: true,
+      functionEmail: 'presidence@alpe.example.org',
+    });
+    const hidden = await idOf('camille', 'TREASURER', { photoId: 'other-face' });
+    expect((await give('sacha', 'SECRETARY', { photoId: 'report' })).statusCode).toBe(400);
+
+    const team = async () =>
+      (await context.app.inject({ url: '/api/public/team' })).json<{
+        bureau: { id: string; name: string | null; photoId: string | null; functionEmail: string | null }[];
+        files: Record<string, unknown>;
+      }>();
+    const before = await team();
+    expect(before.bureau).toEqual([
+      expect.objectContaining({ id: shown, name: 'Alix Exemple', photoId: 'face', functionEmail: 'presidence@alpe.example.org' }),
+      expect.objectContaining({ id: hidden, name: null, photoId: null, functionEmail: 'tresorerie@alpe.example.org' }),
+    ]);
+    expect(Object.keys(before.files)).toEqual(['face']);
+
+    // In use: named by its function and year, never by the person, and kept from deletion.
+    const file = await call(context, admin, { url: '/api/media/face' });
+    expect(file.json<{ uses: unknown[] }>().uses).toEqual([
+      { kind: 'MANDATE', id: shown, title: 'Présidence, 2026-2027' },
+    ]);
+    expect((await call(context, admin, { method: 'DELETE', url: '/api/media/face' })).statusCode).toBe(409);
+
+    expect((await change(shown, { displayConsent: false })).statusCode).toBe(200);
+    const after = await team();
+    expect(after.bureau[0]).toMatchObject({ name: null, photoId: null });
+    expect(after.files).toEqual({});
+
+    expect((await change(shown, { photoId: null })).json<{ photoId: string | null }>().photoId).toBeNull();
+    expect((await call(context, admin, { method: 'DELETE', url: `${URL}/${hidden}` })).statusCode).toBe(204);
+    expect(await context.app.db.mediaUse.count()).toBe(0);
   });
 
   it('end once, stay in the archive and can no longer change', async () => {

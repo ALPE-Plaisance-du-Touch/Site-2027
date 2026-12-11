@@ -18,9 +18,9 @@ import {
   CONTENT_READ,
   CONTENT_WRITE,
   idParamsSchema,
+  keyFigureSchema,
   mediaIdSchema,
   moveBodySchema,
-  optionalText,
   publicationProperties,
   publishBodySchema,
   refusals,
@@ -37,17 +37,6 @@ import {
 } from './content-schemas.js';
 
 const MAX_CONTACT_EMAILS = 10;
-
-const keyFigureSchema = {
-  type: 'object',
-  required: ['value', 'label'],
-  additionalProperties: false,
-  properties: {
-    value: { ...requiredText(20), description: 'Like "1 200"' },
-    label: requiredText(60),
-    subLabel: optionalText(80),
-  },
-} as const;
 
 const inputProperties = {
   name: requiredText(120),

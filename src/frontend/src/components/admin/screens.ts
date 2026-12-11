@@ -1,13 +1,22 @@
 import { canOpen, type Access } from '@/lib/access';
 import type { SignedInAccount } from '@/lib/api-types';
 
-export interface NavGroup {
+interface Screen {
+  href: string;
   label: string;
-  screens: { href: string; label: string; description: string }[];
+  description: string;
 }
 
-/** Every screen of the administration, with what opens it. Pages check it again. */
-const GROUPS: (NavGroup & { access: Access })[] = [
+export interface NavGroup {
+  label: string;
+  screens: Screen[];
+}
+
+/**
+ * Every screen of the administration, with what opens it: its group's access, unless it has its
+ * own. Pages check it again.
+ */
+const GROUPS: { label: string; access: Access; screens: (Screen & { access?: readonly Access[] })[] }[] = [
   {
     label: 'Contenu',
     access: 'EDITOR',
@@ -41,6 +50,12 @@ const GROUPS: (NavGroup & { access: Access })[] = [
         href: '/admin/mediatheque',
         label: 'Médiathèque',
         description: 'Ajouter les images et les documents, et décrire chaque image.',
+      },
+      {
+        href: '/admin/messages',
+        label: 'Messages',
+        description: 'Lire les messages du formulaire de contact et noter ceux qui sont traités.',
+        access: ['EDITOR', 'BUREAU'],
       },
     ],
   },
@@ -79,11 +94,21 @@ const GROUPS: (NavGroup & { access: Access })[] = [
         label: 'Journal d’audit',
         description: 'Voir qui a fait quoi, et quand.',
       },
+      {
+        href: '/admin/reglages',
+        label: 'Réglages',
+        description: 'Choisir où vont les messages, les chiffres de l’accueil et les réseaux sociaux.',
+      },
     ],
   },
 ];
 
 /** The groups this account may open; none for someone who has no place in the administration. */
 export function screensFor(account: SignedInAccount): NavGroup[] {
-  return GROUPS.filter(({ access }) => canOpen(account, access));
+  return GROUPS.map(({ label, access, screens }) => ({
+    label,
+    screens: screens
+      .filter((screen) => canOpen(account, screen.access ?? access))
+      .map(({ href, label: name, description }) => ({ href, label: name, description })),
+  })).filter(({ screens }) => screens.length > 0);
 }

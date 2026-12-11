@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
 import { MandateForm } from '../MandateForm';
 import { createMandate } from '../actions';
-import { chosenYear, peopleChoices, schoolChoices, teamPath } from '../read';
+import { chosenYear, peopleChoices, photoChoices, schoolChoices, teamPath } from '../read';
 
 export const metadata: Metadata = { title: 'Nouveau mandat' };
 
@@ -13,7 +13,7 @@ export default async function NewMandatePage({
 }: PageProps<'/admin/mandats/nouveau'>) {
   const year = await chosenYear(await searchParams);
   if (!year) redirect('/admin/mandats');
-  const [people, schools] = await Promise.all([peopleChoices(), schoolChoices()]);
+  const [people, schools, images] = await Promise.all([peopleChoices(), schoolChoices(), photoChoices()]);
 
   return (
     <>
@@ -26,6 +26,7 @@ export default async function NewMandatePage({
           action={createMandate.bind(null, year.id)}
           people={people}
           schools={schools}
+          images={images}
           submitLabel="Ajouter le mandat"
         />
       </Panel>

@@ -7,7 +7,7 @@ import { formatDay } from '@/lib/dates';
 import { FUNCTIONS, labelOf } from '@/lib/labels';
 import { MandateForm } from '../MandateForm';
 import { updateMandate } from '../actions';
-import { nameOf, readMandate, schoolChoices, teamPath } from '../read';
+import { nameOf, photoChoices, readMandate, schoolChoices, teamPath } from '../read';
 
 type Props = PageProps<'/admin/mandats/[id]'>;
 
@@ -32,8 +32,10 @@ export default async function MandatePage({ params }: Props) {
     schoolId: mandate.school?.id ?? '',
     functionEmail: mandate.functionEmail ?? '',
     displayConsent: mandate.displayConsentAt ? 'on' : '',
+    photoId: mandate.photoId ?? '',
     notes: mandate.notes ?? '',
   };
+  const images = await photoChoices(mandate.photoId);
 
   return (
     <>
@@ -75,6 +77,7 @@ export default async function MandatePage({ params }: Props) {
               action={updateMandate.bind(null, { id, schoolYearId: schoolYear.id })}
               initial={values}
               schools={await schoolChoices()}
+              images={images}
               submitLabel="Enregistrer"
             />
           </Panel>

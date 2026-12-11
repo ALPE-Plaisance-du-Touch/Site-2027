@@ -2,6 +2,7 @@ import type { AuditAuthor, AuditChange, AuditRecorder, Transaction } from '../au
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { GoverningBody, MandateFunction, Prisma } from '../generated/prisma/client.js';
+import { checkContentFiles, recordUses, type ContentFiles } from '../content/publication.js';
 import { writeMandates } from './guardians.js';
 import { NOT_ENDED } from './in-force.js';
 import { labelOfYear } from './school-years.js';
@@ -34,6 +35,7 @@ const FIELDS = {
   schoolId: 'établissement',
   functionEmail: 'adresse de fonction',
   displayConsent: 'accord d’affichage',
+  photoId: 'photo',
   notes: 'notes internes',
 } as const;
 
@@ -51,6 +53,8 @@ export interface MandateSettings {
   schoolId?: string | null;
   functionEmail?: string | null;
   displayConsent?: boolean;
+  /** An image of the library, shown on the site with the display consent only. */
+  photoId?: string | null;
   notes?: string | null;
 }
 
@@ -117,6 +121,8 @@ async function refuseDuplicate(
   }
 }
 
+const filesOf = (photoId: string | null): ContentFiles => ({ contents: [], images: { photoId } });
+
 async function nextPosition(
   tx: Transaction,
   schoolYearId: string,
@@ -155,6 +161,8 @@ export function createMandate(
     }
     await refuseWrongSchool(tx, { function: input.function, schoolId });
     await refuseDuplicate(tx, { ...fields, schoolId });
+    const files = filesOf(fields.photoId ?? null);
+    await checkContentFiles(tx, files);
 
     const mandate = await tx.mandate.create({
       data: {
@@ -165,6 +173,7 @@ export function createMandate(
       },
       include: WITH_DETAILS,
     });
+    await recordUses(tx, 'MANDATE', mandate.id, files);
     await recordCreation(audit, mandate);
     return mandate;
   });
@@ -190,6 +199,8 @@ export function updateMandate(
     }
     await refuseWrongSchool(tx, after);
     await refuseDuplicate(tx, after, id);
+    const files = filesOf(after.photoId ?? null);
+    await checkContentFiles(tx, files);
 
     const { displayConsent: _consent, ...fields } = input;
     const mandate = await tx.mandate.update({
@@ -205,6 +216,7 @@ export function updateMandate(
       },
       include: WITH_DETAILS,
     });
+    await recordUses(tx, 'MANDATE', id, files);
     await audit.record({
       action: 'UPDATE',
       objectType: 'MANDATE',
@@ -291,6 +303,7 @@ export function endMandate(db: Database, author: AuditAuthor, id: string): Promi
 export function deleteMandate(db: Database, author: AuditAuthor, id: string): Promise<void> {
   return writeMandates(db, author, async (tx, audit) => {
     const mandate = await findMandate(tx, id);
+    await tx.mediaUse.deleteMany({ where: { contentKind: 'MANDATE', contentId: id } });
     await tx.mandate.delete({ where: { id } });
     await audit.record({
       action: 'DELETE',

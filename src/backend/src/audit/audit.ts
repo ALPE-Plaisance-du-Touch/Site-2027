@@ -25,6 +25,8 @@ export const AUDIT_OBJECT_TYPES = [
   'NEWS',
   'PLACE',
   'EVENT',
+  'SETTINGS',
+  'CONTACT_MESSAGE',
 ] as const;
 
 export type Transaction = Prisma.TransactionClient;

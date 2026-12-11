@@ -23,34 +23,35 @@ enum AccountOrigin {
 
 /// A person who can sign in. Model and field names follow better-auth.
 model User {
-  id             String          @id
-  name           String
-  email          String          @unique
-  emailVerified  Boolean         @default(false)
-  image          String?
-  role           Role            @default(READER)
-  origin         AccountOrigin
-  disabledAt     DateTime?       @db.Timestamptz(3)
+  id              String           @id
+  name            String
+  email           String           @unique
+  emailVerified   Boolean          @default(false)
+  image           String?
+  role            Role             @default(READER)
+  origin          AccountOrigin
+  disabledAt      DateTime?        @db.Timestamptz(3)
   /// Creation or last reactivation: inactivity never counts from before.
-  activeSince    DateTime        @default(now()) @db.Timestamptz(3)
-  lastLoginAt    DateTime?       @db.Timestamptz(3)
-  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
-  sessions       Session[]
-  accounts       Account[]
-  apiTokens      ApiToken[]
+  activeSince     DateTime         @default(now()) @db.Timestamptz(3)
+  lastLoginAt     DateTime?        @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  sessions        Session[]
+  accounts        Account[]
+  apiTokens       ApiToken[]
   /// Who the account is, set by an administrator: it hands over the rights of the mandates.
-  guardianId     String?         @unique
-  guardian       Guardian?       @relation(fields: [guardianId], references: [id], onDelete: SetNull)
-  uploads        Media[]
-  pagesCreated   Page[]          @relation("pageCreatedBy")
-  pagesChanged   Page[]          @relation("pageUpdatedBy")
-  actionsCreated ContentAction[] @relation("actionCreatedBy")
-  actionsChanged ContentAction[] @relation("actionUpdatedBy")
-  newsCreated    News[]          @relation("newsCreatedBy")
-  newsChanged    News[]          @relation("newsUpdatedBy")
-  eventsCreated  Event[]         @relation("eventCreatedBy")
-  eventsChanged  Event[]         @relation("eventUpdatedBy")
+  guardianId      String?          @unique
+  guardian        Guardian?        @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  uploads         Media[]
+  pagesCreated    Page[]           @relation("pageCreatedBy")
+  pagesChanged    Page[]           @relation("pageUpdatedBy")
+  actionsCreated  ContentAction[]  @relation("actionCreatedBy")
+  actionsChanged  ContentAction[]  @relation("actionUpdatedBy")
+  newsCreated     News[]           @relation("newsCreatedBy")
+  newsChanged     News[]           @relation("newsUpdatedBy")
+  eventsCreated   Event[]          @relation("eventCreatedBy")
+  eventsChanged   Event[]          @relation("eventUpdatedBy")
+  messagesHandled ContactMessage[]
 
   @@map("user")
 }
@@ -183,6 +184,7 @@ model School {
 
   mandates Mandate[]
   news     News[]
+  messages ContactMessage[]
 
   @@index([attachedToId])
   @@map("school")
@@ -241,6 +243,8 @@ model Mandate {
   functionEmail    String?
   /// When the person agreed to have their name published, for this mandate alone.
   displayConsentAt DateTime?       @db.Timestamptz(3)
+  /// An image of the library, shown with the display consent only.
+  photoId          String?
   /// Order within the body.
   position         Int
   /// A mandate is in force until then, and for its school year only.
@@ -335,6 +339,7 @@ enum ContentKind {
   NEWS
   EVENT
   SCHOOL
+  MANDATE
 }
 
 /// A file that a content shows or offers, replaced at each save of that content. A file in use
@@ -413,6 +418,7 @@ model ContentAction {
   updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
   news          News[]
   events        Event[]
+  messages      ContactMessage[]
 
   @@index([position])
   @@index([createdById])
@@ -515,4 +521,66 @@ model Event {
   @@index([createdById])
   @@index([updatedById])
   @@map("event")
+}
+
+/// The settings of the site, set by an administrator. One record only.
+model Settings {
+  /// Always 1: a check in the database refuses any other.
+  id                    Int      @id @default(1)
+  /// Where a message about the association goes, and in copy of the others.
+  contactEmail          String?
+  /// The association's address for each function of the bureau, by function.
+  roleEmails            Json     @default("{}")
+  /// Up to four { value, label, subLabel }, shown on the home page.
+  keyFigures            Json     @default("[]")
+  facebookUrl           String?
+  instagramUrl          String?
+  linkedinUrl           String?
+  /// The association at HelloAsso: the start of every campaign address.
+  helloAssoOrganization String?
+  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("settings")
+}
+
+/// What a message is about, beside an action or a school.
+enum ContactTopic {
+  ACTION
+  SCHOOL
+  ASSOCIATION
+  MEMBERSHIP
+  OTHER
+}
+
+enum ContactMessageState {
+  TO_HANDLE
+  HANDLED
+}
+
+/// A message sent through the contact form. Kept 12 months after it is handled.
+model ContactMessage {
+  id          String              @id @default(uuid())
+  name        String
+  email       String
+  topic       ContactTopic
+  actionId    String?
+  action      ContentAction?      @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  schoolId    String?
+  school      School?             @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  /// The subject as the sender saw it, kept when the action or the school goes.
+  subject     String
+  message     String
+  receivedAt  DateTime            @default(now()) @db.Timestamptz(3)
+  state       ContactMessageState @default(TO_HANDLE)
+  handledAt   DateTime?           @db.Timestamptz(3)
+  handledById String?
+  handledBy   User?               @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  /// The addresses it was mailed to, copy included. Empty: nobody was mailed.
+  mailedTo    String[]            @default([])
+
+  @@index([state, receivedAt])
+  @@index([actionId])
+  @@index([schoolId])
+  @@index([handledById])
+  @@map("contact_message")
 }

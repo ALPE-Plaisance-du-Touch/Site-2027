@@ -5,11 +5,12 @@ import { PageHeader } from '@/components/admin/PageHeader';
 import { PublicationBadge } from '@/components/admin/PublicationPanel';
 import { screensFor } from '@/components/admin/screens';
 import { buttonClasses } from '@/components/ui/Button';
-import { hasRole } from '@/lib/access';
-import type { AgendaEvent, ContentAction, ContentPage, News, Page, PublicationStatus } from '@/lib/api-types';
+import { canOpen, hasRole } from '@/lib/access';
+import type { AgendaEvent, ContentAction, ContentPage, Inbox, News, Page, PublicationStatus } from '@/lib/api-types';
 import { currentSchoolYear, formatDay, formatEventDates } from '@/lib/dates';
 import { readAsAccount, requireAccount } from '@/lib/session';
 import { VisibilityBadge } from './agenda/VisibilityBadge';
+import { READERS as MESSAGE_READERS } from './messages/read';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
 
@@ -60,6 +61,9 @@ export default async function DashboardPage() {
   const [drafts, events] = isEditor
     ? await Promise.all([readDrafts(), readAsAccount<Page<AgendaEvent>>(`/api/events?pageSize=${EVENTS_SHOWN}`)])
     : [[], null];
+  const toHandle = canOpen(account, MESSAGE_READERS)
+    ? (await readAsAccount<Inbox>('/api/contact-messages?pageSize=1')).toHandle
+    : null;
 
   return (
     <>
@@ -79,6 +83,23 @@ export default async function DashboardPage() {
           ) : null
         }
       />
+      {toHandle !== null ? (
+        <section aria-labelledby="messages-title" className={`${SECTION} sm:flex-row sm:items-center sm:justify-between`}>
+          <div className="flex flex-col gap-1">
+            <h2 id="messages-title" className="text-xl">
+              Messages de contact
+            </h2>
+            <p className="m-0">
+              {toHandle === 0
+                ? 'Aucun message à traiter.'
+                : `${toHandle} ${toHandle > 1 ? 'messages' : 'message'} à traiter.`}
+            </p>
+          </div>
+          <Link href="/admin/messages" className="self-start py-2 font-bold sm:self-center">
+            Lire les messages →
+          </Link>
+        </section>
+      ) : null}
       {isEditor && events ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <section aria-labelledby="drafts-title" className={SECTION}>

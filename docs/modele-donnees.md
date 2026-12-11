@@ -112,8 +112,9 @@ Une fonction exercée par une personne pour une année. Alimente la page « L'é
 - fonction (liste fermée reprise de la base actuelle : président, secrétaire et secrétaire adjoint, trésorier et trésorier adjoint, vice-présidences, délégués, webmaster, membre du CA…). Deux sortes de fonctions n'en font plus partie : les responsables d'une action (bourse, forum des métiers) se lisent sur l'action, et les têtes de liste sur la liste électorale (décidé le 8 décembre 2026).
 - instance : bureau ou conseil d'administration
 - responsable, année scolaire, établissement (pour une vice-présidence)
-- adresse e-mail de fonction
+- adresse e-mail de fonction ; à défaut, celle que les réglages donnent à cette fonction
 - **accord d'affichage public** du nom, par mandat. Sans accord, la fonction s'affiche sans nom, avec son adresse de fonction.
+- **photo** facultative, une image de la médiathèque choisie par mandat : elle ne s'affiche qu'avec l'accord d'affichage, et la médiathèque la garde de la suppression tant que le mandat l'utilise (décidé le 11 décembre 2026). La reconduction ne la reprend pas.
 - ordre d'affichage, notes internes
 - **fin anticipée** : un mandat peut s'arrêter avant la fin de l'année, tout de suite et jamais à une date future. Il reste dans l'archive, mais ne donne plus de droit et n'est plus affiché. La suppression ne sert qu'à corriger une erreur de saisie.
 
@@ -230,7 +231,23 @@ Remplie lors de la reprise du WordPress, servie par le site.
 | Un sujet général | L'adresse de contact générale | — |
 | Une action ou un établissement sans adresse de contact | L'adresse de contact générale | — |
 
-L'adresse de contact générale est un réglage du site.
+L'adresse de contact générale est un réglage du site. Le message est enregistré avant d'être envoyé : si personne ne peut le recevoir (aucune adresse, envoi en échec), il attend dans la boîte de l'administration, qui le signale. La réponse va directement à l'expéditeur.
+
+**Protection** : un champ caché que seuls les robots remplissent, un temps minimal de saisie de 3 secondes, 5 messages par adresse et 20 par visiteur toutes les 15 minutes. Un message refusé n'est ni enregistré ni envoyé.
+
+**Traitement** : les éditeurs et les membres du bureau lisent les messages et les marquent traités ; le site retient qui et quand. Un message traité le reste. Conservation : 12 mois après traitement, purge avec les autres règles de conservation au lot 5.
+
+### Réglages
+
+Un seul enregistrement, modifié par un admin technique et journalisé champ par champ, sans les adresses :
+
+- adresse de contact générale
+- adresses de fonction, par fonction du bureau et des commissions, valables d'une année sur l'autre
+- chiffres clés de l'association pour l'accueil (quatre au plus : valeur, libellé, précision facultative)
+- liens Facebook, Instagram et LinkedIn, vers ces réseaux seulement
+- organisation HelloAsso
+
+Le site public en lit les chiffres clés et les réseaux, jamais les adresses : le formulaire de contact les remplace. Le lien d'invitation du groupe WhatsApp des adhérents s'y ajoutera avec l'espace « Ma famille ».
 
 ## 4. Gestion
 
