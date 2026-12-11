@@ -12,7 +12,8 @@ const ID = 'fichiers';
 const HINT = `Images JPEG, PNG ou WebP, et documents PDF : ${formatSize(MAX_FILE_BYTES)} au plus chacun, ${MAX_FILES} fichiers et ${formatSize(MAX_SEND_BYTES)} au plus par envoi. Les images perdent leurs métadonnées (lieu, appareil) ; un PDF garde les siennes, comme son auteur.`;
 
 /** A form of its own, which works without JavaScript. Each file is added or refused on its own. */
-export function UploadForm() {
+/** `list` holds the filters of the list, to come back to once the files are added. */
+export function UploadForm({ list }: { list: string }) {
   const [state, submit, isPending] = useActionState<UploadState | null, FormData>(uploadFiles, null);
   // Said before sending: beyond its limit, the site refuses the whole sending at once.
   const [tooMuch, setTooMuch] = useState<string | null>(null);
@@ -34,6 +35,7 @@ export function UploadForm() {
 
   return (
     <form ref={form} action={submit} onSubmit={check} className="flex flex-col gap-4">
+      <input type="hidden" name="liste" value={list} />
       <Field id={ID} label="Fichiers à ajouter" hint={HINT} error={error}>
         <input
           id={ID}

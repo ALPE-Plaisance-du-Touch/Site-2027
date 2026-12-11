@@ -65,7 +65,7 @@ export default async function MediaLibraryPage({ searchParams }: PageProps<'/adm
       />
 
       <Panel title="Ajouter des fichiers">
-        <UploadForm />
+        <UploadForm list={listQuery} />
       </Panel>
 
       <nav aria-label="Types de fichiers">
