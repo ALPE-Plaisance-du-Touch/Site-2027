@@ -40,7 +40,7 @@ export async function apiAs(
  * site already leads to but a later phase of lot 4 builds, with every address below them. Remove
  * each one as it is built.
  */
-export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable', '/actualites', '/agenda', '/adhesion', '/contact'];
+export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable', '/adhesion', '/contact'];
 
 const isExpectedMissing = (url: string) => {
   const { pathname } = new URL(url);

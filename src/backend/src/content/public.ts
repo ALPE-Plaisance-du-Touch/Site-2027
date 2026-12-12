@@ -6,6 +6,7 @@ import { currentFirstYear, labelOfYear, membershipFirstYear } from '../reference
 import { typesListedAs } from '../reference/schools.js';
 import { readSettings, type RoleEmails } from '../settings/settings.js';
 import { shownDates, whereWhen } from './events.js';
+import type { CalendarEvent } from './icalendar.js';
 import { mediaIdsOf } from './media-uses.js';
 import { inTreeOrder } from './pages.js';
 import { whereStatus } from './publication.js';
@@ -286,6 +287,38 @@ export async function eventItem(db: Database, slug: string, now = new Date()) {
     externalUrl,
     files: await filesOf(db, [content], [event.imageId]),
   };
+}
+
+/** The most a feed holds: years of an association's agenda. */
+const MAX_FEED_EVENTS = 500;
+
+const CALENDAR_EVENT = {
+  id: true,
+  title: true,
+  slug: true,
+  allDay: true,
+  startsAt: true,
+  endsAt: true,
+  statusNote: true,
+  updatedAt: true,
+  place: { select: { name: true, postalAddress: true } },
+} as const satisfies Prisma.EventSelect;
+
+/** The public events not over yet, soonest first, for calendar applications. */
+export function agendaFeed(db: Database, now = new Date()): Promise<CalendarEvent[]> {
+  return db.event.findMany({
+    where: { AND: [publicEvents(now), whereWhen('upcoming', now)] },
+    select: CALENDAR_EVENT,
+    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+    take: MAX_FEED_EVENTS,
+  });
+}
+
+/** One public event, past ones included, to add to a calendar. */
+export async function calendarEvent(db: Database, slug: string, now = new Date()): Promise<CalendarEvent> {
+  const event = await db.event.findFirst({ where: { slug, ...publicEvents(now) }, select: CALENDAR_EVENT });
+  if (!event) throw notFound('Event');
+  return event;
 }
 
 // ---------------------------------------------------------------------------------------------

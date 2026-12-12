@@ -170,6 +170,8 @@ const PUBLIC_ROUTES = [
   'GET /api/public/news/{slug}',
   'GET /api/public/events',
   'GET /api/public/events/{slug}',
+  'GET /api/public/agenda.ics',
+  'GET /api/public/events/{slug}/ics',
   'GET /api/public/schools',
   'GET /api/public/schools/{slug}',
   'GET /api/public/team',

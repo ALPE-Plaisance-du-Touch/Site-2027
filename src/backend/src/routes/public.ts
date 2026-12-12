@@ -1,7 +1,11 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { AppConfig } from '../config.js';
+import { calendar, type CalendarEvent } from '../content/icalendar.js';
 import {
   actionItem,
   actionList,
+  agendaFeed,
+  calendarEvent,
   eventItem,
   eventList,
   membership,
@@ -132,7 +136,21 @@ const member = objectOf({
   school: objectOf({ shortName: text, slug: text }, true),
 });
 
-export async function publicRoutes(app: FastifyInstance): Promise<void> {
+const CALENDAR_NAME = 'Agenda ALPE Plaisance du Touch';
+const calendarAnswer = {
+  200: { description: 'An iCalendar file (RFC 5545)', content: { 'text/calendar': { schema: { type: 'string' } } } },
+} as const;
+
+function sendCalendar(reply: FastifyReply, events: CalendarEvent[], siteUrl: string, download?: string) {
+  void reply
+    .header('content-type', 'text/calendar; charset=utf-8')
+    // As the site caches its own reads: a calendar asks again every few hours anyway.
+    .header('cache-control', 'public, max-age=300');
+  if (download) void reply.header('content-disposition', `attachment; filename="${download}.ics"`);
+  return reply.send(calendar(events, { siteUrl, name: CALENDAR_NAME }));
+}
+
+export async function publicRoutes(app: FastifyInstance, { config }: { config: AppConfig }): Promise<void> {
   app.get(
     '/pages/tree',
     {
@@ -314,6 +332,34 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     (request) => eventItem(app.db, request.params.slug),
+  );
+
+  app.get(
+    '/agenda.ics',
+    {
+      config: EVERYONE,
+      schema: {
+        summary: 'The public events not over yet, as an iCalendar feed to subscribe to',
+        response: calendarAnswer,
+      },
+    },
+    async (_request, reply) => sendCalendar(reply, await agendaFeed(app.db), config.PUBLIC_SITE_URL),
+  );
+
+  app.get<BySlug>(
+    '/events/:slug/ics',
+    {
+      config: EVERYONE,
+      schema: {
+        summary: 'A public event, as an iCalendar file to add to a calendar',
+        params: slugParams,
+        response: { ...calendarAnswer, 404: errorResponseSchema },
+      },
+    },
+    async (request, reply) => {
+      const event = await calendarEvent(app.db, request.params.slug);
+      return sendCalendar(reply, [event], config.PUBLIC_SITE_URL, event.slug);
+    },
   );
 
   app.get<{ Querystring: { type?: SchoolType } }>(

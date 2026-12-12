@@ -148,7 +148,7 @@ export async function buildApp(
   await app.register(newsRoutes, { prefix: '/api/news' });
   await app.register(placeRoutes, { prefix: '/api/places' });
   await app.register(eventRoutes, { prefix: '/api/events' });
-  await app.register(publicRoutes, { prefix: '/api/public' });
+  await app.register(publicRoutes, { prefix: '/api/public', config });
   await app.register(contactRoutes, { prefix: '/api/contact', config, mailer });
   await app.register(contactMessageRoutes, { prefix: '/api/contact-messages' });
   await app.register(settingsRoutes, { prefix: '/api/settings' });
