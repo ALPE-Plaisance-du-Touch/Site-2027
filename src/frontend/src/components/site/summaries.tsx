@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { eventTile, formatEventDates, formatLongDay } from '@/lib/dates';
 import { EVENT_TYPES, labelOf } from '@/lib/labels';
-import type { EventSummary, NewsSummary, PublicFiles } from '@/lib/public-types';
+import type { ActionSummary, EventSummary, NewsSummary, PublicFiles } from '@/lib/public-types';
+import { cardClasses } from './Card';
 import { EventCard } from './EventCard';
 import { LibraryImage } from './LibraryImage';
 import { NewsCard } from './NewsCard';
@@ -52,6 +54,32 @@ export function EventCards({ items, headingLevel = 3 }: { items: EventSummary[];
           />
         </li>
       ))}
+    </ul>
+  );
+}
+
+/** The actions as cards, in their order. */
+export function ActionCards({ items, files, headingLevel = 2 }: { items: ActionSummary[]; files: PublicFiles; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  return (
+    <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(({ id, name, slug, summary, imageId }) => {
+        const image = imageId ? files[imageId] : undefined;
+        return (
+          <li key={id} className={`${cardClasses({ interactive: true })} flex flex-col gap-3 p-5`}>
+            {image ? (
+              <div className="aspect-video overflow-hidden rounded-md [&_img]:h-full [&_img]:object-cover">
+                <LibraryImage file={image} sizes={CARD_SIZES} decorative />
+              </div>
+            ) : null}
+            <Heading className="text-xl wrap-anywhere">{name}</Heading>
+            <p className="m-0 leading-normal">{summary}</p>
+            <Link href={`/actions/${slug}`} className="mt-auto inline-block py-2 font-bold">
+              Découvrir l’action<span className="sr-only"> : {name}</span> →
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

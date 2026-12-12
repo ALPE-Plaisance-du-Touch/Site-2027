@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Home, membership and contact
@@ -107,3 +107,7 @@ status: pending
 | 1 | The home page holds the parts of mock-up 1 and stays within the Lighthouse budgets |
 | 2 | The year offered follows the 1 July switch, and no button leads nowhere |
 | 3 | A message reaches the right addresses with and without JavaScript, and refused ones say why |
+
+- Lighthouse on the home page, 12 December 2026: LCP 2.1 s, CLS 0, weights within budget; the performance score is 0.87, a warning below 0.9, from 410 ms of blocking time. Phase 7 measures every template and looks at it.
+- The 1 July switch is tested on the API (`public.test.ts`); the browser test checks the page follows the year the API gives, and that no HelloAsso button shows without a form.
+- The form heading is « Nous écrire »: « Votre message » would give the form and its text field the same name.
