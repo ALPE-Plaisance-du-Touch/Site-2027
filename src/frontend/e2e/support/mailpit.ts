@@ -27,3 +27,15 @@ export async function signInLink(address: string, count = 1): Promise<string> {
   if (!link) throw new Error('No sign-in link in the message');
   return link;
 }
+
+interface Summary {
+  To: { Address: string }[];
+  Cc: { Address: string }[] | null;
+  ReplyTo: { Address: string }[] | null;
+}
+
+/** The messages whose text holds these words, newest first. */
+export async function messagesWith(words: string): Promise<Summary[]> {
+  const query = encodeURIComponent(`"${words}"`);
+  return (await read<{ messages: Summary[] }>(`search?query=${query}`)).messages;
+}

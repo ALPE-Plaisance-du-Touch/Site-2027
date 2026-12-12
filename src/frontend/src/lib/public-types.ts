@@ -138,3 +138,12 @@ export interface PublicTeam extends WithFiles {
   bureau: TeamMember[];
   board: TeamMember[];
 }
+
+export interface PublicMembership {
+  /** « 2026-2027 »: until 30 June the current year, from 1 July the next. */
+  schoolYear: string;
+  firstYear: number;
+  /** Null until decided. */
+  feeCents: number | null;
+  helloAssoFormSlug: string | null;
+}

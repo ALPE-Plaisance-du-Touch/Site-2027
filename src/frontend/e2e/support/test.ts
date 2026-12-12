@@ -36,11 +36,10 @@ export async function apiAs(
 }
 
 /**
- * Addresses that answer 404 on purpose: the site's « introuvable » page, and the sections the
- * site already leads to but a later phase of lot 4 builds, with every address below them. Remove
- * each one as it is built.
+ * Addresses that answer 404 on purpose, with every address below them: the site's « introuvable »
+ * page, where every missing content leads.
  */
-export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable', '/adhesion', '/contact'];
+export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable'];
 
 const isExpectedMissing = (url: string) => {
   const { pathname } = new URL(url);
