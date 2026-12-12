@@ -15,6 +15,7 @@ import { accountRoutes } from './routes/accounts.js';
 import { apiTokenRoutes } from './routes/api-tokens.js';
 import { auditLogRoutes } from './routes/audit-log.js';
 import { authRoutes } from './routes/auth.js';
+import { contactMessageRoutes, contactRoutes } from './routes/contact.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
 import { mandateRoutes } from './routes/mandates.js';
@@ -29,6 +30,7 @@ import { publicRoutes } from './routes/public.js';
 import { schoolYearRoutes } from './routes/school-years.js';
 import { schoolRoutes } from './routes/schools.js';
 import { sessionRoutes } from './routes/session.js';
+import { settingsRoutes } from './routes/settings.js';
 import { API_VERSION } from './version.js';
 
 const RATE_LIMIT_WINDOW = '1 minute';
@@ -147,6 +149,9 @@ export async function buildApp(
   await app.register(placeRoutes, { prefix: '/api/places' });
   await app.register(eventRoutes, { prefix: '/api/events' });
   await app.register(publicRoutes, { prefix: '/api/public' });
+  await app.register(contactRoutes, { prefix: '/api/contact', config, mailer });
+  await app.register(contactMessageRoutes, { prefix: '/api/contact-messages' });
+  await app.register(settingsRoutes, { prefix: '/api/settings' });
   await app.register(mcpRoutes, { prefix: '/api/mcp', catalog });
 
   app.get('/api/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>

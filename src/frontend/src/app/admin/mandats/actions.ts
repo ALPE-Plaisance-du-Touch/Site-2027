@@ -27,6 +27,7 @@ const MANDATE_FIELDS = [
   'schoolId',
   'functionEmail',
   'displayConsent',
+  'photoId',
   'notes',
 ] as const;
 
@@ -86,13 +87,15 @@ function readMandateForm(form: FormData, isNew: boolean): MandateFormState {
   return { values, errors };
 }
 
-function settingsOf(values: MandateFormState['values']) {
+/** The photo only from a form that offers it: the library is closed to a reader of the bureau. */
+function settingsOf(values: MandateFormState['values'], form: FormData) {
   return {
     function: values.function,
     body: values.body,
     schoolId: values.schoolId || null,
     functionEmail: values.functionEmail.toLowerCase() || null,
     displayConsent: values.displayConsent === 'on',
+    ...(form.has('photoId') && { photoId: values.photoId || null }),
     notes: values.notes || null,
   };
 }
@@ -102,6 +105,7 @@ const MANDATE_REFUSALS: Record<string, [Field | 'form', string]> = {
   school_not_allowed: ['schoolId', 'Seule une vice-présidence concerne un établissement.'],
   unknown_reference: ['form', 'La personne ou l’établissement n’existe plus. Rechargez la page.'],
   mandate_ended: ['form', 'Ce mandat a pris fin : il ne peut plus être modifié.'],
+  invalid_image: ['photoId', 'Cette image n’est plus dans la médiathèque. Choisissez-en une autre.'],
 };
 
 function refused(values: MandateFormState['values'], error: string): MandateFormState {
@@ -134,7 +138,7 @@ export async function createMandate(
 
   const result = await callAsAccount<Mandate>('/api/mandates', {
     method: 'POST',
-    body: { schoolYearId, guardianId, ...settingsOf(values) },
+    body: { schoolYearId, guardianId, ...settingsOf(values, form) },
   });
   if (result.ok) redirect(teamPath(schoolYearId, { fait: 'mandat-cree' }));
   // Nobody would find again a person created for nothing.
@@ -152,7 +156,7 @@ export async function updateMandate(
 
   const result = await callAsAccount<Mandate>(`/api/mandates/${encodeURIComponent(mandate.id)}`, {
     method: 'PATCH',
-    body: settingsOf(values),
+    body: settingsOf(values, form),
   });
   if (result.ok) redirect(teamPath(mandate.schoolYearId, { fait: 'mandat-modifie' }));
   return refused(values, result.error);

@@ -59,6 +59,14 @@ const ADMIN_PAGES = [
   '/admin/agenda/nouveau',
   '/admin/agenda/lieux',
   '/admin/agenda/lieux?fait=lieu-cree',
+  '/admin/reglages',
+  '/admin/reglages?fait=reglages-modifies',
+  '/admin/messages',
+  '/admin/messages?etat=traites&sujet=ASSOCIATION',
+  // Demonstration messages: those of tests running beside come and go.
+  '/admin/messages?sujet=MEMBERSHIP&message=demo-message-1',
+  '/admin/messages/demo-message-2',
+  '/admin/messages/demo-message-3?fait=message-traite',
 ];
 
 /** axe accepts a placeholder as a name, but it disappears as soon as one types. */

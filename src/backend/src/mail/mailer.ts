@@ -4,7 +4,10 @@ import type { AppConfig } from '../config.js';
 const TIMEOUT_MS = 10_000;
 
 export interface Email {
-  to: string;
+  to: string | string[];
+  cc?: string[];
+  /** Where an answer goes, when it is not to us. */
+  replyTo?: { name: string; address: string };
   subject: string;
   text: string;
   html: string;

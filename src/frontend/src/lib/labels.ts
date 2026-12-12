@@ -93,6 +93,8 @@ export const AUDIT_OBJECTS = new Map([
   ['NEWS', 'Actualité'],
   ['PLACE', 'Lieu'],
   ['EVENT', 'Événement'],
+  ['SETTINGS', 'Réglages'],
+  ['CONTACT_MESSAGE', 'Message de contact'],
 ]);
 
 export const CONTENT_KINDS = new Map([
@@ -101,6 +103,7 @@ export const CONTENT_KINDS = new Map([
   ['NEWS', 'Actualité'],
   ['EVENT', 'Événement'],
   ['SCHOOL', 'Établissement'],
+  ['MANDATE', 'Mandat'],
 ]);
 
 export const EVENT_TYPES = new Map([
@@ -169,6 +172,13 @@ export const FIELDS = new Map([
   ['functionEmail', 'Adresse de fonction'],
   ['displayConsent', 'Accord d’affichage'],
   ['notes', 'Notes internes'],
+  ['contactEmail', 'Adresse de contact générale'],
+  ['roleEmails', 'Adresses de fonction'],
+  ['keyFigures', 'Chiffres clés'],
+  ['facebookUrl', 'Facebook'],
+  ['instagramUrl', 'Instagram'],
+  ['linkedinUrl', 'LinkedIn'],
+  ['helloAssoOrganization', 'Organisation HelloAsso'],
 ]);
 
 const BOOLEANS = new Map([
@@ -198,3 +208,18 @@ export const VALUES_OF_FIELD = new Map([
 export function labelOf(labels: Map<string, string>, value: string): string {
   return labels.get(value) ?? value;
 }
+
+/** What a contact message is about, as the inbox filter names it. */
+export const CONTACT_TOPICS = new Map([
+  ['ACTION', 'Une action'],
+  ['SCHOOL', 'Un établissement'],
+  ['ASSOCIATION', 'L’association'],
+  ['MEMBERSHIP', 'L’adhésion'],
+  ['OTHER', 'Autre sujet'],
+]);
+
+/** The tabs of the inbox, as the address writes them. */
+export const CONTACT_STATES = new Map([
+  ['a-traiter', 'À traiter'],
+  ['traites', 'Traités'],
+]);

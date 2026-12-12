@@ -88,6 +88,8 @@ export interface Mandate {
   school: { id: string; shortName: string } | null;
   functionEmail: string | null;
   displayConsentAt: string | null;
+  /** An image of the library, shown on the site with the display consent only. */
+  photoId: string | null;
   endedAt: string | null;
   notes: string | null;
 }
@@ -117,7 +119,7 @@ export interface AuditLine {
 }
 
 export type MediaKind = 'IMAGE' | 'DOCUMENT';
-export type ContentKind = 'PAGE' | 'ACTION' | 'NEWS' | 'EVENT' | 'SCHOOL';
+export type ContentKind = 'PAGE' | 'ACTION' | 'NEWS' | 'EVENT' | 'SCHOOL' | 'MANDATE';
 
 export interface Media {
   id: string;
@@ -239,4 +241,51 @@ export interface Page<Item> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+export interface KeyFigure {
+  value: string;
+  label: string;
+  subLabel?: string | null;
+}
+
+/** As an administrator sets them. */
+export interface SiteSettings {
+  contactEmail: string | null;
+  /** The association's address for a function, by function. */
+  roleEmails: Record<string, string>;
+  keyFigures: KeyFigure[];
+  facebookUrl: string | null;
+  instagramUrl: string | null;
+  linkedinUrl: string | null;
+  helloAssoOrganization: string | null;
+}
+
+export type ContactTopic = 'ACTION' | 'SCHOOL' | 'ASSOCIATION' | 'MEMBERSHIP' | 'OTHER';
+export type ContactMessageState = 'TO_HANDLE' | 'HANDLED';
+
+export interface ContactMessageSummary {
+  id: string;
+  name: string;
+  email: string;
+  topic: ContactTopic;
+  /** As the sender chose it. */
+  subject: string;
+  receivedAt: string;
+  state: ContactMessageState;
+}
+
+export interface ContactMessage extends ContactMessageSummary {
+  message: string;
+  /** Copy included. Empty: nobody was mailed. */
+  mailedTo: string[];
+  handledAt: string | null;
+  handledBy: { id: string; name: string } | null;
+  action: { id: string; name: string } | null;
+  school: { id: string; shortName: string } | null;
+}
+
+export interface Inbox extends Page<ContactMessageSummary> {
+  /** Whatever the filter. */
+  toHandle: number;
 }

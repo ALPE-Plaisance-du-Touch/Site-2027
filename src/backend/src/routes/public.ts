@@ -9,12 +9,13 @@ import {
   newsList,
   pageAt,
   pageTree,
+  publicSettings,
   schoolItem,
   schoolList,
   team,
 } from '../content/public.js';
 import type { SchoolType } from '../generated/prisma/client.js';
-import { richOutputSchema, slugSchema } from './content-schemas.js';
+import { keyFigureSchema, richOutputSchema, slugSchema } from './content-schemas.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageWindow, type PageQuery } from './pagination.js';
 
@@ -127,6 +128,7 @@ const member = objectOf({
   body: { type: 'string', enum: ['BUREAU', 'BOARD'] },
   functionEmail: { ...optional, description: 'The association’s address for this function' },
   name: { ...optional, description: 'Only with the consent given for this mandate' },
+  photoId: { ...optional, description: 'Only with the consent given for this mandate' },
   school: objectOf({ shortName: text, slug: text }, true),
 });
 
@@ -373,6 +375,7 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
             schoolYear: text,
             bureau: { type: 'array', items: member },
             board: { type: 'array', items: member },
+            files: filesSchema,
           }),
         },
       },
@@ -398,5 +401,26 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     () => membership(app.db),
+  );
+
+  app.get(
+    '/settings',
+    {
+      config: EVERYONE,
+      schema: {
+        summary: 'What every page shows: the association in figures and its networks',
+        tags: TAGS,
+        response: {
+          200: objectOf({
+            keyFigures: { type: 'array', items: keyFigureSchema },
+            facebookUrl: optional,
+            instagramUrl: optional,
+            linkedinUrl: optional,
+            helloAssoOrganization: optional,
+          }),
+        },
+      },
+    },
+    () => publicSettings(app.db),
   );
 }

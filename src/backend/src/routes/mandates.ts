@@ -60,6 +60,11 @@ const settingsProperties = {
     type: 'boolean',
     description: 'The person agrees to have their name published, for this mandate',
   },
+  photoId: {
+    ...idSchema,
+    type: ['string', 'null'],
+    description: 'An image of the library, shown on the site with the display consent only',
+  },
   notes: { type: ['string', 'null'], maxLength: MAX_NOTES_LENGTH },
 } as const;
 
@@ -93,6 +98,7 @@ const mandateProperties = {
   school: nullableObject({ id: { type: 'string' }, shortName: { type: 'string' } }),
   functionEmail: { type: ['string', 'null'] },
   displayConsentAt: nullableDateSchema,
+  photoId: { type: ['string', 'null'] },
   endedAt: nullableDateSchema,
   notes: { type: ['string', 'null'] },
 } as const;
@@ -133,6 +139,7 @@ export function presentMandate(mandate: MandateRecord) {
     school: mandate.school,
     functionEmail: mandate.functionEmail,
     displayConsentAt: mandate.displayConsentAt?.toISOString() ?? null,
+    photoId: mandate.photoId,
     endedAt: mandate.endedAt?.toISOString() ?? null,
     notes: mandate.notes,
   };

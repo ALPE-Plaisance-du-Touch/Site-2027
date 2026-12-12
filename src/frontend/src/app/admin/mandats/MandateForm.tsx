@@ -19,13 +19,15 @@ interface MandateFormProps {
   people?: [string, string][];
   /** Active schools, as [id, name]. */
   schools: [string, string][];
+  /** The images of the library, as [id, name]; absent for whoever cannot read the library. */
+  images?: [string, string][] | undefined;
   submitLabel: string;
 }
 
 const SECTION = 'm-0 flex min-w-0 flex-col gap-5 border-0 p-0';
 const LEGEND = 'mb-5 p-0 font-heading text-lg font-bold text-strong';
 
-export function MandateForm({ action, initial, people, schools, submitLabel }: MandateFormProps) {
+export function MandateForm({ action, initial, people, schools, images, submitLabel }: MandateFormProps) {
   const [state, submit, isPending] = useActionState(action, null);
   const form = useFocusOnError(state);
   const values = state?.values ?? initial;
@@ -126,6 +128,24 @@ export function MandateForm({ action, initial, people, schools, submitLabel }: M
           hint="Sans cet accord, elle garde ses droits, mais la page « L’équipe » ne la nomme pas. Il est demandé chaque année."
           defaultChecked={values?.displayConsent === 'on'}
         />
+        {images ? (
+          <Select
+            key={`photo-${values?.photoId}`}
+            label="Photo"
+            name="photoId"
+            placeholder="Aucune"
+            hint="Une image de la médiathèque. La page « L’équipe » ne la montre qu’avec l’accord ci-dessus ; sans photo, elle affiche l’initiale du prénom."
+            options={images}
+            defaultValue={values?.photoId ?? ''}
+            error={errors.photoId}
+            optional
+          />
+        ) : (
+          <p className="m-0 text-sm text-muted">
+            La photo se choisit dans la médiathèque, ouverte aux éditeurs : demandez-leur de la
+            choisir.
+          </p>
+        )}
         <Textarea
           label="Notes internes"
           hint="Visibles du bureau seulement. N’y écrivez rien que la personne ne pourrait pas lire."

@@ -7,8 +7,10 @@ import type {
   School,
   SchoolYear,
 } from '@/lib/api-types';
+import { hasRole } from '@/lib/access';
+import { imageChoices, readLibrary } from '@/lib/library';
 import { textParam, withQuery, type SearchParams } from '@/lib/query';
-import { readAsAccount, requireAccess } from '@/lib/session';
+import { readAsAccount, requireAccess, requireAccount } from '@/lib/session';
 
 // The largest page the API gives: enough for every year, and for the people of a few years.
 const ALL = 'pageSize=100';
@@ -59,6 +61,12 @@ export async function peopleChoices(): Promise<[string, string][]> {
 export async function schoolChoices(): Promise<[string, string][]> {
   const { items } = await readAsAccount<Page<School>>(`/api/schools?active=true&${ALL}`);
   return items.map(({ id, shortName }) => [id, shortName]);
+}
+
+/** The images a mandate may show, for whoever may read the library; undefined for the others. */
+export async function photoChoices(current: string | null = null): Promise<[string, string][] | undefined> {
+  if (!hasRole(await requireAccount(), 'EDITOR')) return undefined;
+  return imageChoices(await readLibrary([current]));
 }
 
 export function nameOf(guardian: Mandate['guardian']): string {

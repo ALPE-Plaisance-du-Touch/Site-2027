@@ -17,6 +17,18 @@ export const requiredText = (maxLength: number) =>
 export const optionalText = (maxLength: number) =>
   ({ ...requiredText(maxLength), type: ['string', 'null'] }) as const;
 
+/** A figure of a band: an action's, or the association's on the home page. */
+export const keyFigureSchema = {
+  type: 'object',
+  required: ['value', 'label'],
+  additionalProperties: false,
+  properties: {
+    value: { ...requiredText(20), description: 'Like "1 200"' },
+    label: requiredText(60),
+    subLabel: optionalText(80),
+  },
+} as const;
+
 export const slugSchema = {
   type: 'string',
   maxLength: 120,

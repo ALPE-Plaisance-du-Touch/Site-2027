@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, resetDatabase, testConfig } from '../testing/test-app.js';
 import { bureauInForce } from '../reference/in-force.js';
-import { seedDemoAccounts, seedDemoContent, seedDemoMedia, seedDemoReference } from './demo.js';
+import { seedDemoAccounts, seedDemoContent, seedDemoMedia, seedDemoReference, seedDemoSettings } from './demo.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -87,7 +87,7 @@ describe('seeds', () => {
   it('adds the demonstration files once, some without alt text', async () => {
     const config = testConfig({ DEMO_DATA: 'true' });
 
-    expect(await seedDemoMedia(app.db, config)).toBe(4);
+    expect(await seedDemoMedia(app.db, config)).toBe(6);
     expect(await seedDemoMedia(app.db, config)).toBe(0);
     const files = await app.db.media.findMany({ select: { kind: true, altText: true } });
     expect(files.filter(({ kind }) => kind === 'DOCUMENT')).toHaveLength(1);
@@ -100,8 +100,8 @@ describe('seeds', () => {
     await seedDemoReference(app.db, config);
     await seedDemoMedia(app.db, config);
 
-    // 5 actions, 4 pages, 3 places, 6 news items and 5 events.
-    expect(await seedDemoContent(app.db, config)).toBe(23);
+    // 5 actions, 6 pages, 3 places, 6 news items and 5 events.
+    expect(await seedDemoContent(app.db, config)).toBe(25);
     expect(await seedDemoContent(app.db, config)).toBe(0);
     const drafts = await app.db.contentAction.findMany({ where: { state: 'DRAFT' } });
     // Its poster lacks alt text: the publication rule keeps it a draft.
@@ -122,5 +122,19 @@ describe('seeds', () => {
     ]);
     expect(await app.db.event.count({ where: { endsAt: { lte: now } } })).toBe(2);
     expect(await app.db.news.count({ where: { schools: { some: {} } } })).toBe(3);
+  });
+
+  it('sets the settings, the photos of the team and a few messages once, after the files', async () => {
+    const config = testConfig({ DEMO_DATA: 'true' });
+    await expect(seedDemoSettings(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await seedDemoReference(app.db, config);
+    await seedDemoMedia(app.db, config);
+
+    // The settings, 3 photos and 3 messages.
+    expect(await seedDemoSettings(app.db, config)).toBe(7);
+    expect(await seedDemoSettings(app.db, config)).toBe(0);
+    const team = (await app.inject({ url: '/api/public/team' })).json<{ bureau: { photoId: string | null }[] }>();
+    expect(team.bureau.map(({ photoId }) => photoId)).toEqual(['demo-media-portrait-1', 'demo-media-portrait-2', null]);
+    expect(await app.db.contactMessage.count({ where: { state: 'TO_HANDLE' } })).toBe(2);
   });
 });

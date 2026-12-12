@@ -18,6 +18,7 @@ const RECORDS = new Map([
   ['NEWS', '/admin/actualites'],
   ['EVENT', '/admin/agenda'],
   ['SCHOOL', '/admin/etablissements'],
+  ['MANDATE', '/admin/mandats'],
 ]);
 
 interface MediaDetailProps {

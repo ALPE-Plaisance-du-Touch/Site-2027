@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { writeAccounts } from '../accounts/accounts.js';
-import type { AuditEntry, AuditRecorder } from '../audit/audit.js';
+import { writeWithAudit, type AuditEntry, type AuditRecorder } from '../audit/audit.js';
 import { loadConfig, type AppConfig } from '../config.js';
 import type { Database } from '../db.js';
 import type {
@@ -19,7 +19,9 @@ import { createNews, publishNews } from '../content/news.js';
 import { createPage, publishPage, type NewPage } from '../content/pages.js';
 import { createPlace } from '../content/places.js';
 import { writeMandates } from '../reference/guardians.js';
+import { updateMandate } from '../reference/mandates.js';
 import { currentFirstYear } from '../reference/school-years.js';
+import { updateSettings } from '../settings/settings.js';
 import { runSeed } from './run.js';
 
 const SYSTEM = { type: 'SYSTEM' } as const;
@@ -162,6 +164,73 @@ const DEMO_FILES: {
     make: () => plainImage(800, 1100, '#3f8f5a', 'png'),
   },
   { id: 'demo-media-programme', fileName: 'programme-forum.pdf', make: async () => demoPdf() },
+  // Plain squares in place of faces: no real person's photo in the demonstration.
+  {
+    id: 'demo-media-portrait-1',
+    fileName: 'portrait-1.jpg',
+    make: () => plainImage(600, 600, '#7a4f9a', 'jpeg'),
+    altText: 'Portrait de démonstration',
+  },
+  {
+    id: 'demo-media-portrait-2',
+    fileName: 'portrait-2.jpg',
+    make: () => plainImage(600, 600, '#b0532f', 'jpeg'),
+    altText: 'Portrait de démonstration',
+  },
+];
+
+/** Photos of the mandates of the year: the first two agreed to be shown, the third did not. */
+const DEMO_PHOTOS: [person: string, mediaId: string][] = [
+  ['demo-dominique', 'demo-media-portrait-1'],
+  ['demo-maxime', 'demo-media-portrait-2'],
+  [BUREAU_PERSON, 'demo-media-portrait-1'],
+];
+
+const DEMO_SETTINGS = {
+  contactEmail: 'contact@example.org',
+  roleEmails: { PRESIDENT: 'presidence@example.org', TREASURER: 'tresorerie@example.org', SECRETARY: 'secretariat@example.org' },
+  keyFigures: [
+    { value: '1987', label: 'année de création' },
+    { value: '650', label: 'familles adhérentes', subLabel: 'chiffre de démonstration' },
+    { value: '12', label: 'établissements' },
+    { value: '80', label: 'bénévoles' },
+  ],
+  facebookUrl: 'https://www.facebook.com/exemple',
+  instagramUrl: 'https://www.instagram.com/exemple',
+  linkedinUrl: null,
+  helloAssoOrganization: 'exemple',
+};
+
+/** Invented messages, one already handled. */
+const DEMO_MESSAGES: (Omit<Prisma.ContactMessageCreateManyInput, 'receivedAt'> & { daysAgo: number })[] = [
+  {
+    id: 'demo-message-1',
+    name: 'Alex Exemple',
+    email: 'alex@example.org',
+    topic: 'MEMBERSHIP',
+    subject: 'L’adhésion',
+    message: 'Bonjour,\n\npeut-on adhérer en cours d’année ?\n\nMerci.',
+    daysAgo: 1,
+  },
+  {
+    id: 'demo-message-2',
+    name: 'Robin Exemple',
+    email: 'robin@example.org',
+    topic: 'OTHER',
+    subject: 'Autre sujet',
+    message: 'Bonjour, où trouver le compte rendu du dernier conseil d’école ?',
+    daysAgo: 3,
+  },
+  {
+    id: 'demo-message-3',
+    name: 'Sam Exemple',
+    email: 'sam@example.org',
+    topic: 'ASSOCIATION',
+    subject: 'L’association',
+    message: 'Merci pour la bourse aux vêtements !',
+    daysAgo: 10,
+    state: 'HANDLED',
+  },
 ];
 
 function plainImage(width: number, height: number, colour: string, format: 'jpeg' | 'png') {
@@ -255,6 +324,9 @@ const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSl
     body: 'Texte de démonstration.\n\n[Le programme du forum](/api/media/demo-media-programme/file)',
   },
   { title: 'Mentions légales', slug: 'mentions-legales', body: 'Texte de démonstration.' },
+  // Placeholders: their texts come with the compliance work of lot 7.
+  { title: 'Politique de confidentialité', slug: 'politique-de-confidentialite', body: 'Texte de démonstration.' },
+  { title: 'Accessibilité', slug: 'accessibilite', body: 'Texte de démonstration.' },
 ];
 
 const DEMO_PLACES = [
@@ -573,6 +645,45 @@ export async function seedDemoReference(
   });
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Sets the settings, the photos of this year's team and a few messages, where nothing is set yet.
+ * After the people and the files.
+ */
+export async function seedDemoSettings(db: Database, config: AppConfig, now = new Date()): Promise<number> {
+  refuseUnlessAsked(config);
+  let count = 0;
+  if ((await db.settings.count()) === 0) {
+    await updateSettings(db, SYSTEM, DEMO_SETTINGS);
+    count += 1;
+  }
+  const firstYear = currentFirstYear(now);
+  for (const [person, photoId] of DEMO_PHOTOS) {
+    const mandate = await db.mandate.findFirst({
+      where: { guardianId: person, schoolYear: { firstYear }, photoId: null },
+      select: { id: true },
+    });
+    if (!mandate) continue;
+    await updateMandate(db, SYSTEM, mandate.id, { photoId });
+    count += 1;
+  }
+  const messages = await writeWithAudit(db, SYSTEM, async (tx, audit) => {
+    const created = await tx.contactMessage.createManyAndReturn({
+      data: DEMO_MESSAGES.map(({ daysAgo, ...message }) => ({
+        ...message,
+        receivedAt: new Date(now.getTime() - daysAgo * DAY_MS),
+        ...(message.state === 'HANDLED' && { handledAt: now }),
+      })),
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    if (created.length === 0) audit.nothingToRecord();
+    return recordCreations(audit, 'CONTACT_MESSAGE', 'Message de contact de démonstration créé', created);
+  });
+  return count + messages;
+}
+
 if (import.meta.main) {
   const config = loadConfig();
   await runSeed(config, async (db) => {
@@ -581,6 +692,7 @@ if (import.meta.main) {
     const accounts = await seedDemoAccounts(db, config);
     const files = await seedDemoMedia(db, config);
     const content = await seedDemoContent(db, config);
-    return `Demonstration data created: ${accounts} accounts, ${files} files, ${content} contents, ${reference} other records.`;
+    const settings = await seedDemoSettings(db, config);
+    return `Demonstration data created: ${accounts} accounts, ${files} files, ${content} contents, ${reference + settings} other records.`;
   });
 }

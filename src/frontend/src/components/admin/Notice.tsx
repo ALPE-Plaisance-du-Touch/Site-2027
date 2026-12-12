@@ -45,6 +45,8 @@ const DONE = new Map([
   ['contenu-supprime', 'Contenu supprimé'],
   ['fichier-modifie', 'Fichier enregistré'],
   ['fichier-supprime', 'Fichier supprimé'],
+  ['reglages-modifies', 'Réglages enregistrés'],
+  ['message-traite', 'Message marqué comme traité'],
 ]);
 
 const FAILED = new Map([

@@ -36,6 +36,7 @@ const editorsOnly = (status: number) => ({
   admin: status,
 });
 const editorsAndTokens = (status: number) => ({ ...editorsOnly(status), token: status });
+const editorsAndBureau = (status: number) => ({ ...editorsOnly(status), bureau: status });
 // 404: whoever passes the access rule learns that there is nothing at this address.
 const EDITORS_AND_TOKENS = {
   anonymous: 401,
@@ -124,6 +125,12 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/news/unknown/publish', {}, editorsAndTokens(404)],
   ['POST /api/news/unknown/unpublish', {}, editorsAndTokens(404)],
   ['DELETE /api/news/unknown', {}, editorsAndTokens(404)],
+  ['GET /api/settings', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['PATCH /api/settings', { payload: {} }, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['GET /api/contact-messages', {}, editorsAndBureau(200)],
+  ['GET /api/contact-messages/unknown', {}, editorsAndBureau(404)],
+  ['POST /api/contact-messages/unknown/handle', {}, editorsAndBureau(404)],
+  ['DELETE /api/contact-messages/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['GET /api/places', {}, editorsAndTokens(200)],
   ['POST /api/places', { payload: {} }, editorsAndTokens(400)],
   ['PATCH /api/places/unknown', { payload: {} }, editorsAndTokens(400)],
@@ -166,6 +173,9 @@ const PUBLIC_ROUTES = [
   'GET /api/public/schools',
   'GET /api/public/schools/{slug}',
   'GET /api/public/team',
+  'GET /api/public/settings',
+  // The contact form: limits, a hidden field and a filling time (routes/contact.test.ts).
+  'POST /api/contact',
   'GET /api/public/membership',
 ];
 
