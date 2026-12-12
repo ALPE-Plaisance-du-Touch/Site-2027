@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: News, agenda and iCalendar
@@ -105,3 +105,7 @@ status: pending
 | 1 | Published news only, filtered and paginated as in mock-up 5 |
 | 2 | An event leaves « À venir » by itself once over, internal events never show |
 | 3 | The feed opens in a calendar application and holds the public upcoming events only |
+
+- The filters only pass known actions and schools to the API; any other value shows the whole list, as if unset.
+- The feed holds the public events not over yet, 500 at most; « Ajouter à mon agenda » gives one event, past ones included. Both are cached 5 minutes, like the site's reads.
+- The news and agenda templates join `lighthouserc.json` with the others in phase 7.

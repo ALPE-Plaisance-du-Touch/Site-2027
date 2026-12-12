@@ -282,6 +282,34 @@ describe('public reads', () => {
     });
   });
 
+  describe('iCalendar', () => {
+    const uids = (text: string) => [...text.matchAll(/^UID:(.+)@/gm)].map(([, id]) => id);
+
+    it('gives the public events not over yet, soonest first, as a feed', async () => {
+      const response = await read('/api/public/agenda.ics');
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('text/calendar; charset=utf-8');
+      expect(response.headers['content-disposition']).toBeUndefined();
+      expect(response.body.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+      // Neither internal, nor draft, nor scheduled, nor over.
+      expect(uids(response.body)).toEqual(['en-cours', 'assemblee', 'bourse-printemps']);
+      expect(response.body).toContain('LOCATION:Gymnase\\, 1 rue du Stade');
+    });
+
+    it('gives one public event to add, past ones included', async () => {
+      const response = await read('/api/public/events/bourse-automne/ics');
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-disposition']).toBe('attachment; filename="bourse-automne.ics"');
+      expect(uids(response.body)).toEqual(['bourse-automne']);
+    });
+
+    it.each(['reunion-bureau', 'pas-publie', 'programme', 'inconnu'])('answers 404 for %s', async (slug) => {
+      expect((await read(`/api/public/events/${slug}/ics`)).statusCode).toBe(404);
+    });
+  });
+
   describe('schools', () => {
     it('list the active schools, a primary school with the elementary ones', async () => {
       const all = await json<Listed>('/api/public/schools');

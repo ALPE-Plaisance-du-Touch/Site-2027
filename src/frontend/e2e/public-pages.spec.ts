@@ -127,3 +127,73 @@ test.describe('team', () => {
     await expect(page.getByRole('region', { name: 'Le conseil d’administration' })).toContainText('Noa Démo');
   });
 });
+
+test.describe('news', () => {
+  test('are filtered by action and by school, and an article opens', async ({ page }) => {
+    await page.goto('/actualites');
+    await expect(title(page)).toHaveText('Actualités');
+    await page.getByLabel('Action').selectOption({ label: 'Bourse aux vêtements' });
+    await page.getByRole('button', { name: 'Filtrer' }).click();
+    await expect(page).toHaveURL(/action=bourse-aux-vetements/);
+    await expect(main(page)).toContainText('Une belle bourse d’automne');
+    await expect(main(page)).not.toContainText('C’est la rentrée');
+
+    await page.goto('/actualites?etablissement=jules-verne');
+    await expect(main(page)).toContainText('Les résultats des élections de parents');
+    await expect(main(page)).not.toContainText('Une belle bourse d’automne');
+
+    await page.getByRole('link', { name: 'Lire l’article : Les résultats des élections de parents' }).click();
+    await expect(title(page)).toHaveText('Les résultats des élections de parents');
+    const categories = page.getByRole('list', { name: 'Catégories' });
+    await expect(categories.getByRole('link', { name: 'Jules Verne' })).toHaveAttribute('href', '/actualites?etablissement=jules-verne');
+  });
+
+  test('ignore an unknown filter, and give the public 404 for an unknown article', async ({ page }) => {
+    await page.goto('/actualites?action=pas-une-action&etablissement=Pas%20Valide');
+    await expect(main(page)).toContainText('C’est la rentrée');
+    await expectMissing(page, '/actualites/pas-un-article');
+  });
+});
+
+test.describe('agenda', () => {
+  test('lists upcoming then past events by month, and opens an event', async ({ page }) => {
+    await page.goto('/agenda');
+    await expect(title(page)).toHaveText('Agenda');
+    await expect(main(page)).toContainText('Bourse aux vêtements de printemps');
+    // Internal events never show.
+    await expect(main(page)).not.toContainText('Réunion du bureau');
+    await expect(main(page)).not.toContainText('Assemblée générale');
+    await expect(page.getByRole('link', { name: 'S’abonner à l’agenda' })).toHaveAttribute('href', '/api/public/agenda.ics');
+
+    await page.getByRole('navigation', { name: 'Période' }).getByRole('link', { name: 'Passés' }).click();
+    await expect(page).toHaveURL('/agenda?quand=passes');
+    await expect(main(page)).toContainText('Assemblée générale');
+    await expect(main(page)).not.toContainText('Préparation des conseils');
+
+    await page.goto('/agenda');
+    await page.getByRole('link', { name: 'Bourse aux vêtements de printemps', exact: true }).click();
+    await expect(title(page)).toHaveText('Bourse aux vêtements de printemps');
+    await expect(main(page)).toContainText('Dépôts complets');
+    await expect(main(page)).toContainText('Espace Monestié');
+    await expect(page.getByRole('link', { name: 'Ajouter à mon agenda' })).toHaveAttribute(
+      'href',
+      '/api/public/events/bourse-printemps/ics',
+    );
+  });
+
+  test('gives the public 404 for an internal event', async ({ page }) => {
+    await expectMissing(page, '/agenda/reunion-bureau');
+  });
+
+  test('offers its feed and each event as iCalendar, on the site’s origin', async ({ request }) => {
+    const feed = await request.get('/api/public/agenda.ics');
+    expect(feed.status()).toBe(200);
+    expect(feed.headers()['content-type']).toBe('text/calendar; charset=utf-8');
+    const text = await feed.text();
+    expect(text).toContain('SUMMARY:Bourse aux vêtements de printemps');
+    expect(text).not.toContain('Réunion du bureau');
+
+    const one = await request.get('/api/public/events/bourse-printemps/ics');
+    expect(one.headers()['content-disposition']).toBe('attachment; filename="bourse-printemps.ics"');
+  });
+});

@@ -108,3 +108,11 @@ export function eventTile({ allDay, startsAt }: { allDay: boolean; startsAt: str
 export function formatLongDay(date: string): string {
   return LONG_DAY.format(new Date(date));
 }
+
+const MONTH_OF_YEAR = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: TIME_ZONE });
+
+/** « Mars 2027 », the month an event starts in, in Paris. */
+export function eventMonth({ allDay, startsAt }: { allDay: boolean; startsAt: string }): string {
+  const label = MONTH_OF_YEAR.format(new Date(allDay ? `${startsAt}T12:00:00Z` : startsAt));
+  return label.charAt(0).toLocaleUpperCase('fr') + label.slice(1);
+}
