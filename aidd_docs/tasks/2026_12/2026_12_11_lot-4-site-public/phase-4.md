@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Pages, actions, schools and team
@@ -112,3 +112,8 @@ status: pending
 | 1 | Every published page answers at its path, every other path gives the public 404 |
 | 2 | Actions and schools show as in mock-ups 3 and 4, without the parts of lot 5 |
 | 3 | No name or photo shows without its mandate's consent |
+
+- `/introuvable` is a page of its own, answered with a 404 by `src/proxy.ts`: `notFound()` from any page gives a blank page without JavaScript, even a minimal one (checked again). Every missing content, and every address the catch-all cannot read, is redirected there.
+- A school is « Contacter l'association » (`/contact?etablissement=<slug>`) until the lists of lot 5; an action leads to `/contact?action=<slug>`. Phase 6 reads these parameters.
+- The board lists the members with consent only: without it, a row would repeat « Membre du conseil d'administration ». The bureau shows every function, with its role address.
+- The « every block at 320 px » case is covered by the previews of lot 3, which use the same renderer; no public page holds every block in the demonstration data.

@@ -37,25 +37,15 @@ export async function apiAs(
 
 /**
  * Addresses that answer 404 on purpose: the site's « introuvable » page, and the sections the
- * menu already leads to but a later phase of lot 4 builds. Remove each one as it is built.
+ * site already leads to but a later phase of lot 4 builds, with every address below them. Remove
+ * each one as it is built.
  */
-export const EXPECTED_MISSING = new Set([
-  '/une-adresse-qui-n-existe-pas',
-  '/association',
-  '/association/equipe',
-  '/association/informations-pratiques',
-  '/etablissements',
-  '/actions',
-  '/actualites',
-  '/agenda',
-  '/adhesion',
-  '/contact',
-  '/mentions-legales',
-  '/politique-de-confidentialite',
-  '/accessibilite',
-]);
+export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable', '/actualites', '/agenda', '/adhesion', '/contact'];
 
-const isExpectedMissing = (url: string) => EXPECTED_MISSING.has(new URL(url).pathname);
+const isExpectedMissing = (url: string) => {
+  const { pathname } = new URL(url);
+  return EXPECTED_MISSING.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+};
 
 /** Notes everything a visitor's browser must never report or send. */
 function watch(context: BrowserContext, siteOrigin: string): string[] {

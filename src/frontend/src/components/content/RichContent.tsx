@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { buttonClasses } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import type { Media } from '@/lib/api-types';
+import type { PublicFile } from '@/lib/public-types';
 import { isAllowedHref, type RichContent as Content, type RichNode } from '@/lib/rich-content';
 import { CalloutBlock, type CalloutTone } from './blocks/Callout';
 import { Figure } from './blocks/Figure';
@@ -12,7 +12,7 @@ import { fileUrl, formatSize } from './media-sources';
 interface RichContentProps {
   content: Content;
   /** The files it shows or offers, by identifier, as the library describes them. */
-  files: Record<string, Media>;
+  files: Record<string, PublicFile>;
 }
 
 /** Leaves out what is not in the closed list, and says so in the server log. */
@@ -41,7 +41,7 @@ function renderText(node: RichNode): ReactNode {
 }
 
 /** One block, from the closed list of src/backend/src/content/rich-content.ts. */
-function renderNode(node: RichNode, key: number, files: Record<string, Media>): ReactNode {
+function renderNode(node: RichNode, key: number, files: Record<string, PublicFile>): ReactNode {
   const attrs = node.attrs ?? {};
   const children = () => node.content?.map((child, index) => renderNode(child, index, files));
 

@@ -92,7 +92,9 @@ export default async function SignInPage({ searchParams }: Props) {
             ou
             <span aria-hidden="true" className="h-px flex-1 bg-line" />
           </div>
-          {/* A plain link: nothing may prefetch it, and a form could not lead to another site. */}
+          {/* A plain link: nothing may prefetch it, and a form could not lead to another site. The
+              catch-all of the public pages makes the linter take this route handler for a page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/connexion/google"
             className={buttonClasses({ variant: 'outline', size: 'lg', fullWidth: true })}

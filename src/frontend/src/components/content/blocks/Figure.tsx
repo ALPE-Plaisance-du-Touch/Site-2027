@@ -1,8 +1,8 @@
-import type { Media } from '@/lib/api-types';
+import type { PublicFile } from '@/lib/public-types';
 import { mediaSources } from '../media-sources';
 
 interface FigureProps {
-  media: Media;
+  media: PublicFile;
   caption: string | null;
   /** Shown for its look only: an empty alternative, whatever the library says. */
   decorative: boolean;

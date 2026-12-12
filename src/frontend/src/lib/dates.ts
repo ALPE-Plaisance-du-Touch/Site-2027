@@ -93,3 +93,18 @@ export function currentSchoolYear(now = new Date()): string {
   const first = month >= 9 ? year : year - 1;
   return `${first}-${first + 1}`;
 }
+
+const DAY_OF_MONTH = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: TIME_ZONE });
+const SHORT_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: TIME_ZONE });
+const LONG_DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: TIME_ZONE });
+
+/** The first day of an event, as its tile shows it: « 14 » and « mars ». */
+export function eventTile({ allDay, startsAt }: { allDay: boolean; startsAt: string }) {
+  const date = new Date(allDay ? `${startsAt}T12:00:00Z` : startsAt);
+  return { day: DAY_OF_MONTH.format(date), month: SHORT_MONTH.format(date).replace('.', '') };
+}
+
+/** « 14 mars 2027 », as a visitor reads a date of publication. */
+export function formatLongDay(date: string): string {
+  return LONG_DAY.format(new Date(date));
+}
