@@ -1,15 +1,11 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { SiteSettings } from '@/lib/api-types';
 import { checkText } from '@/lib/content-actions';
 import { callAsAccount } from '@/lib/session';
 import { FIGURES } from '../actions/figures';
 import { ROLE_FUNCTIONS, type SettingsField, type SettingsFormState } from './fields';
-
-/** The public reads of the settings carry this tag: a change shows on the site at once. */
-const SETTINGS_TAG = 'settings';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAIL_LENGTH = 254;
@@ -108,6 +104,5 @@ export async function updateSettings(_previous: SettingsFormState | null, form: 
   if (!result.ok) {
     return { values, errors: { form: 'Le site n’a pas accepté ces valeurs. Vérifiez chaque champ.' } };
   }
-  updateTag(SETTINGS_TAG);
   redirect('/admin/reglages?fait=reglages-modifies');
 }

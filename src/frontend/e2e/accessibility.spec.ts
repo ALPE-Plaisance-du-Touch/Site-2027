@@ -9,6 +9,7 @@ const WIDTHS = [320, 1280];
 
 const PUBLIC_PAGES = [
   '/',
+  '/une-adresse-qui-n-existe-pas',
   '/connexion',
   '/connexion?envoye=1',
   '/connexion?error=INVALID_TOKEN',
@@ -102,6 +103,14 @@ for (const path of PUBLIC_PAGES) {
     await expectAccessible(page);
   });
 }
+
+test('the phone menu, unfolded', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.getByRole('banner').getByText('Menu', { exact: true }).click();
+  const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
+  expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
+});
 
 test.describe('administration', () => {
   test.use({ storageState: SESSIONS.admin });

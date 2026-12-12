@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Site chrome, components and cached reads
@@ -119,3 +119,11 @@ status: pending
 | ---- | ------------------- |
 | 1 | A change made in the back-office shows on the public page at the next load, and the public pages send no cookie to the API |
 | 2 | Every public page has the chrome of mock-up 2, works without JavaScript, and passes axe at 320 and 1280 px |
+
+## Implementation notes
+
+- The « introuvable » page is `app/not-found.tsx` in the site's chrome, not `(site)/not-found.tsx`: an address no route answers only reaches the root one. A missing content redirects to `/introuvable`, which no page answers, so it gets the same page with a 404.
+- Tags are refreshed in one place, `callAsAccount`, from the address of each successful write, rather than in every screen's actions; an autosave refreshes nothing, since a refresh renders the page again and resets the form. What each public read shows is declared in `lib/public-api.ts`; the time limit is 5 minutes.
+- No public template exists yet: `lighthouserc.json` gains one per kind in the phases that build them.
+- « Change a page title » becomes « change a network in the settings »: no public page shows a title yet. The settings journey checks it.
+- An API down is not covered by a browser test: the backend is shared by all of them. The chrome survives it, the page shows `(site)/error.tsx`.

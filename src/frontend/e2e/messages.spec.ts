@@ -70,7 +70,13 @@ test.describe('settings', () => {
     test.skip(info.project.name === 'phone', 'Shared record');
     const admin = await apiAs(playwright, baseURL, 'admin');
     const before = await (await admin.get('/api/settings')).json();
+    // Never set before: a page still showing an older value fails.
+    const linkedin = `https://www.linkedin.com/company/essai-${randomUUID().slice(0, 8)}`;
     try {
+      // Read once, so that the site holds the settings in its cache.
+      await page.goto('/');
+      await expect(page.getByRole('contentinfo')).toBeVisible();
+
       await page.goto('/admin/reglages');
       await expect(title(page)).toHaveText('Réglages');
       await page.getByLabel('Adresse de contact générale').fill('pas une adresse');
@@ -79,7 +85,7 @@ test.describe('settings', () => {
 
       await page.getByLabel('Adresse de contact générale').fill('Ecrire@Example.org');
       await page.getByLabel('Trésorerie (facultatif)', { exact: true }).fill('tresorerie-essai@example.org');
-      await page.getByLabel('Page LinkedIn').fill('https://www.linkedin.com/company/essai');
+      await page.getByLabel('Page LinkedIn').fill(linkedin);
       await page.getByLabel('Association sur HelloAsso').fill('https://www.helloasso.com/associations/essai-alpe');
       await page.getByRole('button', { name: 'Enregistrer les réglages' }).click();
       await expect(notice(page)).toContainText('Réglages enregistrés');
@@ -87,7 +93,13 @@ test.describe('settings', () => {
       await expect(page.getByLabel('Association sur HelloAsso')).toHaveValue('essai-alpe');
 
       const shown = await (await admin.get('/api/public/settings')).json();
-      expect(shown).toMatchObject({ linkedinUrl: 'https://www.linkedin.com/company/essai', helloAssoOrganization: 'essai-alpe' });
+      expect(shown).toMatchObject({ linkedinUrl: linkedin, helloAssoOrganization: 'essai-alpe' });
+      // The site shows the change at the next load, cache or not.
+      await page.goto('/');
+      await expect(page.getByRole('contentinfo').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+        'href',
+        linkedin,
+      );
       await page.goto('/admin/journal?objet=SETTINGS');
       await expect(page.getByRole('main')).toContainText('Réglages modifiés : adresse de contact générale');
     } finally {

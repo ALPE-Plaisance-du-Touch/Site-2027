@@ -71,12 +71,15 @@
   --spacing-20: var(--space-20);
   --spacing-24: var(--space-24);
   --spacing-32: var(--space-32);
+  /* The 2 px a card rises under the pointer. */
+  --spacing-lift: calc(var(--space-1) / 2);
   --spacing-gutter: var(--gutter);
   --spacing-control-sm: var(--control-height-sm);
   --spacing-control-md: var(--control-height-md);
   --spacing-control-lg: var(--control-height-lg);
 
-  --container-max: var(--container-max);
+  /* `max-w-max` is Tailwind's max-content: the page container is called `page`. */
+  --container-page: var(--container-max);
   --container-narrow: var(--container-narrow);
   --container-form: var(--container-form);
   --container-sidebar: var(--container-sidebar);
