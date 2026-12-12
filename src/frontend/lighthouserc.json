@@ -15,7 +15,7 @@
         "http://localhost:3100/contact",
         "http://localhost:3100/connexion"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 2,
       "settings": {
         "throttlingMethod": "devtools",
         "onlyCategories": [

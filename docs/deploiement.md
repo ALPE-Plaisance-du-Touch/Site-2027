@@ -59,6 +59,9 @@ Pour créer un environnement semblable :
 2. `/api/ready` répond `{"status":"ready"}` : le backend joint la base.
 3. `/robots.txt` interdit tout, sauf en production.
 4. Se connecter avec un lien reçu par e-mail, puis ouvrir l'administration.
+5. Ouvrir le site public sans être connecté : l'accueil, une page du menu, `/sitemap.xml` et `/api/public/agenda.ics`.
+
+Le site garde en cache ses lectures de l'API : une modification faite dans l'administration se voit au chargement suivant, une modification faite par un programme (jeton d'API, MCP) ou une publication programmée au plus tard 5 minutes après (`PUBLIC_CACHE_SECONDS`, `src/frontend/src/lib/public-api.ts`). Le cache vit dans le conteneur `frontend` : un redéploiement le vide.
 
 ## Essayer le fichier de production en local
 
