@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { JsonLd } from '@/components/site/JsonLd';
 import { KeyFigures } from '@/components/site/KeyFigures';
 import { SchoolChip } from '@/components/site/SchoolChip';
 import { SectionTitle } from '@/components/site/SectionTitle';
@@ -19,9 +20,10 @@ import type {
   PublicSettings,
   SchoolSummary,
 } from '@/lib/public-types';
-import { SITE_DESCRIPTION } from '@/lib/site';
+import { absolute, publicMetadata } from '@/lib/seo';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = { description: SITE_DESCRIPTION, alternates: { canonical: '/' } };
+export const metadata: Metadata = publicMetadata({ title: SITE_NAME, description: SITE_DESCRIPTION, path: '/', isHome: true });
 
 const SHOWN = 3;
 
@@ -49,8 +51,21 @@ export default async function HomePage() {
     readPublic<PublicMembership>('/api/public/membership'),
   ]);
 
+  const networks = [settings.facebookUrl, settings.instagramUrl, settings.linkedinUrl].filter(Boolean);
   return (
     <>
+      <JsonLd
+        data={{
+          '@type': 'Organization',
+          name: SITE_NAME,
+          alternateName: 'ALPE — Association Locale de Parents d’Élèves',
+          url: absolute('/'),
+          logo: absolute('/partage.png'),
+          description: SITE_DESCRIPTION,
+          foundingDate: '1987',
+          ...(networks.length > 0 && { sameAs: networks }),
+        }}
+      />
       <div className="border-b border-line-subtle bg-page-muted">
         <div className="mx-auto flex max-w-page flex-col items-start gap-6 px-gutter py-16 sm:py-20">
           <div className="flex flex-col gap-3">

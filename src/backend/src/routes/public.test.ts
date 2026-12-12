@@ -377,6 +377,40 @@ describe('public reads', () => {
     });
   });
 
+  describe('sitemap', () => {
+    it('lists what the public sees at an address of its own, with its last change', async () => {
+      const { entries } = await json<{ entries: { path: string; updatedAt: string }[] }>('/api/public/sitemap');
+      const paths = entries.map(({ path }) => path);
+
+      expect(paths).toEqual(
+        expect.arrayContaining([
+          '/association',
+          '/association/infos',
+          '/actions/bourse',
+          '/etablissements/daudet',
+          '/actualites/rentree',
+          '/agenda/assemblee',
+          '/agenda/bourse-automne',
+        ]),
+      );
+      // Drafts, scheduled contents, a page under a draft, an inactive school, an internal event.
+      for (const hidden of [
+        '/association/brouillon',
+        '/association/bientot',
+        '/cache/orpheline',
+        '/actions/forum',
+        '/etablissements/fermee',
+        '/actualites/a-venir',
+        '/actualites/brouillon',
+        '/agenda/reunion-bureau',
+        '/agenda/programme',
+      ]) {
+        expect(paths).not.toContain(hidden);
+      }
+      expect(entries.every(({ updatedAt }) => !Number.isNaN(Date.parse(updatedAt)))).toBe(true);
+    });
+  });
+
   it('opens no write route', async () => {
     for (const url of ['/api/public/news', '/api/public/pages/tree', '/api/public/team']) {
       expect((await call(context, null, { method: 'POST', url, payload: {} })).statusCode).toBe(404);

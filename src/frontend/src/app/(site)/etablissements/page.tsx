@@ -3,16 +3,13 @@ import { PageHero } from '@/components/site/PageHero';
 import { SchoolChip } from '@/components/site/SchoolChip';
 import { Tag } from '@/components/site/Tag';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { PublicList, SchoolSummary, SchoolType } from '@/lib/public-types';
 import { choiceParam } from '@/lib/query';
 
 const LEAD = 'Les écoles, le collège et le lycée où nos parents sont présents, de la petite section à la terminale.';
 
-export const metadata: Metadata = {
-  title: 'Les établissements',
-  description: LEAD,
-  alternates: { canonical: '/etablissements' },
-};
+export const metadata: Metadata = publicMetadata({ title: 'Les établissements', description: LEAD, path: '/etablissements' });
 
 /** The type filter, as the address writes it. A primary school is listed under both of its levels. */
 const LEVELS = new Map<string, { label: string; type: SchoolType }>([

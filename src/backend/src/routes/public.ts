@@ -16,6 +16,7 @@ import {
   publicSettings,
   schoolItem,
   schoolList,
+  sitemapEntries,
   team,
 } from '../content/public.js';
 import type { SchoolType } from '../generated/prisma/client.js';
@@ -427,6 +428,22 @@ export async function publicRoutes(app: FastifyInstance, { config }: { config: A
       },
     },
     () => team(app.db),
+  );
+
+  app.get(
+    '/sitemap',
+    {
+      config: EVERYONE,
+      schema: {
+        summary: 'Every content shown at an address of its own, with its last change, for search engines',
+        response: {
+          200: objectOf({
+            entries: { type: 'array', items: objectOf({ path: text, updatedAt: date }) },
+          }),
+        },
+      },
+    },
+    async () => ({ entries: await sitemapEntries(app.db) }),
   );
 
   app.get(

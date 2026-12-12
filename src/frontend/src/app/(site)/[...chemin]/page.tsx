@@ -6,6 +6,7 @@ import { RichContent } from '@/components/content/RichContent';
 import { PageHero } from '@/components/site/PageHero';
 import { MISSING_PATH, readPublic } from '@/lib/public-api';
 import type { PublicPage } from '@/lib/public-types';
+import { publicMetadata, shareImageOf } from '@/lib/seo';
 
 type Props = PageProps<'/[...chemin]'>;
 
@@ -20,11 +21,12 @@ const readPage = cache(async (segments: string[]): Promise<PublicPage> => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await readPage((await params).chemin);
-  return {
+  return publicMetadata({
     title: page.title,
-    description: page.seoDescription ?? page.lead ?? undefined,
-    alternates: { canonical: page.path },
-  };
+    description: page.seoDescription ?? page.lead,
+    path: page.path,
+    image: shareImageOf(page.shareImageId ? page.files[page.shareImageId] : null),
+  });
 }
 
 export default async function BackgroundPage({ params }: Props) {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 import { RichContent } from '@/components/content/RichContent';
 import { cardClasses } from '@/components/site/Card';
+import { JsonLd } from '@/components/site/JsonLd';
 import { LibraryImage } from '@/components/site/LibraryImage';
 import { PageHero } from '@/components/site/PageHero';
 import { Badge } from '@/components/ui/Badge';
@@ -15,6 +16,8 @@ import { EVENT_TYPES, labelOf } from '@/lib/labels';
 import { readPublic } from '@/lib/public-api';
 import type { EventSummary, PublicFiles } from '@/lib/public-types';
 import { isEmptyContent, type RichContent as Content } from '@/lib/rich-content';
+import { absolute, publicMetadata, shareImageOf } from '@/lib/seo';
+import { SITE_NAME } from '@/lib/site';
 
 type Props = PageProps<'/agenda/[slug]'>;
 
@@ -24,18 +27,38 @@ const readEvent = cache((slug: string) => readPublic<PublicEvent>(`/api/public/e
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await readEvent((await params).slug);
-  return {
+  return publicMetadata({
     title: event.title,
     description: `${formatEventDates(event)}${event.place ? `, ${event.place.name}` : ''}.`,
-    alternates: { canonical: `/agenda/${event.slug}` },
-  };
+    path: `/agenda/${event.slug}`,
+    image: shareImageOf(event.imageId ? event.files[event.imageId] : null),
+  });
 }
 
 export default async function EventPage({ params }: Props) {
   const event = await readEvent((await params).slug);
   const image = event.imageId ? event.files[event.imageId] : undefined;
+  const share = shareImageOf(image);
   return (
     <>
+      <JsonLd
+        data={{
+          '@type': 'Event',
+          name: event.title,
+          // A day for an all-day event, an instant otherwise, as schema.org takes both.
+          startDate: event.startsAt,
+          ...(event.endsAt && { endDate: event.endsAt }),
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          eventStatus: 'https://schema.org/EventScheduled',
+          url: absolute(`/agenda/${event.slug}`),
+          ...(event.place && {
+            location: { '@type': 'Place', name: event.place.name, address: event.place.postalAddress },
+          }),
+          ...(share && { image: absolute(share.url) }),
+          ...(event.statusNote && { description: event.statusNote }),
+          organizer: { '@type': 'Organization', name: SITE_NAME, url: absolute('/') },
+        }}
+      />
       <PageHero title={event.title} trail={[{ label: 'Agenda', href: '/agenda' }]} lead={formatEventDates(event)}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="info">{labelOf(EVENT_TYPES, event.type)}</Badge>

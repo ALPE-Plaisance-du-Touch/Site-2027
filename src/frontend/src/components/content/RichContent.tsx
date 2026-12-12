@@ -15,6 +15,9 @@ interface RichContentProps {
   files: Record<string, PublicFile>;
 }
 
+/** How far down the first image still counts as the top of the page. */
+const FIRST_BLOCKS = 3;
+
 /** Leaves out what is not in the closed list, and says so in the server log. */
 function skip(type: string, reason: string): null {
   console.warn(`Rich content: a "${type}" block was left out: ${reason}`);
@@ -41,7 +44,7 @@ function renderText(node: RichNode): ReactNode {
 }
 
 /** One block, from the closed list of src/backend/src/content/rich-content.ts. */
-function renderNode(node: RichNode, key: number, files: Record<string, PublicFile>): ReactNode {
+function renderNode(node: RichNode, key: number, files: Record<string, PublicFile>, firstImage?: RichNode): ReactNode {
   const attrs = node.attrs ?? {};
   const children = () => node.content?.map((child, index) => renderNode(child, index, files));
 
@@ -101,7 +104,15 @@ function renderNode(node: RichNode, key: number, files: Record<string, PublicFil
     case 'image': {
       const media = files[String(attrs.mediaId)];
       if (!media) return skip('image', 'its file is not in the library');
-      return <Figure key={key} media={media} caption={text(attrs.caption)} decorative={attrs.decorative === true} />;
+      return (
+        <Figure
+          key={key}
+          media={media}
+          caption={text(attrs.caption)}
+          decorative={attrs.decorative === true}
+          priority={node === firstImage}
+        />
+      );
     }
     case 'document': {
       const media = files[String(attrs.mediaId)];
@@ -197,9 +208,11 @@ function renderNode(node: RichNode, key: number, files: Record<string, PublicFil
 
 /** A rich content, rendered by our own components: the preview now, the public pages in lot 4. */
 export function RichContent({ content, files }: RichContentProps) {
+  // Among the first blocks only: an image further down is not what the visitor sees first.
+  const firstImage = content.content.slice(0, FIRST_BLOCKS).find(({ type }) => type === 'image');
   return (
     <div className="max-w-narrow text-md">
-      {content.content.map((node, index) => renderNode(node, index, files))}
+      {content.content.map((node, index) => renderNode(node, index, files, firstImage))}
     </div>
   );
 }
