@@ -15,6 +15,8 @@
 - `src/frontend/src/components/admin/editor/`: the Tiptap editor, whose schema is the closed list of blocks, its toolbar, node views, media picker and autosave; `ContentForm` lays out every content screen.
 - `src/frontend/src/components/content/`: the renderer of rich content, server components only, shared by the previews and the public pages of lot 4.
 - `src/frontend/src/lib/content-actions.ts`: save, publish, move and delete, shared by the Server Actions of every content screen.
+- `src/frontend/src/components/site/`: the chrome of the public site (header, phone menu, footer, breadcrumb, page hero) and its cards, server components except the menu links.
+- `src/frontend/src/lib/public-api.ts`: public reads through the cache, tagged by what they show; `callAsAccount` refreshes the tags of every write it makes.
 - `src/frontend/src/components/ui/`: design system components, reimplemented for the site and the back-office.
 - `design-system/`: visual reference synced from a Claude artifact, never built or imported.
 

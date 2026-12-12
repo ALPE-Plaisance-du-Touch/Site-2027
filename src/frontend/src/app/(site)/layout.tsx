@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Main } from '@/components/Main';
+import { SiteChrome } from '@/components/site/SiteChrome';
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
-  return <Main>{children}</Main>;
+  return <SiteChrome>{children}</SiteChrome>;
 }

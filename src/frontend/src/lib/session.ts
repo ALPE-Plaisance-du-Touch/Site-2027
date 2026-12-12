@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { canOpen, type Access } from './access';
 import { callApi, type ApiRequest } from './api';
 import type { Role, SignedInAccount } from './api-types';
+import { refreshPublicReads } from './public-api';
 
 const REFUSED_PATH = '/admin/acces-refuse';
 const MISSING_PATH = '/admin/introuvable';
@@ -41,13 +42,24 @@ type ApiResult<Data> =
  * refusals that the screen can explain come back.
  *
  * A redirection rather than notFound(), which leaves the page blank without JavaScript.
+ *
+ * A write that succeeds refreshes the public reads that show what it changed: writes come from
+ * Server Actions only, where this is allowed.
  */
 export async function callAsAccount<Data>(
   path: `/api/${string}`,
-  request?: ApiRequest,
+  request?: ApiRequest & {
+    /**
+     * False for an autosave: a refresh makes the browser render the page again, which would
+     * reset the form being typed in. The save by hand that follows refreshes them.
+     */
+    refreshPublic?: boolean;
+  },
 ): Promise<ApiResult<Data>> {
   const response = await callApi(path, request);
   if (response.ok) {
+    const isWrite = request?.method !== undefined && request.method !== 'GET';
+    if (isWrite && request.refreshPublic !== false) refreshPublicReads(path);
     return { ok: true, data: (response.status === 204 ? null : await response.json()) as Data };
   }
   if (response.status === 401) redirect('/connexion');

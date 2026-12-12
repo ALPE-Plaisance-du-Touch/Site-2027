@@ -31,6 +31,8 @@
 - Tests run side by side on one database: each creates its own far-off school years (see `farYear` in `mandates.spec.ts`) and removes what it created, so that the demonstration data stays as it was. `apiAs(playwright, baseURL, session)` writes through the API.
 - After a link, wait for the title of the next page before filling a field: the previous page may have one of the same name.
 - Add every new page to `accessibility.spec.ts`.
+- A public page that answers 404 on purpose, or that the menu reaches before it is built, goes in `EXPECTED_MISSING` (`e2e/support/test.ts`); remove it once built.
+- Public reads are cached: a change made through the API, not a Server Action, reaches the site only after `PUBLIC_CACHE_SECONDS`. Assert a value the test sets itself, never one an earlier run may have left.
 
 ## Browser QA
 

@@ -34,6 +34,7 @@ export async function saveContent<Field extends string>(
   const result = await callAsAccount<{ id: string }>(request.api, {
     method: request.method,
     body: { ...request.fields, ...(body.body !== undefined && { body: body.body }) },
+    refreshPublic: !autosave,
   });
   if (result.ok) {
     if (autosave) return { values, errors: {}, autosave, savedAt: new Date().toISOString() };
