@@ -4,6 +4,7 @@ import { cardClasses } from '@/components/site/Card';
 import { PageHero } from '@/components/site/PageHero';
 import { Callout } from '@/components/ui/Callout';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { ActionSummary, PublicList, PublicSettings, SchoolSummary } from '@/lib/public-types';
 import { textParam } from '@/lib/query';
 import { sendMessage } from './actions';
@@ -12,7 +13,7 @@ import { ACTION_PREFIX, GENERAL_TOPICS, SCHOOL_PREFIX } from './fields';
 
 const LEAD = 'Une question sur une école, une action ou votre adhésion ? Votre message arrive directement aux parents concernés.';
 
-export const metadata: Metadata = { title: 'Écrivez-nous', description: LEAD, alternates: { canonical: '/contact' } };
+export const metadata: Metadata = publicMetadata({ title: 'Écrivez-nous', description: LEAD, path: '/contact' });
 
 /** When the form is shown: the page renders on every request, never from a cache. */
 const shownAt = () => Date.now();

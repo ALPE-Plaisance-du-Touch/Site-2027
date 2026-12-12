@@ -82,15 +82,35 @@ Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600
 | LCP | < 2,5 s sur un téléphone d'entrée de gamme en 4G |
 | INP | < 200 ms |
 | CLS | < 0,1 |
-| JavaScript envoyé sur une page publique | ≤ 200 Ko compressés ; mesuré à 149 Ko sur la page d'accueil provisoire |
+| JavaScript envoyé sur une page publique | ≤ 200 Ko compressés ; mesuré à 154 Ko sur les gabarits publics |
 | Poids total d'une page publique | < 500 Ko au premier chargement |
 
 - Rendu serveur à chaque requête (imposé par la CSP par nonce). Les appels à l'API sont mis en cache côté frontend et invalidés par étiquette à chaque écriture dans le back-office : une page se recompose sans réinterroger la base.
 - Composants serveur par défaut ; `"use client"` seulement là où il y a un état ou une interaction.
-- Images redimensionnées et converties en WebP ou AVIF, dimensions déclarées, chargement différé hors écran. **En place** pour le logo.
+- Images redimensionnées et converties en WebP ou AVIF, dimensions déclarées, chargement différé hors écran. **En place** pour le logo et la médiathèque.
 - Polices auto-hébergées par `next/font`, variables, sous-ensemble latin, avec police de repli à métriques ajustées. **En place.**
 - Ressources statiques à empreinte, cache long, compression Brotli.
-- Budget vérifié par Lighthouse en intégration continue (**en place**) sur l'accueil et la connexion, avec un téléphone et un réseau lents réellement simulés par Chrome. Une limite dépassée bloque la pull request, sauf la note de performance, simple avertissement car les machines partagées varient. Mesuré le 7 décembre 2026 : LCP de 1,9 s et 277 Ko pour l'accueil provisoire. L'INP demande de vraies visites : il n'est pas mesuré ici.
+- Budget vérifié par Lighthouse en intégration continue (**en place**) sur chaque gabarit public et la connexion, avec un téléphone et un réseau lents réellement simulés par Chrome. Une limite dépassée bloque la pull request, sauf la note de performance, simple avertissement car les machines partagées varient. L'INP demande de vraies visites : il n'est pas mesuré ici.
+- La première image d'une page, ou la première carte d'une liste, se charge en priorité : en différé, elle dépassait le LCP de 2,5 s.
+
+Mesures du 12 décembre 2026, sur les données de démonstration (exécution représentative de trois) :
+
+| Page | Note | LCP | Blocage | CLS | Poids | JavaScript |
+| --- | --- | --- | --- | --- | --- | --- |
+| Accueil | 92 | 2,0 s | 286 ms | 0 | 306 Ko | 154 Ko |
+| Page de fond (`/association`) | 95 | 1,8 s | 222 ms | 0 | 303 Ko | 154 Ko |
+| Action | 92 | 1,9 s | 280 ms | 0 | 305 Ko | 154 Ko |
+| Établissement | 93 | 1,9 s | 264 ms | 0 | 305 Ko | 154 Ko |
+| L'équipe | 94 | 1,9 s | 245 ms | 0 | 302 Ko | 154 Ko |
+| Actualités | 93 | 2,0 s | 232 ms | 0 | 302 Ko | 154 Ko |
+| Article | 94 | 1,9 s | 221 ms | 0 | 303 Ko | 154 Ko |
+| Agenda | 94 | 1,9 s | 228 ms | 0 | 302 Ko | 154 Ko |
+| Événement | 93 | 1,9 s | 248 ms | 0 | 305 Ko | 154 Ko |
+| Adhésion | 93 | 1,8 s | 259 ms | 0 | 300 Ko | 154 Ko |
+| Contact | 92 | 1,8 s | 285 ms | 0 | 300 Ko | 157 Ko |
+| Connexion | 95 | 1,6 s | 234 ms | 0 | 269 Ko | 163 Ko |
+
+Accessibilité, bonnes pratiques et SEO : 100 partout.
 
 ## Mobile
 
@@ -114,11 +134,11 @@ Règle pour le code : ne jamais utiliser directement les teintes `-500` et `-600
 
 ## Référencement
 
-- Titre et description uniques par page, adresse canonique. **En place** dans le gabarit de base.
-- Adresses lisibles, redirections 301 depuis toutes les adresses du WordPress.
-- Plan de site XML, `robots.txt` qui bloque l'indexation hors production.
-- Données structurées Schema.org : `Organization`, `Event`, `Article`, `BreadcrumbList`.
-- Balises Open Graph et image de partage par type de contenu.
+- Titre et description uniques par page, adresse canonique. **En place** sur chaque gabarit public : description SEO, chapeau ou résumé du contenu.
+- Adresses lisibles, redirections 301 depuis toutes les adresses du WordPress (lot 6).
+- Plan de site XML et `robots.txt` qui bloque l'indexation hors production. **En place** : `/sitemap.xml` liste les contenus publiés avec leur date de modification, lus par `/api/public/sitemap` ; en production, `robots.txt` le désigne et laisse ouvertes les images de la médiathèque, que montrent les cartes de partage.
+- Données structurées Schema.org : `Organization` sur l'accueil, `Article`, `Event` et `BreadcrumbList`. **En place**, chaque bloc porte le nonce de la requête.
+- Balises Open Graph et image de partage par type de contenu. **En place** : l'image de partage de la page, la couverture de l'article, l'image de l'action ou de l'événement, la photo de l'établissement ; le logo carré à défaut.
 
 ## Sobriété
 

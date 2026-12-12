@@ -8,11 +8,12 @@ import { Callout } from '@/components/ui/Callout';
 import { helloAssoForm } from '@/lib/membership';
 import { formatEuros } from '@/lib/money';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { PublicMembership, PublicSettings } from '@/lib/public-types';
 
 const LEAD = 'Une adhésion par famille et par année scolaire : elle donne voix au chapitre dans chacun des établissements où nous sommes présents.';
 
-export const metadata: Metadata = { title: 'Adhésion', description: LEAD, alternates: { canonical: '/adhesion' } };
+export const metadata: Metadata = publicMetadata({ title: 'Adhésion', description: LEAD, path: '/adhesion' });
 
 const REASONS = [
   'Vous soutenez des parents bénévoles qui représentent les familles aux conseils d’école et d’administration.',

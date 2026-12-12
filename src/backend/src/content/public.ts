@@ -479,3 +479,38 @@ export async function membership(db: Database, now = new Date()) {
     helloAssoFormSlug: year?.helloAssoFormSlug ?? null,
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Sitemap.
+// ---------------------------------------------------------------------------------------------
+
+export interface SitemapEntry {
+  path: string;
+  updatedAt: Date;
+}
+
+/** Every content the public sees at an address of its own, with its last change. */
+export async function sitemapEntries(db: Database, now = new Date()): Promise<SitemapEntry[]> {
+  const bySlug = { slug: true, updatedAt: true } as const;
+  const [tree, pages, actions, schools, news, events] = await Promise.all([
+    pageTree(db, now),
+    db.page.findMany({ where: whereStatus('PUBLISHED', now), select: { id: true, updatedAt: true } }),
+    db.contentAction.findMany({ where: whereStatus('PUBLISHED', now), select: bySlug, orderBy: { position: 'asc' } }),
+    db.school.findMany({ where: { active: true }, select: bySlug, orderBy: { slug: 'asc' } }),
+    db.news.findMany({ where: publishedNews(now), select: bySlug, orderBy: { publishedAt: 'desc' } }),
+    db.event.findMany({ where: publicEvents(now), select: bySlug, orderBy: { startsAt: 'desc' } }),
+  ]);
+  const pageChanges = new Map(pages.map(({ id, updatedAt }) => [id, updatedAt]));
+  const under = (prefix: string, items: { slug: string; updatedAt: Date }[]) =>
+    items.map(({ slug, updatedAt }) => ({ path: `${prefix}/${slug}`, updatedAt }));
+  return [
+    ...tree.flatMap(({ id, path }) => {
+      const updatedAt = pageChanges.get(id);
+      return updatedAt ? [{ path, updatedAt }] : [];
+    }),
+    ...under('/actions', actions),
+    ...under('/etablissements', schools),
+    ...under('/actualites', news),
+    ...under('/agenda', events),
+  ];
+}

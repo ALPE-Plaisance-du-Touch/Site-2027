@@ -5,6 +5,7 @@ import { PageHero } from '@/components/site/PageHero';
 import { NewsCards } from '@/components/site/summaries';
 import { Select } from '@/components/ui/Select';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { ActionSummary, NewsSummary, PublicList, PublicPagedList, SchoolSummary } from '@/lib/public-types';
 import { choiceParam, pageParam, withQuery } from '@/lib/query';
 
@@ -12,7 +13,7 @@ const PATH = '/actualites';
 const PAGE_SIZE = 9;
 const LEAD = 'Ce qui se passe dans les écoles, au collège, au lycée et dans nos commissions.';
 
-export const metadata: Metadata = { title: 'Actualités', description: LEAD, alternates: { canonical: PATH } };
+export const metadata: Metadata = publicMetadata({ title: 'Actualités', description: LEAD, path: PATH });
 
 export default async function NewsPage({ searchParams }: PageProps<'/actualites'>) {
   const params = await searchParams;
@@ -48,7 +49,7 @@ export default async function NewsPage({ searchParams }: PageProps<'/actualites'
           />
         </FilterBar>
         {news.items.length > 0 ? (
-          <NewsCards items={news.items} files={news.files} headingLevel={2} />
+          <NewsCards items={news.items} files={news.files} headingLevel={2} eagerFirst />
         ) : (
           <p className="m-0 text-md">{isFiltered ? 'Aucune actualité pour ces filtres.' : 'Aucune actualité pour le moment.'}</p>
         )}

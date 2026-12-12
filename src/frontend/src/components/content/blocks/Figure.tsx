@@ -6,10 +6,12 @@ interface FigureProps {
   caption: string | null;
   /** Shown for its look only: an empty alternative, whatever the library says. */
   decorative: boolean;
+  /** The first image of a page, often its largest element: loaded first rather than late. */
+  priority?: boolean;
 }
 
 /** An image of the library, at the width the browser needs, with its caption and credit. */
-export function Figure({ media, caption, decorative }: FigureProps) {
+export function Figure({ media, caption, decorative, priority = false }: FigureProps) {
   const credit = media.credit;
   return (
     <figure className="m-0 my-6 flex flex-col gap-2">
@@ -21,7 +23,8 @@ export function Figure({ media, caption, decorative }: FigureProps) {
         width={media.width ?? undefined}
         height={media.height ?? undefined}
         alt={decorative ? '' : (media.altText ?? '')}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         className="h-auto w-full rounded-md"
       />
       {caption || credit ? (

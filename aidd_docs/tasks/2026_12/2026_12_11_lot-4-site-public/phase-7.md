@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Search engines and sharing
@@ -76,3 +76,7 @@ status: pending
 | 1 | Every public page has its own title, description, canonical address and share image, and the sitemap lists them |
 | 2 | Each JSON-LD block validates and carries the nonce, without a CSP refusal |
 | 3 | Every public template stays within the Lighthouse budgets |
+
+- The sitemap reads `/api/public/sitemap`, a public route added for it: the lists give no date of change. It renders at each request, since the build has no API to read.
+- The first image of a page's content, and the first card of the news and action lists, load first: lazy, they put `/association` and `/actualites` at 2.9 s of LCP. Measures in `docs/objectifs-techniques.md`.
+- Production's `robots.txt` names the sitemap and leaves `/api/media/` open for the share cards; elsewhere it still blocks everything.

@@ -9,6 +9,7 @@ import { EventCards, NewsCards } from '@/components/site/summaries';
 import { buttonClasses } from '@/components/ui/Button';
 import { readPublic } from '@/lib/public-api';
 import { isEmptyContent } from '@/lib/rich-content';
+import { publicMetadata, shareImageOf } from '@/lib/seo';
 import type { PublicAction } from '@/lib/public-types';
 
 type Props = PageProps<'/actions/[slug]'>;
@@ -19,7 +20,12 @@ const readAction = cache((slug: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const action = await readAction((await params).slug);
-  return { title: action.name, description: action.summary, alternates: { canonical: `/actions/${action.slug}` } };
+  return publicMetadata({
+    title: action.name,
+    description: action.summary,
+    path: `/actions/${action.slug}`,
+    image: shareImageOf(action.imageId ? action.files[action.imageId] : null),
+  });
 }
 
 export default async function ActionPage({ params }: Props) {

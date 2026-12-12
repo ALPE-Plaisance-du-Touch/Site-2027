@@ -11,10 +11,21 @@ import { NewsCard } from './NewsCard';
 const CARD_SIZES = '(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw';
 
 /** News items as cards, latest first, as the API orders them. */
-export function NewsCards({ items, files, headingLevel = 3 }: { items: NewsSummary[]; files: PublicFiles; headingLevel?: 2 | 3 }) {
+export function NewsCards({
+  items,
+  files,
+  headingLevel = 3,
+  eagerFirst = false,
+}: {
+  items: NewsSummary[];
+  files: PublicFiles;
+  headingLevel?: 2 | 3;
+  /** At the top of its page: the first cover is its largest element. */
+  eagerFirst?: boolean;
+}) {
   return (
     <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((news) => {
+      {items.map((news, index) => {
         const cover = news.coverImageId ? files[news.coverImageId] : undefined;
         return (
           <li key={news.id} className="flex [&>article]:flex-1">
@@ -25,7 +36,7 @@ export function NewsCards({ items, files, headingLevel = 3 }: { items: NewsSumma
               dateLabel={formatLongDay(news.publishedAt)}
               lead={news.lead}
               category={news.actions[0]?.name ?? news.schools[0]?.shortName}
-              image={cover ? <LibraryImage file={cover} sizes={CARD_SIZES} decorative /> : undefined}
+              image={cover ? <LibraryImage file={cover} sizes={CARD_SIZES} decorative priority={eagerFirst && index === 0} /> : undefined}
               headingLevel={headingLevel}
             />
           </li>
@@ -59,17 +70,28 @@ export function EventCards({ items, headingLevel = 3 }: { items: EventSummary[];
 }
 
 /** The actions as cards, in their order. */
-export function ActionCards({ items, files, headingLevel = 2 }: { items: ActionSummary[]; files: PublicFiles; headingLevel?: 2 | 3 }) {
+export function ActionCards({
+  items,
+  files,
+  headingLevel = 2,
+  eagerFirst = false,
+}: {
+  items: ActionSummary[];
+  files: PublicFiles;
+  headingLevel?: 2 | 3;
+  /** At the top of its page: the first image is its largest element. */
+  eagerFirst?: boolean;
+}) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map(({ id, name, slug, summary, imageId }) => {
+      {items.map(({ id, name, slug, summary, imageId }, index) => {
         const image = imageId ? files[imageId] : undefined;
         return (
           <li key={id} className={`${cardClasses({ interactive: true })} flex flex-col gap-3 p-5`}>
             {image ? (
               <div className="aspect-video overflow-hidden rounded-md [&_img]:h-full [&_img]:object-cover">
-                <LibraryImage file={image} sizes={CARD_SIZES} decorative />
+                <LibraryImage file={image} sizes={CARD_SIZES} decorative priority={eagerFirst && index === 0} />
               </div>
             ) : null}
             <Heading className="text-xl wrap-anywhere">{name}</Heading>

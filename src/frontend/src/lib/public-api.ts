@@ -40,6 +40,7 @@ const CONTENTS_OF_READ: Record<string, readonly PublicTag[]> = {
   team: ['team', 'years', 'settings', 'schools', 'media'],
   membership: ['years'],
   settings: ['settings'],
+  sitemap: ['pages', 'actions', 'news', 'events', 'schools'],
 };
 
 /** What a write changes, by the first segment of its address under /api. */

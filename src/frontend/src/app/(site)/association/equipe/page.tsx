@@ -4,15 +4,12 @@ import { PersonBubble } from '@/components/site/PersonBubble';
 import { PageHero } from '@/components/site/PageHero';
 import { FUNCTIONS, labelOf } from '@/lib/labels';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { PublicFiles, PublicTeam, TeamMember } from '@/lib/public-types';
 
 const LEAD = 'Des parents bénévoles, élus chaque année en assemblée générale pour faire vivre l’association.';
 
-export const metadata: Metadata = {
-  title: 'L’équipe',
-  description: LEAD,
-  alternates: { canonical: '/association/equipe' },
-};
+export const metadata: Metadata = publicMetadata({ title: 'L’équipe', description: LEAD, path: '/association/equipe' });
 
 const TRAIL = [{ label: 'L’association', href: '/association' }];
 

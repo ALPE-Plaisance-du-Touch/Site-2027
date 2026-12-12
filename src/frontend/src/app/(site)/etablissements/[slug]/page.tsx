@@ -10,6 +10,7 @@ import { NewsCards } from '@/components/site/summaries';
 import { buttonClasses } from '@/components/ui/Button';
 import { readPublic } from '@/lib/public-api';
 import type { PublicSchool } from '@/lib/public-types';
+import { publicMetadata, shareImageOf } from '@/lib/seo';
 
 type Props = PageProps<'/etablissements/[slug]'>;
 
@@ -19,11 +20,12 @@ const readSchool = cache((slug: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const school = await readSchool((await params).slug);
-  return {
+  return publicMetadata({
     title: school.fullName,
     description: `${school.fullName}, ${school.town} : coordonnées, informations et actualités.`,
-    alternates: { canonical: `/etablissements/${school.slug}` },
-  };
+    path: `/etablissements/${school.slug}`,
+    image: shareImageOf(school.photoId ? school.files[school.photoId] : null),
+  });
 }
 
 function Detail({ term, children }: { term: string; children: ReactNode }) {

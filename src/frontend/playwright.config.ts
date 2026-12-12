@@ -45,6 +45,7 @@ export default defineConfig({
         'site.spec.ts',
         'public-pages.spec.ts',
         'contact.spec.ts',
+        'seo.spec.ts',
       ],
       use: devices['Desktop Chrome'],
       dependencies: ['setup'],

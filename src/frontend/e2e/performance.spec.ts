@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { chromium, expect, test } from '@playwright/test';
 
-const TIMEOUT_MS = 300_000;
+// Three runs of each public template.
+const TIMEOUT_MS = 900_000;
 
 const cli = join(dirname(createRequire(__filename).resolve('@lhci/cli/package.json')), 'src/cli.js');
 

@@ -10,6 +10,7 @@ import { buttonClasses } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { eventMonth } from '@/lib/dates';
 import { readPublic } from '@/lib/public-api';
+import { publicMetadata } from '@/lib/seo';
 import type { ActionSummary, EventSummary, PublicList, PublicPagedList } from '@/lib/public-types';
 import { choiceParam, pageParam, withQuery } from '@/lib/query';
 
@@ -19,7 +20,7 @@ const LEAD = 'Les rendez-vous de l’association : bourses, forum, réunions et 
 /** The feed, on our own origin through the relay of /api. */
 const FEED_PATH = '/api/public/agenda.ics';
 
-export const metadata: Metadata = { title: 'Agenda', description: LEAD, alternates: { canonical: PATH } };
+export const metadata: Metadata = publicMetadata({ title: 'Agenda', description: LEAD, path: PATH });
 
 const PERIODS = new Map([
   ['a-venir', 'À venir'],
