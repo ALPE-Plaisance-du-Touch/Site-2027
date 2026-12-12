@@ -6,7 +6,7 @@
 | --- | --- |
 | Backend route, security rule or business rule | Vitest through HTTP injection, `pnpm --dir src/backend test` |
 | Frontend page or journey | Playwright on the production builds, `pnpm test:e2e` at the root |
-| Weight and speed of a public page | Lighthouse, `pnpm test:performance`; limits in `src/frontend/lighthouserc.json` |
+| Weight and speed of a public page | Lighthouse, `pnpm test:performance`, every public template; limits in `src/frontend/lighthouserc.json`, last measures in `docs/objectifs-techniques.md` |
 
 ## Conventions
 
@@ -31,7 +31,9 @@
 - Tests run side by side on one database: each creates its own far-off school years (see `farYear` in `mandates.spec.ts`) and removes what it created, so that the demonstration data stays as it was. `apiAs(playwright, baseURL, session)` writes through the API.
 - After a link, wait for the title of the next page before filling a field: the previous page may have one of the same name.
 - Add every new page to `accessibility.spec.ts`.
-- A public page that answers 404 on purpose, or that the menu reaches before it is built, goes in `EXPECTED_MISSING` (`e2e/support/test.ts`); remove it once built.
+- A public page that answers 404 on purpose goes in `EXPECTED_MISSING` (`e2e/support/test.ts`).
+- `notFound()` from a page leaves it blank without JavaScript: redirect to `/introuvable` (`readPublic` does it on a 404).
+- The contact form refuses what is sent within 3 seconds of display: wait before submitting (`contact.spec.ts`).
 - Public reads are cached: a change made through the API, not a Server Action, reaches the site only after `PUBLIC_CACHE_SECONDS`. Assert a value the test sets itself, never one an earlier run may have left.
 
 ## Browser QA

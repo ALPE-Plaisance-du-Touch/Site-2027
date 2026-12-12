@@ -4,7 +4,7 @@
 
 - `src/backend/src/routes/`: one Fastify plugin per resource, registered under `/api` in `src/backend/src/app.ts`.
 - `src/backend/src/reference/`: school years, schools, guardians and mandates, and the bureau right derived from mandates in force; routes stay thin.
-- `src/backend/src/content/`: media library, rich content checked against the closed list of blocks, the publication rule, and pages, actions, news, places and events; routes stay thin.
+- `src/backend/src/content/`: media library, rich content checked against the closed list of blocks, the publication rule, and pages, actions, news, places and events; `public.ts` decides what the public routes under `/api/public` show, `icalendar.ts` writes the feeds; routes stay thin.
 - `src/backend/src/settings/`: the single record of settings, read by the public routes and the contact form.
 - `src/backend/src/contact/`: the contact form's messages, their routing, e-mail and handling; the limits sit on its route.
 - `src/backend/src/mcp/`: the MCP server; it replays calls through the routes and holds no access rule.
@@ -15,7 +15,9 @@
 - `src/frontend/src/components/admin/editor/`: the Tiptap editor, whose schema is the closed list of blocks, its toolbar, node views, media picker and autosave; `ContentForm` lays out every content screen.
 - `src/frontend/src/components/content/`: the renderer of rich content, server components only, shared by the previews and the public pages of lot 4.
 - `src/frontend/src/lib/content-actions.ts`: save, publish, move and delete, shared by the Server Actions of every content screen.
-- `src/frontend/src/components/site/`: the chrome of the public site (header, phone menu, footer, breadcrumb, page hero) and its cards, server components except the menu links.
+- `src/frontend/src/app/(site)/`: the public pages; `[...chemin]` answers every background page, `/introuvable` is the 404 that `proxy.ts` gives its status.
+- `src/frontend/src/components/site/`: the chrome of the public site (header, phone menu, footer, breadcrumb, page hero), its cards and JSON-LD, server components except the menu links.
+- `src/frontend/src/lib/seo.ts`: title, description, canonical address and share card of every public page.
 - `src/frontend/src/lib/public-api.ts`: public reads through the cache, tagged by what they show; `callAsAccount` refreshes the tags of every write it makes.
 - `src/frontend/src/components/ui/`: design system components, reimplemented for the site and the back-office.
 - `design-system/`: visual reference synced from a Claude artifact, never built or imported.
