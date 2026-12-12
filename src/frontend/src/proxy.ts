@@ -3,6 +3,7 @@ import { buildContentSecurityPolicy } from '@/lib/csp';
 
 const CSP_HEADER = 'Content-Security-Policy';
 const NONCE_HEADER = 'x-nonce';
+const MISSING_PATH = '/introuvable';
 
 /**
  * Sets a per-request Content-Security-Policy.
@@ -19,7 +20,11 @@ export function proxy(request: NextRequest) {
   requestHeaders.set(NONCE_HEADER, nonce);
   requestHeaders.set(CSP_HEADER, policy);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // The page every missing content leads to: a 404 for browsers and search engines alike.
+  const response =
+    request.nextUrl.pathname === MISSING_PATH
+      ? NextResponse.rewrite(request.nextUrl, { status: 404, request: { headers: requestHeaders } })
+      : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(CSP_HEADER, policy);
   return response;
 }

@@ -12,7 +12,7 @@ const TIMEOUT_MS = 10_000;
  */
 export const PUBLIC_CACHE_SECONDS = 300;
 
-/** Where a missing content leads: no page answers there, so it gets the site's 404. */
+/** Where a missing content leads: src/proxy.ts answers this page with a 404. */
 export const MISSING_PATH = '/introuvable';
 
 /** What a public read may contain, each refreshed by the writes to it. */

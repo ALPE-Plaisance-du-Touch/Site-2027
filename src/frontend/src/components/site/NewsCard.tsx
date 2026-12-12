@@ -12,7 +12,7 @@ interface NewsCardProps {
   lead?: string | null;
   /** The action or school it is about, first one only. */
   category?: string;
-  /** The cover image, at 16:9; a plain surface without one. */
+  /** The cover image, at 16:9. */
   image?: ReactNode;
   headingLevel?: 2 | 3;
 }
@@ -22,9 +22,9 @@ export function NewsCard({ title, href, dateTime, dateLabel, lead, category, ima
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <article className={`${cardClasses({ interactive: true })} flex flex-col gap-3 p-5`}>
-      <div className="flex aspect-video items-center justify-center overflow-hidden rounded-md bg-brand-soft [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
-        {image}
-      </div>
+      {image ? (
+        <div className="aspect-video overflow-hidden rounded-md bg-brand-soft [&_img]:h-full [&_img]:object-cover">{image}</div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {category ? <Badge tone="info">{category}</Badge> : null}
         <time dateTime={dateTime} className="text-sm font-bold text-muted">
