@@ -83,6 +83,8 @@ async function expectLabels(page: Page): Promise<void> {
 }
 
 async function expectAccessible(page: Page): Promise<void> {
+  // After a link, Next.js sets the title once the page is shown: axe must not run before.
+  await expect(page).not.toHaveTitle('');
   await expectLabels(page);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
