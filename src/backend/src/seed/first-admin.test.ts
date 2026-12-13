@@ -10,6 +10,7 @@ import {
   seedDemoReference,
   seedDemoSettings,
 } from './demo.js';
+import { detectDuplicates } from '../management/duplicates.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -142,6 +143,14 @@ describe('seeds', () => {
     expect(await app.db.child.count({ where: { otherSchool: { not: null } } })).toBe(1);
     expect(await app.db.child.count()).toBe(7);
     expect(await app.db.membership.count()).toBe(8);
+
+    // The duplicates of the demonstration wait for a decision; the couple is none.
+    expect(await detectDuplicates(app.db, { type: 'SYSTEM' })).toEqual({ created: 2, automatic: [] });
+    const groups = await app.db.duplicateGroup.findMany({ orderBy: { key: 'asc' } });
+    expect(groups.map(({ guardianIds, strength }) => [guardianIds.join(' '), strength])).toEqual([
+      ['demo-doublon-charlie-1 demo-doublon-charlie-2', 'NAME_ONLY'],
+      ['demo-doublon-max demo-doublon-maxime demo-doublon-sans-prenom', 'STRONG'],
+    ]);
     expect(await app.db.membership.count({ where: { status: 'PENDING', paymentMeans: 'CHEQUE' } })).toBe(1);
   });
 

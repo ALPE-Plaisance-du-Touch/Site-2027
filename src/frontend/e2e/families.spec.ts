@@ -16,7 +16,13 @@ test.describe('families', () => {
   });
 
   test.afterEach(async () => {
-    for (const id of created.splice(0)) await admin.delete(`/api/families/${id}`);
+    for (const id of created.splice(0)) {
+      // Its parents stay known when a family goes: they go as well, not to leave look-alikes behind.
+      const family = await admin.get(`/api/families/${id}`);
+      const parents = family.ok() ? ((await family.json()) as { guardians: { id: string }[] }).guardians : [];
+      await admin.delete(`/api/families/${id}`);
+      for (const parent of parents) await admin.delete(`/api/guardians/${parent.id}`);
+    }
     await admin.dispose();
   });
 

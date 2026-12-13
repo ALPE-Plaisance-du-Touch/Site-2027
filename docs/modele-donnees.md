@@ -388,6 +388,8 @@ Un groupe de fiches qui désignent probablement la même personne.
 - décision : fusion automatique (cas forts), à valider, fusionner, ne pas fusionner
 - résultat de la fusion, date
 
+**En place** depuis le lot 5 : écran « Doublons », ouvert au bureau et à la trésorerie. Le site cherche chaque jour (et sur demande) : même adresse ou même téléphone avec des prénoms compatibles, ou même prénom et même nom ; deux prénoms différents sur une même adresse sont un couple, jamais un doublon. Un groupe fort d'un seul prénom est fusionné d'office ; les autres attendent une décision. La fiche gardée est d'abord celle qui a un compte, puis le plus de mandats, puis le plus de champs remplis, puis la plus ancienne ; la famille gardée, celle qui a adhéré cette année, puis le plus d'adhésions, puis la plus ancienne. La fusion complète les champs vides, déplace mandats, compte, modifications proposées, parents, enfants (sans doubler un enfant identique), adhésions et notes, en une seule transaction : un échec ne laisse rien à moitié fait. Elle est refusée, avec la raison sur le groupe, quand deux fiches ont un compte, quand la famille gardée aurait plus de deux parents, ou quand deux fiches du groupe ont déjà été jugées différentes. Des fiches écartées ne sont plus jamais reliées entre elles. Le journal nomme les fiches par leur identifiant. Les présences et les candidats suivront le même chemin quand ils existeront.
+
 ### Liste électorale
 
 Une liste ALPE par établissement et par année, avec le résultat de l'élection.

@@ -41,6 +41,9 @@ const DONE = new Map([
   ['notification-rejouee', 'Notification traitée à nouveau'],
   ['modification-acceptee', 'Modification acceptée : la fiche est à jour'],
   ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
+  ['doublons-cherches', 'Recherche de doublons faite'],
+  ['doublons-fusionnes', 'Fiches fusionnées'],
+  ['doublons-ecartes', 'Doublon écarté : ces fiches ne seront plus proposées ensemble'],
   ['compte-lie', 'Lien avec la personne enregistré'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
   ['page-creee', 'Page créée, en brouillon'],
@@ -154,6 +157,34 @@ const FAILED = new Map([
     {
       title: 'Cette modification était déjà décidée',
       text: 'Quelqu’un l’a fait juste avant vous. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'two_accounts',
+    {
+      title: 'Fusion impossible : deux fiches sont liées à un compte',
+      text: 'Un admin technique doit d’abord délier l’un des comptes. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'family_full',
+    {
+      title: 'Fusion impossible : la famille gardée aurait plus de deux parents',
+      text: 'Retirez d’abord un parent de l’une des familles. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'dismissed_pair',
+    {
+      title: 'Fusion impossible : deux de ces fiches ont été jugées différentes',
+      text: 'Fusionnez à la main celles qui désignent la même personne. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'nothing_to_merge',
+    {
+      title: 'Plus rien à fusionner : moins de deux fiches existent encore',
+      text: 'Rien n’a été modifié.',
     },
   ],
   [

@@ -82,6 +82,12 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         access: ['BUREAU', 'TREASURY'],
       },
       {
+        href: '/admin/doublons',
+        label: 'Doublons',
+        description: 'Fusionner les fiches qui désignent la même personne, ou les écarter.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
         href: '/admin/helloasso',
         label: 'HelloAsso',
         description: 'Les notifications reçues de HelloAsso et leur résultat ; rejouer une erreur.',

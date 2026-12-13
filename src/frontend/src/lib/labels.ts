@@ -132,6 +132,24 @@ export const RUN_STATUSES = new Map([
   ['SKIPPED', 'Sauté'],
 ]);
 
+export const DUPLICATE_STRENGTHS = new Map([
+  ['STRONG', 'Forte'],
+  ['NAME_ONLY', 'Nom seul'],
+]);
+
+export const DUPLICATE_CRITERIA = new Map([
+  ['EMAIL', 'adresse e-mail'],
+  ['PHONE', 'téléphone'],
+  ['NAME', 'prénom et nom'],
+]);
+
+export const DUPLICATE_STATES = new Map([
+  ['PENDING', 'À valider'],
+  ['MERGED', 'Fusionné'],
+  ['DISMISSED', 'Écarté'],
+  ['FAILED', 'Fusion impossible'],
+]);
+
 export const CHANGE_STATES = new Map([
   ['PENDING', 'À traiter'],
   ['ACCEPTED', 'Acceptée'],
@@ -177,6 +195,7 @@ export const AUDIT_OBJECTS = new Map([
   ['PROPOSED_CHANGE', 'Modification proposée'],
   ['HELLOASSO_NOTIFICATION', 'Notification HelloAsso'],
   ['WEBHOOK_SECRET', 'Adresse de notification HelloAsso'],
+  ['DUPLICATE_GROUP', 'Doublons'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],
