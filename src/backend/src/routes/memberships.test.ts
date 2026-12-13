@@ -76,7 +76,7 @@ describe('memberships', () => {
 
   it('wait for a cheque until the treasury marks it received, which names who did it', async () => {
     const familyId = await newFamily();
-    const cheque = await join(familyId, { paymentMeans: 'CHEQUE', comment: 'Chèque n° 123' });
+    const cheque = await join(familyId, { paymentMeans: 'CHEQUE', comment: 'Chèque n° CHEQUE-PRIVE' });
     expect(cheque).toMatchObject({ status: 'PENDING', paymentReceivedAt: null, feeCents: 1500, origin: 'MANUAL' });
 
     const toReceive = await as(treasurer).get(URL, { filter: 'to-receive' });
@@ -103,7 +103,7 @@ describe('memberships', () => {
       ['UPDATE', 'tresorier'],
     ]);
     expect(lines[1]?.changes).toEqual([{ field: 'règlement reçu' }, { field: 'statut' }]);
-    expect(JSON.stringify(lines)).not.toContain('123');
+    expect(JSON.stringify(lines)).not.toContain('CHEQUE-PRIVE');
   });
 
   it('validate a card payment, or cash already in hand, at once', async () => {
