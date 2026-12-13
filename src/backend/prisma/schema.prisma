@@ -185,25 +185,108 @@ model School {
   mandates Mandate[]
   news     News[]
   messages ContactMessage[]
+  children Child[]
 
   @@index([attachedToId])
   @@map("school")
 }
 
-/// A parent or guardian known to the association. Work package 5 adds the family, phone and job.
+/// A parent or guardian known to the association: a member of a family, the holder of a mandate,
+/// or both.
 model Guardian {
-  id        String    @id @default(uuid())
-  firstName String
-  lastName  String
+  id               String              @id @default(uuid())
+  firstName        String
+  lastName         String
   /// Not unique: two parents may share one.
-  email     String?
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
-  mandates  Mandate[]
-  account   User?
+  email            String?
+  /// Stored as +33612345678 whatever was typed, so that one comparison finds it.
+  phone            String?
+  /// For the careers forum.
+  occupation       String?
+  careersForum     CareersForumStatus?
+  /// Set by the messaging workflows when they invited the person to the members' channel.
+  channelInvitedAt DateTime?           @db.Timestamptz(3)
+  familyId         String?
+  family           Family?             @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  /// Parent 1 or parent 2 within the family.
+  rank             GuardianRank?
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
+  mandates         Mandate[]
+  account          User?
 
+  @@unique([familyId, rank])
   @@index([lastName])
+  @@index([email])
+  @@index([phone])
   @@map("guardian")
+}
+
+enum GuardianRank {
+  FIRST
+  SECOND
+}
+
+enum CareersForumStatus {
+  TO_CONTACT
+  CONTACTED
+  SPEAKS
+  DECLINED
+}
+
+/// A household, kept from one year to the next: two guardians at most and its children.
+model Family {
+  id        String     @id @default(uuid())
+  /// Usually the last name of parent 1.
+  name      String
+  /// Internal: never shown to the family.
+  notes     String?
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
+  guardians Guardian[]
+  children  Child[]
+
+  @@index([name])
+  @@map("family")
+}
+
+/// From the first year of nursery school to the last year of high school.
+enum SchoolLevel {
+  PS
+  MS
+  GS
+  CP
+  CE1
+  CE2
+  CM1
+  CM2
+  SIXIEME
+  CINQUIEME
+  QUATRIEME
+  TROISIEME
+  SECONDE
+  PREMIERE
+  TERMINALE
+}
+
+/// A child of a family, without any identity: a rank, a school and a level.
+model Child {
+  id          String       @id @default(uuid())
+  familyId    String
+  family      Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  /// 1 for « enfant 1 ».
+  rank        Int
+  schoolId    String?
+  school      School?      @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  /// Typed when the school is not in the list (« Autre »): shown to the back-office to handle.
+  otherSchool String?
+  level       SchoolLevel?
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([familyId, rank])
+  @@index([schoolId])
+  @@map("child")
 }
 
 enum MandateFunction {

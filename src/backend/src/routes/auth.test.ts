@@ -94,6 +94,7 @@ describe('sign-in by e-mail', () => {
       role: 'EDITOR',
       guardianId: null,
       isBureauMember: false,
+      isTreasurer: false,
     });
     expect(session.headers['cache-control']).toBe('no-store');
 

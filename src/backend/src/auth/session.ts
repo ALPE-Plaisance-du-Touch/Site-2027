@@ -2,7 +2,7 @@ import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Transaction } from '../audit/audit.js';
 import type { Prisma, Role } from '../generated/prisma/client.js';
-import { bureauInForce } from '../reference/in-force.js';
+import { TREASURY_FUNCTIONS, bureauInForce, treasuryInForce } from '../reference/in-force.js';
 
 export interface SignedInAccount {
   id: string;
@@ -13,6 +13,8 @@ export interface SignedInAccount {
   guardianId: string | null;
   /** Through a mandate in force, whatever the role. */
   isBureauMember: boolean;
+  /** Treasurer or deputy treasurer this year: memberships and families. */
+  isTreasurer: boolean;
 }
 
 /** What to read of an account to know its rights. A function: it depends on today. */
@@ -24,7 +26,13 @@ export function rightsSelect() {
     role: true,
     guardianId: true,
     guardian: {
-      select: { mandates: { where: bureauInForce(), select: { id: true }, take: 1 } },
+      select: {
+        // The mandates in force that give a right: of the bureau, or of the treasury.
+        mandates: {
+          where: { OR: [bureauInForce(), treasuryInForce()] },
+          select: { body: true, function: true },
+        },
+      },
     },
   } satisfies Prisma.UserSelect;
 }
@@ -33,7 +41,12 @@ export function withRights({
   guardian,
   ...account
 }: Prisma.UserGetPayload<{ select: ReturnType<typeof rightsSelect> }>): SignedInAccount {
-  return { ...account, isBureauMember: (guardian?.mandates.length ?? 0) > 0 };
+  const mandates = guardian?.mandates ?? [];
+  return {
+    ...account,
+    isBureauMember: mandates.some(({ body }) => body === 'BUREAU'),
+    isTreasurer: mandates.some((mandate) => TREASURY_FUNCTIONS.has(mandate.function)),
+  };
 }
 
 /** An active account and its rights at this moment, or null. */

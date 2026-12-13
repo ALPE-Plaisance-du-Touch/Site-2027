@@ -64,6 +64,12 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
     access: 'BUREAU',
     screens: [
       {
+        href: '/admin/familles',
+        label: 'Familles',
+        description: 'Retrouver une famille, ses parents et ses enfants.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
         href: '/admin/annees',
         label: 'Années scolaires',
         description: 'Fixer la cotisation et la campagne HelloAsso de chaque année.',

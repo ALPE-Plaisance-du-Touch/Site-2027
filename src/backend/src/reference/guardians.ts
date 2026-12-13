@@ -9,8 +9,9 @@ import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { Guardian } from '../generated/prisma/client.js';
 
-// Any constant, as long as nothing else locks with it.
-const MANDATES_LOCK = 2027_03;
+// Any constant, as long as nothing else locks with it. Families take it too: they write the same
+// people.
+export const PEOPLE_LOCK = 2027_03;
 
 const FIELDS = { firstName: 'prénom', lastName: 'nom', email: 'adresse e-mail' } as const;
 
@@ -31,7 +32,7 @@ export function writeMandates<Result>(
   write: (tx: Transaction, audit: AuditRecorder, isAdmin: boolean) => Promise<Result>,
 ): Promise<Result> {
   return writeWithAudit(db, author, async (tx, audit) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${MANDATES_LOCK}::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${PEOPLE_LOCK}::bigint)`;
     const { isAdmin } = await requireStillAllowed(tx, author, 'BUREAU');
     return write(tx, audit, isAdmin);
   });
@@ -47,7 +48,7 @@ async function findGuardian(tx: Transaction, id: string): Promise<Guardian> {
  * The account linked to a person holds the rights of their mandates. Turning the record into
  * someone else would hand these rights to the wrong account: only an administrator may touch it.
  */
-async function refuseIfLinked(tx: Transaction, id: string): Promise<void> {
+export async function refuseIfLinked(tx: Transaction, id: string): Promise<void> {
   if ((await tx.user.count({ where: { guardianId: id } })) > 0) {
     throw new ApiError(
       403,
@@ -125,7 +126,9 @@ export async function eraseGuardian(
     where: { guardianId: id },
     data: { notes: null, functionEmail: null, displayConsentAt: null },
   });
-  await tx.guardian.delete({ where: { id } });
+  const { familyId } = await tx.guardian.delete({ where: { id } });
+  // The other parent of the family, if any, becomes parent 1.
+  if (familyId) await tx.guardian.updateMany({ where: { familyId, rank: 'SECOND' }, data: { rank: 'FIRST' } });
 }
 
 export function deleteGuardian(db: Database, author: AuditAuthor, id: string): Promise<void> {

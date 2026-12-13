@@ -6,8 +6,11 @@ import { bearerOf, findTokenCaller, type TokenCaller } from './api-token.js';
 import type { Scope } from './scopes.js';
 import { findActiveAccount, findSignedInAccount, type SignedInAccount } from './session.js';
 
-/** A kind of caller: the accounts of at least this role, or the members of the current bureau. */
-export type Grant = Role | 'BUREAU';
+/**
+ * A kind of caller: the accounts of at least this role, the members of the current bureau, or its
+ * treasurers.
+ */
+export type Grant = Role | 'BUREAU' | 'TREASURY';
 
 /**
  * Who may call a route: anyone, the callers of any of these kinds, or, for the MCP endpoint alone,
@@ -39,6 +42,7 @@ export const INSUFFICIENT_SCOPE = {
 
 function holds(account: SignedInAccount, grant: Grant): boolean {
   if (grant === 'BUREAU') return account.isBureauMember || account.role === 'ADMIN';
+  if (grant === 'TREASURY') return account.isTreasurer || account.role === 'ADMIN';
   return ROLE_RANK[account.role] >= ROLE_RANK[grant];
 }
 
@@ -59,10 +63,15 @@ export function canAccess(account: SignedInAccount, access: Access): boolean {
 export async function requireStillAllowed(
   tx: Transaction,
   author: AuditAuthor,
-  access: Grant,
+  access: Grant | readonly Grant[],
 ): Promise<{ isAdmin: boolean }> {
   if (author.type === 'SYSTEM') return { isAdmin: true };
-  const account = author.type === 'ACCOUNT' ? await findActiveAccount(tx, author.id) : null;
+  // A token acts within the rights of its owner, read again as well.
+  const ownerId =
+    author.type === 'ACCOUNT'
+      ? author.id
+      : (await tx.apiToken.findFirst({ where: { id: author.id, revokedAt: null }, select: { ownerId: true } }))?.ownerId;
+  const account = ownerId ? await findActiveAccount(tx, ownerId) : null;
   if (!account || !canAccess(account, access)) {
     throw new ApiError(403, 'forbidden', 'Not allowed for this account');
   }

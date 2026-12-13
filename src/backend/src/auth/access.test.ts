@@ -88,6 +88,18 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/guardians', { payload: {} }, bureauAndAdmin(400)],
   ['PATCH /api/guardians/unknown', { payload: {} }, bureauAndAdmin(400)],
   ['DELETE /api/guardians/unknown', {}, bureauAndAdmin(404)],
+  // The bureau and the treasury of the year (routes/families.test.ts), and programs by scope.
+  ['GET /api/families', {}, bureauAndTokens(200)],
+  ['GET /api/families/unknown', {}, bureauAndTokens(404)],
+  ['POST /api/families', { payload: {} }, bureauAndTokens(400)],
+  ['PATCH /api/families/unknown', { payload: {} }, bureauAndTokens(400)],
+  ['DELETE /api/families/unknown', {}, bureauAndTokens(404)],
+  ['POST /api/families/unknown/guardians', { payload: {} }, bureauAndTokens(400)],
+  ['PATCH /api/families/unknown/guardians/unknown', { payload: {} }, bureauAndTokens(400)],
+  ['DELETE /api/families/unknown/guardians/unknown', {}, bureauAndTokens(404)],
+  ['POST /api/families/unknown/children', { payload: {} }, bureauAndTokens(404)],
+  ['PATCH /api/families/unknown/children/unknown', { payload: {} }, bureauAndTokens(400)],
+  ['DELETE /api/families/unknown/children/unknown', {}, bureauAndTokens(404)],
   ['GET /api/mandates', {}, bureauAndAdmin(400)],
   ['GET /api/mandates/unknown', {}, bureauAndAdmin(404)],
   ['POST /api/mandates', { payload: {} }, bureauAndAdmin(400)],
@@ -229,10 +241,13 @@ describe('access rules', () => {
       paths: Record<string, Record<string, unknown>>;
     }>();
     const routes = Object.entries(documented.paths).flatMap(([path, methods]) =>
-      Object.keys(methods).map((method) => `${method.toUpperCase()} ${path.replace(/\/$/, '')}`),
+      // Every parameter read as one, whatever its name.
+      Object.keys(methods).map(
+        (method) => `${method.toUpperCase()} ${path.replace(/\/$/, '').replace(/\{\w+\}/g, '{id}')}`,
+      ),
     );
     const tested = [...ROUTES.map(([route]) => route), ...PUBLIC_ROUTES].map((route) =>
-      route.replace(/\/(target|unknown)\b/, '/{id}'),
+      route.replace(/\/(target|unknown)\b/g, '/{id}').replace(/\{\w+\}/g, '{id}'),
     );
 
     expect(routes.filter((route) => !tested.includes(route))).toEqual([]);

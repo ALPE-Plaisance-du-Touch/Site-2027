@@ -54,6 +54,37 @@ export const FUNCTIONS = new Map([
   ['BOARD_MEMBER', 'Membre du conseil d’administration'],
 ]);
 
+/** From the first year of nursery school to the last year of high school. */
+export const SCHOOL_LEVELS = new Map([
+  ['PS', 'Petite section'],
+  ['MS', 'Moyenne section'],
+  ['GS', 'Grande section'],
+  ['CP', 'CP'],
+  ['CE1', 'CE1'],
+  ['CE2', 'CE2'],
+  ['CM1', 'CM1'],
+  ['CM2', 'CM2'],
+  ['SIXIEME', 'Sixième'],
+  ['CINQUIEME', 'Cinquième'],
+  ['QUATRIEME', 'Quatrième'],
+  ['TROISIEME', 'Troisième'],
+  ['SECONDE', 'Seconde'],
+  ['PREMIERE', 'Première'],
+  ['TERMINALE', 'Terminale'],
+]);
+
+export const CAREERS_FORUM = new Map([
+  ['TO_CONTACT', 'À contacter'],
+  ['CONTACTED', 'Contacté'],
+  ['SPEAKS', 'Intervient'],
+  ['DECLINED', 'Ne souhaite pas'],
+]);
+
+export const GUARDIAN_RANKS = new Map([
+  ['FIRST', 'Parent 1'],
+  ['SECOND', 'Parent 2'],
+]);
+
 export const BODIES = new Map([
   ['BUREAU', 'Bureau'],
   ['BOARD', 'Conseil d’administration'],
@@ -64,6 +95,8 @@ export const SCOPES = new Map([
   ['audit:read', 'Lire le journal d’audit'],
   ['content:read', 'Lire les contenus du site'],
   ['content:write', 'Modifier les contenus du site'],
+  ['management:read', 'Lire les familles et la gestion'],
+  ['management:write', 'Modifier les familles et la gestion'],
   ['reference:read', 'Lire les années scolaires et les établissements'],
   ['reference:write', 'Modifier les années scolaires et les établissements'],
 ]);
@@ -86,6 +119,7 @@ export const AUDIT_OBJECTS = new Map([
   ['SCHOOL_YEAR', 'Année scolaire'],
   ['SCHOOL', 'Établissement'],
   ['GUARDIAN', 'Personne'],
+  ['FAMILY', 'Famille'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],
@@ -179,6 +213,11 @@ export const FIELDS = new Map([
   ['instagramUrl', 'Instagram'],
   ['linkedinUrl', 'LinkedIn'],
   ['helloAssoOrganization', 'Organisation HelloAsso'],
+  ['occupation', 'Métier'],
+  ['careersForum', 'Suivi du forum des métiers'],
+  ['level', 'Niveau'],
+  ['guardian', 'Parent'],
+  ['child', 'Enfant'],
 ]);
 
 const BOOLEANS = new Map([
