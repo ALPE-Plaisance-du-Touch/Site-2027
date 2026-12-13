@@ -168,7 +168,15 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## État actuel
 
-Lot 4 « Site public » terminé le 12 décembre 2026 (version 0.4.0), après le lot 3 du 11 décembre, le lot 2 du 9 décembre et le lot 1 du 8 décembre :
+Lot 5 « Gestion » terminé le 13 décembre 2026 (version 0.5.0), après le lot 4 du 12 décembre, le lot 3 du 11 décembre, le lot 2 du 9 décembre et le lot 1 du 8 décembre :
+
+- Gestion : familles, parents et enfants ; adhésions de l'année avec la qualité d'adhérent et le parcours calculés à l'heure de Paris, règlements à recevoir et doubles adhésions ; relances ; notifications HelloAsso reçues à une adresse secrète, traitées par les règles des workflows 1 et 2, avec les modifications proposées ; rapprochement hebdomadaire avec l'API HelloAsso, sauté tant que ses identifiants manquent ; doublons détectés chaque jour et fusionnés en une transaction ; élections et têtes de liste, dont le droit se déduit de la liste de l'année ; présences aux réunions internes ; archive annuelle anonyme ; durées de conservation appliquées chaque jour. Le droit de la trésorerie vient du mandat de trésorier de l'année.
+- Tâches planifiées dans le backend, une exécution par période quels que soient les redémarrages (`job_run`) : conservation, doublons, rapprochement HelloAsso, archive annuelle.
+- API des canaux de messagerie pour les workflows n8n 5 à 8 (`/api/channels`, portées `channels:read` et `channels:write`) : le site stocke et répond, sans reprendre leurs règles.
+- « Ma famille » : un parent se connecte par un lien envoyé à l'adresse de sa fiche, sans compte créé à l'avance, et corrige lui-même sa famille.
+- Restent à faire hors du code, avec Julien : donner l'adresse de notification à HelloAsso, créer les identifiants de l'API HelloAsso, basculer les workflows n8n de NocoDB vers l'API du site.
+
+Avant le lot 5 :
 
 - Site public : accueil, pages de fond à leur place dans l'arborescence, actions, établissements, l'équipe de l'année (nom et photo seulement avec l'accord du mandat), actualités, agenda avec abonnement iCalendar, adhésion vers le formulaire HelloAsso de l'année, formulaire de contact routé vers les adresses de l'action ou l'adresse générale. Pages sans JavaScript, « Page introuvable » avec un 404, métadonnées, données structurées et plan du site. Les lectures de l'API sont mises en cache, rafraîchies à chaque écriture du back-office et au plus tard après 5 minutes.
 - `src/frontend` : page de connexion, site public, et une administration ouverte selon le droit de chacun, qui s'ouvre sur un tableau de bord (brouillons en cours et prochains événements pour les éditeurs). « Contenu » (éditeurs) : actualités, agenda et lieux, pages, actions, établissements avec leur photo et leurs informations, médiathèque. « Gestion » : années scolaires, équipe et mandats, fiches des personnes (membres du bureau en cours, quel que soit leur rôle). « Contenu » compte aussi les messages de contact (éditeurs et bureau). « Technique » : comptes, avec le lien vers une personne, jetons d'API, journal d'audit, réglages (adresse de contact, adresses de fonction, chiffres clés, réseaux, organisation HelloAsso) (admins techniques).

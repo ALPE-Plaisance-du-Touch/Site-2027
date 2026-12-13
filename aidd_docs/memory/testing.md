@@ -17,6 +17,8 @@
 - E-mails: pass a `MemoryMailer` as an override and read `sent`. Writes need `origin: SITE_ORIGIN`.
 - `src/testing/callers.ts` starts on an empty database, inserts accounts, signs in, creates API tokens and calls the API. Add every new route to the table of `src/auth/access.test.ts`: a missing one fails the test.
 - Pass configuration as an argument, never by changing `process.env`.
+- Background work and jobs: `await app.background.idle()` after a webhook; run a job with `runDueJobs(db, [job], log, now)` and a date of your choice. The entry point alone starts the jobs.
+- Never assert that a random identifier does not contain a short number: use a value no identifier can hold.
 - Assert the status, body and headers a client sees, not internal calls.
 - Narrowest run: `pnpm --dir src/backend exec vitest run src/app.test.ts`.
 
@@ -34,6 +36,10 @@
 - A public page that answers 404 on purpose goes in `EXPECTED_MISSING` (`e2e/support/test.ts`).
 - `notFound()` from a page leaves it blank without JavaScript: redirect to `/introuvable` (`readPublic` does it on a 404).
 - The contact form refuses what is sent within 3 seconds of display: wait before submitting (`contact.spec.ts`).
+- `SESSIONS['tete-de-liste']` is a reader whose only right is heading the Alphonse Daudet list. A parent signs in through a real link (`askForLink`, then `signInLink` from Mailpit): see `my-family.spec.ts`, which also removes the account it made.
+- The HelloAsso notification address is one per site: the tests that use or replace it run on the desktop project only, one after the other (`helloasso.spec.ts`). Their orders go to the far-off year 2095, kept between runs.
+- A family that joined is never deleted: remove its manual memberships first. Deleting a family keeps its parents: delete them too, or duplicate detection will find them.
+- After a Server Action, wait for what it changed, not for a notice: the address may hold the notice of the previous one.
 - Public reads are cached: a change made through the API, not a Server Action, reaches the site only after `PUBLIC_CACHE_SECONDS`. Assert a value the test sets itself, never one an earlier run may have left.
 
 ## Browser QA

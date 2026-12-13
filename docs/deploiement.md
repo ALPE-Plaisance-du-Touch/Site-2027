@@ -65,6 +65,15 @@ HelloAsso prévient le site de chaque commande et de chaque paiement à une adre
 
 Chaque environnement a sa propre adresse. Une seule à la fois peut être donnée à HelloAsso : celle de la production, à la mise en ligne. Pour dev-j, les notifications s'essaient en envoyant à l'adresse un corps enregistré (voir `src/backend/src/helloasso/fixtures/`), avec une année scolaire dont la campagne HelloAsso porte le même `formSlug`.
 
+## Bascule des workflows n8n
+
+Les workflows de messagerie (5 à 8) lisent et écrivent aujourd'hui dans NocoDB. Pour les passer sur le site :
+
+1. Un admin technique crée un jeton d'API avec les portées `channels:read` et `channels:write`, d'une durée d'un an au plus, et le donne au n8n comme en-tête `Authorization: Bearer …`.
+2. Chaque workflow remplace ses lectures et écritures NocoDB par les routes de `/api/channels` (tableau dans `regles-metier-workflows.md`, « Ce que le site offre aux workflows de messagerie »). Les règles restent dans les workflows.
+3. Le faire workflow par workflow, en lançant chacun une fois à la main et en lisant ses écritures dans le journal d'audit (« Canaux de messagerie »).
+4. Les workflows 1 et 2 (HelloAsso) ne sont pas basculés : ils s'éteignent quand l'adresse de notification du site est donnée à HelloAsso.
+
 ## Tâches planifiées
 
 Le backend lance lui-même ses tâches, toutes les dix minutes, et note chaque exécution dans la table `job_run`. Une tâche s'exécute une fois par période, quels que soient les redémarrages ; une exécution en échec est reprise au passage suivant. Rien à régler dans Coolify.
@@ -73,6 +82,8 @@ Le backend lance lui-même ses tâches, toutes les dix minutes, et note chaque e
 | --- | --- |
 | `retention` : règles de conservation | Chaque jour, heure de Paris |
 | `helloasso-reconciliation` : rapprochement avec l'API HelloAsso | Chaque semaine, à partir du lundi 2 h, heure de Paris. Sautée sans identifiants ou sans organisation HelloAsso dans les réglages |
+| `duplicates` : recherche des doublons, fusion des cas sûrs | Chaque jour, heure de Paris |
+| `annual-archive` : archive de l'année qui s'achève | Une fois par an, à partir du 25 juin, heure de Paris |
 
 Le résultat des derniers rapprochements s'affiche dans l'écran « HelloAsso » de l'administration.
 
