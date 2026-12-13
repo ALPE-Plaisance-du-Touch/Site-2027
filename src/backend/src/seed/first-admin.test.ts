@@ -62,12 +62,13 @@ describe('seeds', () => {
   it('creates one demonstration account per kind of right and one disabled, once', async () => {
     const config = testConfig({ DEMO_DATA: 'true' });
 
-    expect(await seedDemoAccounts(app.db, config)).toBe(5);
+    expect(await seedDemoAccounts(app.db, config)).toBe(6);
     expect(await seedDemoAccounts(app.db, config)).toBe(0);
     const active = await app.db.user.findMany({ where: { disabledAt: null } });
     expect(active.map(({ role }) => role).sort()).toEqual([
       'ADMIN',
       'EDITOR',
+      'READER',
       'READER',
       'READER',
     ]);
@@ -147,6 +148,8 @@ describe('seeds', () => {
     // The duplicates of the demonstration wait for a decision; the couple is none.
     expect(await detectDuplicates(app.db, { type: 'SYSTEM' })).toEqual({ created: 2, automatic: [] });
     const groups = await app.db.duplicateGroup.findMany({ orderBy: { key: 'asc' } });
+    expect(await app.db.electoralList.count()).toBe(2);
+    expect(await app.db.candidate.count({ where: { role: 'HEAD_OF_LIST' } })).toBe(2);
     expect(groups.map(({ guardianIds, strength }) => [guardianIds.join(' '), strength])).toEqual([
       ['demo-doublon-charlie-1 demo-doublon-charlie-2', 'NAME_ONLY'],
       ['demo-doublon-max demo-doublon-maxime demo-doublon-sans-prenom', 'STRONG'],

@@ -75,8 +75,9 @@ test.describe('memberships', () => {
 
     await page.goto('/admin/relances');
     await expect(title(page)).toHaveText('Relances');
-    await expect(page.getByRole('link', { name: 'Roux', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Bernard', exact: true })).toHaveCount(0);
+    const families = page.getByRole('table', { name: /^Familles (à renouveler|non réadhérentes)$/ });
+    await expect(families.getByRole('link', { name: 'Roux', exact: true })).toBeVisible();
+    await expect(families.getByRole('link', { name: 'Bernard', exact: true })).toHaveCount(0);
   });
 
   test('the family record tells its quality and lists its memberships', async ({ page }) => {

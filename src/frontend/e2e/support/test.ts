@@ -20,6 +20,8 @@ export const SESSIONS = {
   lecteur: 'test-results/.sessions/lecteur.json',
   // A reader whose rights come from a mandate of the bureau only.
   bureau: 'test-results/.sessions/bureau.json',
+  // A reader whose rights come from heading the list of a school this year only.
+  'tete-de-liste': 'test-results/.sessions/tete-de-liste.json',
 } as const;
 
 /** Calls the API as one of the demonstration accounts, as the site itself would. */

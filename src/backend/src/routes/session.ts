@@ -4,7 +4,7 @@ import { errorResponseSchema } from './errors.js';
 
 const sessionResponseSchema = {
   type: 'object',
-  required: ['name', 'email', 'role', 'guardianId', 'isBureauMember', 'isTreasurer'],
+  required: ['name', 'email', 'role', 'guardianId', 'isBureauMember', 'isTreasurer', 'headOfListSchoolIds'],
   additionalProperties: false,
   properties: {
     name: { type: 'string' },
@@ -21,6 +21,11 @@ const sessionResponseSchema = {
     isTreasurer: {
       type: 'boolean',
       description: 'Treasurer or deputy treasurer this school year: memberships and families',
+    },
+    headOfListSchoolIds: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'The schools whose ALPE list this person heads this school year',
     },
   },
 } as const;

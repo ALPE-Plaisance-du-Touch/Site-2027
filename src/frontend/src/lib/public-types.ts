@@ -118,6 +118,8 @@ export interface PublicSchool extends SchoolSummary, WithFiles {
   information: RichContent | null;
   attachedTo: { shortName: string; slug: string } | null;
   attached: { shortName: string; slug: string }[];
+  /** Its ALPE representatives this year, as its list chose: often nobody. */
+  representatives: { name: string; isHeadOfList: boolean; result: 'TITULAR' | 'SUBSTITUTE' | null }[];
   latestNews: NewsSummary[];
 }
 

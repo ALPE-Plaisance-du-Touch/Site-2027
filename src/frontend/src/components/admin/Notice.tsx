@@ -42,6 +42,11 @@ const DONE = new Map([
   ['modification-acceptee', 'Modification acceptée : la fiche est à jour'],
   ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
   ['doublons-cherches', 'Recherche de doublons faite'],
+  ['liste-creee', 'Liste créée'],
+  ['liste-modifiee', 'Liste enregistrée'],
+  ['candidat-ajoute', 'Candidat ajouté'],
+  ['candidat-modifie', 'Candidat enregistré'],
+  ['candidat-retire', 'Candidat retiré de la liste'],
   ['doublons-fusionnes', 'Fiches fusionnées'],
   ['doublons-ecartes', 'Doublon écarté : ces fiches ne seront plus proposées ensemble'],
   ['compte-lie', 'Lien avec la personne enregistré'],
@@ -185,6 +190,13 @@ const FAILED = new Map([
     {
       title: 'Plus rien à fusionner : moins de deux fiches existent encore',
       text: 'Rien n’a été modifié.',
+    },
+  ],
+  [
+    'list_exists',
+    {
+      title: 'Cet établissement a déjà sa liste cette année',
+      text: 'Ouvrez-la dans la liste ci-dessous. Rien n’a été créé.',
     },
   ],
   [

@@ -18,6 +18,8 @@ const PUBLIC_PAGES = [
   '/etablissements',
   '/etablissements?type=maternelles',
   '/etablissements/jules-verne',
+  // Shows its head of list.
+  '/etablissements/alphonse-daudet',
   '/actualites',
   '/actualites?action=bourse-aux-vetements',
   '/actualites/bourse-automne',
@@ -98,6 +100,9 @@ const ADMIN_PAGES = [
   '/admin/helloasso/demo-notification-traitee?fait=notification-rejouee',
   '/admin/modifications',
   '/admin/doublons',
+  '/admin/elections',
+  '/admin/elections/demo-liste-daudet',
+  '/admin/elections/demo-liste-daudet?fait=liste-modifiee',
   '/admin/doublons?vue=fusionnes',
   '/admin/modifications?vue=acceptees',
   '/admin/reglages',

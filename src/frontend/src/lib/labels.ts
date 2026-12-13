@@ -150,6 +150,34 @@ export const DUPLICATE_STATES = new Map([
   ['FAILED', 'Fusion impossible'],
 ]);
 
+export const REPRESENTATIVES_SHOWN = new Map([
+  ['NOTHING', 'Personne'],
+  ['HEAD_OF_LIST', 'La tête de liste'],
+  ['FULL_LIST', 'La tête de liste et les élus'],
+]);
+
+export const NAME_FORMATS = new Map([
+  ['INITIAL', 'Prénom et initiale : Camille M.'],
+  ['FULL', 'Prénom et nom : Camille MARTIN'],
+]);
+
+export const CANDIDATE_ROLES = new Map([
+  ['HEAD_OF_LIST', 'Tête de liste'],
+  ['CANDIDATE', 'Candidat'],
+]);
+
+export const ELECTION_RESULTS = new Map([
+  ['TITULAR', 'Titulaire'],
+  ['SUBSTITUTE', 'Suppléant'],
+  ['NOT_ELECTED', 'Non élu'],
+]);
+
+export const FEE_STATUSES = new Map([
+  ['UP_TO_DATE', 'À jour'],
+  ['TO_REMIND', 'À relancer'],
+  ['UNKNOWN', 'Inconnue'],
+]);
+
 export const CHANGE_STATES = new Map([
   ['PENDING', 'À traiter'],
   ['ACCEPTED', 'Acceptée'],
@@ -196,6 +224,7 @@ export const AUDIT_OBJECTS = new Map([
   ['HELLOASSO_NOTIFICATION', 'Notification HelloAsso'],
   ['WEBHOOK_SECRET', 'Adresse de notification HelloAsso'],
   ['DUPLICATE_GROUP', 'Doublons'],
+  ['ELECTORAL_LIST', 'Liste électorale'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],

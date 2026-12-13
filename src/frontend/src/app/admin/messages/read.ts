@@ -5,7 +5,7 @@ import { readAsAccount, requireAccess } from '@/lib/session';
 export const PATH = '/admin/messages';
 
 /** As the API decides it: the editors and the members of the bureau. */
-export const READERS = ['EDITOR', 'BUREAU'] as const;
+export const READERS = ['EDITOR', 'BUREAU', 'HEAD_OF_LIST'] as const;
 
 /** What each tab of the address asks the API. */
 export const STATES = new Map([

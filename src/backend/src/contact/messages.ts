@@ -5,6 +5,7 @@ import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { ContactMessageState, ContactTopic, Prisma } from '../generated/prisma/client.js';
 import { describeMailError, type Mailer } from '../mail/mailer.js';
+import { listAddressesOf } from '../management/elections.js';
 import { readSettings } from '../settings/settings.js';
 import { contactEmail } from './contact-email.js';
 
@@ -56,16 +57,16 @@ async function subjectOf(db: Database, input: NewMessage): Promise<Subject> {
         })
       : null;
     if (!school) throw unknownSubject();
-    // The addresses of its ALPE list come with the electoral lists, in lot 5.
-    return { label: school.shortName, actionId: null, schoolId: school.id, own: [] };
+    // The addresses of its ALPE list this year.
+    return { label: school.shortName, actionId: null, schoolId: school.id, own: await listAddressesOf(db, school.id) };
   }
   if (input.action || input.school) throw unknownSubject();
   return { label: GENERAL_TOPICS[input.topic], actionId: null, schoolId: null, own: [] };
 }
 
 /**
- * Who receives a message: the addresses of its action with the general address in copy, or the
- * general address alone. Nobody when neither is set; the message waits in the inbox.
+ * Who receives a message: the addresses of its action or its school's list with the general
+ * address in copy, or the general address alone. Nobody when neither is set; the message waits in the inbox.
  */
 export function recipientsOf(own: string[], general: string | null): { to: string[]; cc: string[] } {
   if (own.length > 0) {
@@ -153,15 +154,19 @@ const SUMMARY = {
 export interface InboxFilter {
   state: ContactMessageState;
   topic?: ContactTopic | undefined;
+  /** A head of list reads the messages about its schools only; null for every message. */
+  schools?: string[] | null;
 }
 
+const within = (schools: string[] | null | undefined) => (schools ? { schoolId: { in: schools } } : {});
+
 /** The newest first; the count to handle goes with every page, for the header. */
-export async function inbox(db: Database, { state, topic }: InboxFilter, skip: number, take: number) {
-  const where = { state, ...(topic && { topic }) };
+export async function inbox(db: Database, { state, topic, schools }: InboxFilter, skip: number, take: number) {
+  const where = { state, ...(topic && { topic }), ...within(schools) };
   const [items, total, toHandle] = await Promise.all([
     db.contactMessage.findMany({ where, select: SUMMARY, orderBy: { receivedAt: 'desc' }, skip, take }),
     db.contactMessage.count({ where }),
-    db.contactMessage.count({ where: { state: 'TO_HANDLE' } }),
+    db.contactMessage.count({ where: { state: 'TO_HANDLE', ...within(schools) } }),
   ]);
   return { items, total, toHandle };
 }
@@ -176,22 +181,23 @@ const DETAIL = {
   school: { select: { id: true, shortName: true } },
 } as const satisfies Prisma.ContactMessageSelect;
 
-export async function readMessage(db: Database, id: string) {
-  const message = await db.contactMessage.findUnique({ where: { id }, select: DETAIL });
+export async function readMessage(db: Database, id: string, schools: string[] | null = null) {
+  // A message outside one's schools is as if it did not exist.
+  const message = await db.contactMessage.findFirst({ where: { id, ...within(schools) }, select: DETAIL });
   if (!message) throw new ApiError(404, 'not_found', 'Message not found');
   return message;
 }
 
 /** Once handled, a message stays so: the answer has gone. */
-export function handleMessage(db: Database, author: AuditAuthor, accountId: string, id: string) {
+export function handleMessage(db: Database, author: AuditAuthor, accountId: string, id: string, schools: string[] | null = null) {
   return writeWithAudit(db, author, async (tx, audit) => {
     // The state is checked by the write itself: of two people at once, only the first counts.
     const { count } = await tx.contactMessage.updateMany({
-      where: { id, state: 'TO_HANDLE' },
+      where: { id, state: 'TO_HANDLE', ...within(schools) },
       data: { state: 'HANDLED', handledAt: new Date(), handledById: accountId },
     });
     if (count === 0) {
-      if ((await tx.contactMessage.count({ where: { id } })) === 0) {
+      if ((await tx.contactMessage.count({ where: { id, ...within(schools) } })) === 0) {
         throw new ApiError(404, 'not_found', 'Message not found');
       }
       audit.nothingToRecord();

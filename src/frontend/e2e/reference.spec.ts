@@ -10,8 +10,11 @@ const SCREENS = {
   '/admin/comptes': 'Comptes',
 } as const;
 
-/** What each demonstration account may open; the others answer « Accès refusé ». */
-const OPENS: Record<keyof typeof SESSIONS, (keyof typeof SCREENS)[]> = {
+/**
+ * What each demonstration account may open; the others answer « Accès refusé ». The head of list
+ * opens none of these, but has screens of its own: `elections.spec.ts`.
+ */
+const OPENS: Record<Exclude<keyof typeof SESSIONS, 'tete-de-liste'>, (keyof typeof SCREENS)[]> = {
   admin: Object.keys(SCREENS) as (keyof typeof SCREENS)[],
   editeur: ['/admin/etablissements', '/admin/etablissements/nouveau'],
   bureau: ['/admin/annees', '/admin/annees/nouvelle'],
@@ -27,7 +30,7 @@ async function follow(page: Page, name: string, expectedTitle: string | RegExp):
   await expect(title(page)).toHaveText(expectedTitle);
 }
 
-for (const [session, opened] of Object.entries(OPENS) as [keyof typeof SESSIONS, string[]][]) {
+for (const [session, opened] of Object.entries(OPENS) as [keyof typeof OPENS, string[]][]) {
   test.describe(`the ${session} account`, () => {
     test.use({ storageState: SESSIONS[session] });
 

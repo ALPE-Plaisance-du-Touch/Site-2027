@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Email, Mailer } from '../mail/mailer.js';
+import { currentFirstYear } from '../reference/school-years.js';
 import {
   call,
   insertAccount,
@@ -106,6 +107,19 @@ describe('contact form', () => {
       { to: [GENERAL], cc: undefined, subject: 'Message du site : L’adhésion' },
       { to: [GENERAL], cc: undefined, subject: 'Message du site : Forum' },
     ]);
+  });
+
+  it('mails a message about a school to its list of the year, the general address in copy', async () => {
+    await setGeneral();
+    const { db } = context.app;
+    const school = await db.school.findUniqueOrThrow({ where: { slug: 'college' } });
+    const thisYear = await db.schoolYear.create({ data: { firstYear: currentFirstYear() } });
+    const lastYear = await db.schoolYear.create({ data: { firstYear: currentFirstYear() - 1 } });
+    await db.electoralList.create({ data: { schoolId: school.id, schoolYearId: lastYear.id, contactEmails: ['ancienne@alpe.example.org'] } });
+    await db.electoralList.create({ data: { schoolId: school.id, schoolYearId: thisYear.id, contactEmails: ['liste.college@alpe.example.org'] } });
+
+    expect((await send({ topic: 'SCHOOL', school: 'college' })).statusCode).toBe(202);
+    expect(context.mailer.sent.map(({ to, cc }) => ({ to, cc }))).toEqual([{ to: ['liste.college@alpe.example.org'], cc: [GENERAL] }]);
   });
 
   it('keeps a message that nobody could be mailed', async () => {

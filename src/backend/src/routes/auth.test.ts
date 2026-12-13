@@ -95,6 +95,7 @@ describe('sign-in by e-mail', () => {
       guardianId: null,
       isBureauMember: false,
       isTreasurer: false,
+      headOfListSchoolIds: [],
     });
     expect(session.headers['cache-control']).toBe('no-store');
 

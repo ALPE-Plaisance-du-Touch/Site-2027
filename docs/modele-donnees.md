@@ -64,7 +64,7 @@ Trois droits ne s'attribuent pas à la main : ils se déduisent des données de 
 | **Bureau** (années scolaires, personnes et mandats au lot 2, toute la gestion au lot 5) | Le compte est lié à un responsable qui porte un mandat du bureau en vigueur (voir « Mandat ») |
 | **Trésorerie** (marquer un règlement comme reçu, suivre les adhésions) | Le compte est lié à un responsable qui porte un mandat de trésorier ou de trésorier adjoint sur l'année en cours |
 
-Le lien compte ↔ responsable est posé par un admin technique, et un responsable n'a qu'un compte. À partir du lot 5, il se fait aussi de lui-même, par l'e-mail, quand un parent connu se connecte pour la première fois. D'autres droits pourront se déduire de la même façon (tête de liste pour son établissement d'après la liste électorale, responsable d'une action d'après l'action), sans nouveau rôle.
+Le lien compte ↔ responsable est posé par un admin technique, et un responsable n'a qu'un compte. À partir du lot 5, il se fait aussi de lui-même, par l'e-mail, quand un parent connu se connecte pour la première fois. D'autres droits se déduisent de la même façon, sans nouveau rôle : depuis le lot 5, la tête de liste d'une liste de l'année ouvre cette liste, ses candidats et les messages sur son établissement, et les perd avec l'année ; plus tard, le responsable d'une action d'après l'action.
 
 ### Jeton d'API
 
@@ -403,6 +403,8 @@ Une liste ALPE par établissement et par année, avec le résultat de l'électio
 - **adresses de contact** de la liste : une ou plusieurs adresses e-mail, séparées par des points-virgules. Elles reçoivent les messages du formulaire de contact qui concernent l'établissement.
 
 **Calculé** : exprimés, participation, nombre de candidats, candidats à relancer, titulaires manquants.
+
+**En place** depuis le lot 5 : écran « Élections », ouvert au bureau pour toutes les listes et à la tête de liste de l'année pour la sienne. Le bureau crée la liste d'un établissement pour une année ; la liste règle ce que montre la page publique (personne, la tête de liste, ou la tête de liste et les élus titulaires et suppléants), le format des noms et ses adresses de contact. Les messages du formulaire sur un établissement vont aux adresses de sa liste de l'année, l'adresse générale en copie. La cotisation d'un candidat se lit sur la famille de la fiche liée : à jour si elle est adhérente, à relancer sinon, inconnue sans fiche ; les candidats à relancer figurent dans « Relances ». Le journal nomme les champs modifiés et le rang du candidat, jamais un nom.
 
 ### Candidat
 
