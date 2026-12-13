@@ -38,6 +38,9 @@ const DONE = new Map([
   ['adhesion-creee', 'Adhésion enregistrée'],
   ['adhesion-modifiee', 'Adhésion modifiée'],
   ['reglement-recu', 'Règlement reçu : adhésion validée'],
+  ['notification-rejouee', 'Notification traitée à nouveau'],
+  ['modification-acceptee', 'Modification acceptée : la fiche est à jour'],
+  ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
   ['compte-lie', 'Lien avec la personne enregistré'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
   ['page-creee', 'Page créée, en brouillon'],
@@ -143,6 +146,13 @@ const FAILED = new Map([
     'already_received',
     {
       title: 'Ce règlement était déjà marqué comme reçu',
+      text: 'Quelqu’un l’a fait juste avant vous. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'already_decided',
+    {
+      title: 'Cette modification était déjà décidée',
       text: 'Quelqu’un l’a fait juste avant vous. Rien n’a été modifié.',
     },
   ],

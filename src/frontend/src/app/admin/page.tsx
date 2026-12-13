@@ -61,8 +61,25 @@ async function readDrafts(): Promise<Draft[]> {
     .slice(0, DRAFTS_SHOWN);
 }
 
-/** What waits for the bureau or the treasury in this year's memberships; later lots add theirs. */
-function managementAlerts({ firstYear, toReceive, doubles, otherSchools }: MembershipSummary) {
+/** The year's figures, with what waits elsewhere in management. */
+async function readManagement() {
+  const [summary, errors, changes] = await Promise.all([
+    readSummary(''),
+    readAsAccount<Page<unknown>>('/api/helloasso/notifications?result=ERROR&pageSize=1'),
+    readAsAccount<Page<unknown>>('/api/proposed-changes?pageSize=1'),
+  ]);
+  return { ...summary, notificationErrors: errors.total, proposedChanges: changes.total };
+}
+
+/** What waits for the bureau or the treasury in management; later phases add theirs. */
+function managementAlerts({
+  firstYear,
+  toReceive,
+  doubles,
+  otherSchools,
+  notificationErrors,
+  proposedChanges,
+}: MembershipSummary & { notificationErrors: number; proposedChanges: number }) {
   const tab = (vue: string) => `${MEMBERSHIPS}?annee=${firstYear}&vue=${vue}`;
   const count = (value: number, one: string, many: string) => `${value} ${value > 1 ? many : one}`;
   return [
@@ -72,6 +89,16 @@ function managementAlerts({ firstYear, toReceive, doubles, otherSchools }: Membe
       value: otherSchools,
       text: count(otherSchools, 'famille avec un établissement à choisir', 'familles avec un établissement à choisir'),
       href: tab('autres-etablissements'),
+    },
+    {
+      value: proposedChanges,
+      text: count(proposedChanges, 'modification proposée à décider', 'modifications proposées à décider'),
+      href: '/admin/modifications',
+    },
+    {
+      value: notificationErrors,
+      text: count(notificationErrors, 'notification HelloAsso en erreur', 'notifications HelloAsso en erreur'),
+      href: '/admin/helloasso?vue=en-erreur',
     },
   ].filter(({ value }) => value > 0);
 }
@@ -90,7 +117,7 @@ export default async function DashboardPage() {
     canOpen(account, MESSAGE_READERS)
       ? readAsAccount<Inbox>('/api/contact-messages?pageSize=1').then(({ toHandle: count }) => count)
       : null,
-    canOpen(account, MEMBERSHIP_MANAGERS) ? readSummary('') : null,
+    canOpen(account, MEMBERSHIP_MANAGERS) ? readManagement() : null,
   ]);
   const alerts = memberships ? managementAlerts(memberships) : [];
 

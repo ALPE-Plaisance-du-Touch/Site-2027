@@ -507,6 +507,18 @@ Variante à étudier : l'automate envoie au site l'**état brut** d'un canal (li
 
 Dans tous les cas : authentification de l'automate par un secret dédié, droits limités à ces opérations, écritures par lot, aucune donnée personnelle au-delà du nécessaire (le numéro de téléphone est la clé de rapprochement, il ne peut pas être évité).
 
+### Ce que le site applique depuis le lot 5
+
+Le site reprend les règles 1 à 13 du tableau a, dans `src/backend/src/helloasso/`, avec ces choix :
+
+- une notification sans le bon secret dans l'adresse est refusée (401) et n'est pas archivée ; toute autre est archivée avant d'être traitée ;
+- une notification `Form`, d'un autre formulaire que la campagne d'une année, ou d'un type inconnu est archivée comme « ignorée » ; une erreur est signalée sur le tableau de bord et par e-mail aux administrateurs, sans rien de la notification ;
+- statuts : une carte `Processed` est validée ; un chèque ou des espèces restent en attente, quel que soit l'état HelloAsso, jusqu'au règlement marqué reçu ; un statut ne revient jamais en arrière (ni vers « en attente », ni hors d'un remboursement ou d'une annulation) ;
+- un `Payment` arrivé avant sa commande s'applique quand la commande arrive ;
+- quand une adresse ou un téléphone appartient à plusieurs familles, c'est celle qui a adhéré en dernier ;
+- mise à jour des fiches : règle f.3, le journal nommant les champs sans leurs valeurs ; un parent de plus est ajouté tant que la famille en a moins de deux ;
+- établissements : rapprochés par le libellé HelloAsso, le nom court ou le nom complet, sans tenir compte de la casse ni des accents ; une réponse non reconnue devient un enfant à l'établissement « à choisir », visible dans « Adhésions de l'année ».
+
 ### c. Décisions prises le 29 novembre 2026
 
 | Sujet | Décision |

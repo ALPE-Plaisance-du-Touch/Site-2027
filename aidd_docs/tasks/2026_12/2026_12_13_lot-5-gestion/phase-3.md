@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: HelloAsso notifications and proposed changes
@@ -123,3 +123,9 @@ status: pending
 | 1 | Every notification with the right secret is archived and answered 200, any other is refused and not stored |
 | 2 | Replaying any recorded notification twice gives the same families, memberships and statuses |
 | 3 | A proposed change accepted applies its value; refused, it changes nothing; both are in the log |
+
+- No new environment variable: the notification address is built from `PUBLIC_SITE_URL`, its secret lives in the database. `config.ts` and `.env.example` are unchanged.
+- The address is made and replaced from « Jetons d'API » only; the « HelloAsso » screen points administrators there.
+- A cheque or cash stays pending whatever HelloAsso's state, until the treasury receives it; a `Payment` authorised validates a card payment only.
+- The browser journeys that send notifications run on the desktop project only, one at a time: there is one notification address per site. Their orders go to a far-off year (2095), kept between runs, since a family that joined is never deleted.
+- The 12-month purge of the archive comes with the retention of phase 8.

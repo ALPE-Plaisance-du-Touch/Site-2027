@@ -54,3 +54,11 @@ export async function revokeToken(id: string): Promise<void> {
   if (!result.ok) throw new Error(`API token not revoked: ${result.error}`);
   redirect('/admin/jetons?fait=jeton-revoque');
 }
+
+/** The only time the notification address is shown: in the answer to the form, nowhere else. */
+export type AddressState = { url: string } | { error: string };
+
+export async function renewNotificationAddress(): Promise<AddressState> {
+  const result = await callAsAccount<{ url: string }>('/api/helloasso/secret', { method: 'POST' });
+  return result.ok ? { url: result.data.url } : { error: 'Le site n’a pas pu créer l’adresse. Réessayez.' };
+}

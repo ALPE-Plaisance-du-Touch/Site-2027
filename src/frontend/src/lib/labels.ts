@@ -118,6 +118,19 @@ export const FAMILY_PATHS = new Map([
   ['FORMER', 'Ancienne'],
 ]);
 
+export const NOTIFICATION_RESULTS = new Map([
+  ['RECEIVED', 'Reçue, pas encore traitée'],
+  ['PROCESSED', 'Traitée'],
+  ['IGNORED', 'Ignorée'],
+  ['ERROR', 'En erreur'],
+]);
+
+export const CHANGE_STATES = new Map([
+  ['PENDING', 'À traiter'],
+  ['ACCEPTED', 'Acceptée'],
+  ['REFUSED', 'Refusée'],
+]);
+
 export const BODIES = new Map([
   ['BUREAU', 'Bureau'],
   ['BOARD', 'Conseil d’administration'],
@@ -154,6 +167,9 @@ export const AUDIT_OBJECTS = new Map([
   ['GUARDIAN', 'Personne'],
   ['FAMILY', 'Famille'],
   ['MEMBERSHIP', 'Adhésion'],
+  ['PROPOSED_CHANGE', 'Modification proposée'],
+  ['HELLOASSO_NOTIFICATION', 'Notification HelloAsso'],
+  ['WEBHOOK_SECRET', 'Adresse de notification HelloAsso'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],

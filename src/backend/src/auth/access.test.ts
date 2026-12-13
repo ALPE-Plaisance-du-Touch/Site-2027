@@ -108,6 +108,15 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/memberships/unknown/payment-received', {}, bureauAndTokens(404)],
   ['PATCH /api/memberships/unknown', { payload: {} }, bureauAndTokens(400)],
   ['DELETE /api/memberships/unknown', {}, bureauAndTokens(404)],
+  ['GET /api/proposed-changes', {}, bureauAndTokens(200)],
+  ['POST /api/proposed-changes/unknown/accept', {}, bureauAndTokens(404)],
+  ['POST /api/proposed-changes/unknown/refuse', {}, bureauAndTokens(404)],
+  ['GET /api/helloasso/notifications', {}, bureauAndTokens(200)],
+  ['GET /api/helloasso/notifications/unknown', {}, bureauAndTokens(404)],
+  ['POST /api/helloasso/notifications/unknown/replay', {}, bureauAndTokens(404)],
+  // The notification address: administrators only, never a program.
+  ['GET /api/helloasso/secret', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['POST /api/helloasso/secret', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['GET /api/mandates', {}, bureauAndAdmin(400)],
   ['GET /api/mandates/unknown', {}, bureauAndAdmin(404)],
   ['POST /api/mandates', { payload: {} }, bureauAndAdmin(400)],
@@ -200,6 +209,8 @@ const PUBLIC_ROUTES = [
   // The contact form: limits, a hidden field and a filling time (routes/contact.test.ts).
   'POST /api/contact',
   'GET /api/public/membership',
+  // HelloAsso: the secret in the address is the access rule (routes/helloasso.test.ts).
+  'POST /api/helloasso/notifications/{id}',
 ];
 
 describe('access rules', () => {

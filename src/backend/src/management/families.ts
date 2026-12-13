@@ -20,11 +20,11 @@ import { phoneKey, storedPhone } from './normalize.js';
 /** Who manages families: the bureau, and the treasury of the year. */
 export const FAMILY_MANAGERS = ['BUREAU', 'TREASURY'] as const;
 
-const RANKS: GuardianRank[] = ['FIRST', 'SECOND'];
+export const RANKS: GuardianRank[] = ['FIRST', 'SECOND'];
 
 /** How the audit log names each field of a family's records. Values never go there. */
 const FAMILY_FIELDS = { name: 'nom du foyer', notes: 'notes' } as const;
-const PERSON_FIELDS = {
+export const PERSON_FIELDS = {
   firstName: 'prénom',
   lastName: 'nom',
   email: 'adresse e-mail',

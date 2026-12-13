@@ -355,6 +355,8 @@ Cette file ne concerne que les différences apportées par une notification d'ad
 - adhésion d'origine
 - état : à traiter, acceptée, refusée ; décidée par, le
 
+**En place** depuis le lot 5 : écran « Modifications proposées », ouvert au bureau et à la trésorerie. Une différence porte sur le prénom, le nom, le téléphone ou le métier ; l'adresse e-mail d'un parent n'est jamais remplacée par une notification, seulement remplie quand elle est vide. Le nom d'une personne liée à un compte n'est jamais changé directement par une notification : la différence est proposée. Une même proposition n'est pas faite deux fois. Le journal nomme le champ, jamais ses valeurs (décision du 13 décembre 2026, qui remplace « l'ancienne et la nouvelle valeur » ci-dessus).
+
 ### Notification HelloAsso
 
 L'archive de tout ce que HelloAsso envoie, traité ou non.
@@ -364,6 +366,8 @@ L'archive de tout ce que HelloAsso envoie, traité ou non.
 - adhésions concernées
 
 Une notification en erreur peut être rejouée depuis le back-office. Purgée après 12 mois.
+
+**En place** depuis le lot 5 : écran « HelloAsso », ouvert au bureau et à la trésorerie. L'adresse de notification porte un secret, créé par un admin technique et gardé haché ; une adresse sans le bon secret est refusée et rien n'est archivé. Le site répond aussitôt, puis traite, une notification à la fois. Le message de résultat est rédigé par le site et ne cite jamais la notification. Une erreur est signalée sur le tableau de bord et par un e-mail aux administrateurs actifs, qui ne donne que le lien vers la notification. La purge à 12 mois arrive avec les autres règles de conservation.
 
 ### Rapprochement HelloAsso
 

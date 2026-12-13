@@ -9,6 +9,7 @@ import { trustProxyHops } from './client-address.js';
 import type { AppConfig } from './config.js';
 import { createDatabase } from './db.js';
 import { loggerOptions, type LogStream } from './logging.js';
+import { createBackground, type Background } from './helloasso/queue.js';
 import { createSmtpMailer, type Mailer } from './mail/mailer.js';
 import { collectCatalog } from './mcp/catalog.js';
 import { accountRoutes } from './routes/accounts.js';
@@ -18,6 +19,8 @@ import { authRoutes } from './routes/auth.js';
 import { contactMessageRoutes, contactRoutes } from './routes/contact.js';
 import { familyRoutes } from './routes/families.js';
 import { membershipRoutes } from './routes/memberships.js';
+import { proposedChangeRoutes } from './routes/proposed-changes.js';
+import { helloAssoRoutes } from './routes/helloasso.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
 import { mandateRoutes } from './routes/mandates.js';
@@ -43,6 +46,8 @@ const INTERNAL_ERROR_STATUS = 500;
 declare module 'fastify' {
   interface FastifyInstance {
     auth: Auth;
+    /** Work that goes on after its answer: wait for it with `idle()`. */
+    background: Background;
   }
 }
 
@@ -69,8 +74,13 @@ export async function buildApp(
   );
   const mailer = overrides.mailer ?? createSmtpMailer(config);
   app.decorate('db', db);
+  const background = createBackground((error) =>
+    app.log.error({ errorName: error instanceof Error ? error.name : 'unknown' }, 'Background work failed'),
+  );
+  app.decorate('background', background);
   app.decorate('auth', createAuth({ config, db, mailer, log: app.log }));
   app.addHook('onClose', async () => {
+    await background.idle();
     await db.$disconnect();
   });
 
@@ -145,6 +155,8 @@ export async function buildApp(
   await app.register(guardianRoutes, { prefix: '/api/guardians' });
   await app.register(familyRoutes, { prefix: '/api/families' });
   await app.register(membershipRoutes, { prefix: '/api/memberships', config, mailer });
+  await app.register(proposedChangeRoutes, { prefix: '/api/proposed-changes' });
+  await app.register(helloAssoRoutes, { prefix: '/api/helloasso', config, mailer, background });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
   await app.register(mediaRoutes, { prefix: '/api/media' });
   await app.register(pageRoutes, { prefix: '/api/pages' });

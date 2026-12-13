@@ -797,7 +797,60 @@ export async function seedDemoFamilies(db: Database, config: AppConfig, now = ne
       select: { id: true },
     });
     await recordCreations(audit, 'MEMBERSHIP', 'Adhésion de démonstration créée', memberships);
-    if (count === 0 && memberships.length === 0) audit.nothingToRecord();
+
+    // What HelloAsso would have sent: one of each result, about invented people.
+    const received = new Date(now.getTime() - DAY_MS);
+    await tx.helloAssoNotification.createMany({
+      data: [
+        {
+          id: 'demo-notification-traitee',
+          receivedAt: received,
+          eventType: 'Order',
+          body: { eventType: 'Order', data: { formSlug: 'demonstration', items: [{ id: 'demo-famille-demo-2', type: 'Membership' }] } },
+          itemRefs: ['demo-famille-demo-2'],
+          result: 'PROCESSED',
+          processedAt: received,
+        },
+        {
+          id: 'demo-notification-ignoree',
+          receivedAt: new Date(received.getTime() + 60_000),
+          eventType: 'Form',
+          body: { eventType: 'Form', data: { formSlug: 'demonstration' } },
+          itemRefs: [],
+          result: 'IGNORED',
+          message: 'Notification de formulaire : rien à enregistrer.',
+          processedAt: received,
+        },
+        {
+          id: 'demo-notification-erreur',
+          receivedAt: new Date(received.getTime() + 120_000),
+          eventType: 'Order',
+          body: { eventType: 'Order', data: { formSlug: 'demonstration' } },
+          itemRefs: [],
+          result: 'ERROR',
+          message: 'Commande illisible : la notification ne suit pas le format attendu.',
+          processedAt: received,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    const proposals = await tx.proposedChange.createManyAndReturn({
+      data: [
+        {
+          id: 'demo-modification-telephone',
+          guardianId: 'demo-sam',
+          field: 'phone',
+          currentValue: '+33600000002',
+          proposedValue: '+33600000012',
+          membershipId: 'demo-famille-bernard-adhesion-2',
+        },
+      ],
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    await recordCreations(audit, 'PROPOSED_CHANGE', 'Modification proposée de démonstration créée', proposals);
+    // The archived notifications are their own trace.
+    audit.nothingToRecord();
     return count;
   });
 }
