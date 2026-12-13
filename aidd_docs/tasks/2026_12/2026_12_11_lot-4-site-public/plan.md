@@ -1,6 +1,6 @@
 ---
 objective: "Visitors read the association's pages, actions, schools, team, news and agenda on a public site built from the design system, subscribe to the agenda, find how to join, and write to the right people through a contact form, all from content the back-office already publishes."
-status: in-progress
+status: implemented
 ---
 
 # Plan: Lot 4, public site
