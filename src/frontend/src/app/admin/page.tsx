@@ -108,7 +108,8 @@ const SECTION = 'flex min-w-0 flex-col gap-4 rounded-lg border border-line-subtl
 export default async function DashboardPage() {
   const account = await requireAccount();
   const screens = screensFor(account).flatMap((group) => group.screens);
-  if (screens.length === 0) redirect('/admin/acces-refuse');
+  // A parent's account opens no screen of the administration: its place is « Ma famille ».
+  if (screens.length === 0) redirect(account.familyId ? '/ma-famille' : '/admin/acces-refuse');
   const isEditor = hasRole(account, 'EDITOR');
   const [drafts, events] = isEditor
     ? await Promise.all([readDrafts(), readAsAccount<Page<AgendaEvent>>(`/api/events?pageSize=${EVENTS_SHOWN}`)])

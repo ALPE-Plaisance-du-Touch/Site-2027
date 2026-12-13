@@ -36,6 +36,7 @@ function readForm(form: FormData): SettingsFormState & { settings: SiteSettings 
     'instagramUrl',
     'linkedinUrl',
     'helloAssoOrganization',
+    'membersChannelUrl',
     ...ROLE_FUNCTIONS.map((held) => `role${held}` as const),
     ...FIGURES.flatMap((n) => [`figure${n}Value`, `figure${n}Label`, `figure${n}SubLabel`] as const),
   ];
@@ -59,6 +60,9 @@ function readForm(form: FormData): SettingsFormState & { settings: SiteSettings 
   if (organization && (!ORGANIZATION.test(organization) || organization.length > MAX_ORGANIZATION_LENGTH)) {
     errors.helloAssoOrganization =
       'Collez l’adresse de la page de l’association sur HelloAsso, ou son nom tel qu’il y apparaît. Exemple : alpe-plaisance';
+  }
+  if (values.membersChannelUrl && (!/^https:\/\/\S+$/.test(values.membersChannelUrl) || values.membersChannelUrl.length > MAX_URL_LENGTH)) {
+    errors.membersChannelUrl = 'Collez le lien d’invitation, qui commence par https://. Exemple : https://chat.whatsapp.com/…';
   }
   for (const n of FIGURES) {
     const value = values[`figure${n}Value`];
@@ -92,6 +96,7 @@ function readForm(form: FormData): SettingsFormState & { settings: SiteSettings 
       instagramUrl: values.instagramUrl || null,
       linkedinUrl: values.linkedinUrl || null,
       helloAssoOrganization: organization || null,
+      membersChannelUrl: values.membersChannelUrl || null,
     },
   };
 }

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Ma famille
@@ -113,3 +113,9 @@ status: pending
 | ---- | ------------------- |
 | 1 | A parent signs in with the record's address; an unknown address gets the same answer and no account |
 | 2 | A parent changes their own family only, with and without JavaScript, and never sees an amount |
+
+- A parent's account has the reader role and the origin « first sign-in of a parent »; its rights come from its family only (`FAMILY` grant), which the administrator role does not open. Opening `/admin`, a parent lands on « Ma famille »; any other page of the administration refuses them.
+- The address of a parent who signs in is changed by the association only; the other parent's address is changed from « Ma famille ».
+- The header shows « Ma famille » from the session cookie alone, without a call: the page itself says when the account has no family.
+- The members' group link is a new setting, never in the public settings.
+- `architecture.md` « État actuel » is brought up to date at the handover, phase 10.

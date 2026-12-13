@@ -4,7 +4,7 @@ import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { usePathname } from 'next/navigation';
 import { buttonClasses } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { CONTACT_LINK, MAIN_MENU, MEMBERSHIP_LINK, type MenuLink } from './menu';
+import { CONTACT_LINK, MAIN_MENU, MEMBERSHIP_LINK, MY_FAMILY_LINK, type MenuLink } from './menu';
 import { NavLink } from './NavLink';
 
 const ENTRY = 'block border-0 py-4 font-heading text-xl font-bold text-heading';
@@ -16,7 +16,7 @@ const CURRENT = 'text-accent underline underline-offset-4';
  * The menu on a phone. It unfolds with <details>, so it works without JavaScript; the key folds it
  * again once a page has been chosen.
  */
-export function PhoneMenu({ social }: { social: MenuLink[] }) {
+export function PhoneMenu({ social, isSignedIn }: { social: MenuLink[]; isSignedIn: boolean }) {
   const pathname = usePathname();
   return (
     <details key={pathname} className="group lg:hidden">
@@ -58,7 +58,7 @@ export function PhoneMenu({ social }: { social: MenuLink[] }) {
           {MEMBERSHIP_LINK.label}
         </NavLink>
         <ul className="m-0 mt-4 flex list-none flex-wrap gap-x-6 p-0">
-          {[CONTACT_LINK, ...social].map(({ label, href }) => (
+          {[...(isSignedIn ? [MY_FAMILY_LINK] : []), CONTACT_LINK, ...social].map(({ label, href }) => (
             <li key={href}>
               {href.startsWith('/') ? (
                 <NavLink href={href} className={FOOT} currentClassName={CURRENT}>

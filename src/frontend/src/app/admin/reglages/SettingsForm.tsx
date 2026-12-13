@@ -106,6 +106,14 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
           maxLength={300}
           optional
         />
+        <Input
+          label="Groupe WhatsApp des adhérents"
+          type="url"
+          hint="Le lien d’invitation, montré dans « Ma famille » aux familles adhérentes seulement."
+          {...field('membersChannelUrl')}
+          maxLength={300}
+          optional
+        />
       </fieldset>
 
       {errors.form ? <Callout tone="danger" title={errors.form} /> : null}

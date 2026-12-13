@@ -57,6 +57,12 @@ const settingsProperties = {
     pattern: '^[a-z0-9]+(-[a-z0-9]+)*$',
     description: 'The association at HelloAsso, as in its addresses',
   },
+  membersChannelUrl: {
+    type: ['string', 'null'],
+    maxLength: 300,
+    pattern: '^https://',
+    description: 'The invitation to the members’ messaging group: shown to member families only',
+  },
 } as const;
 
 export const settingsSchema = {

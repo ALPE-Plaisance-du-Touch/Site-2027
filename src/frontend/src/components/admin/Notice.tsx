@@ -43,6 +43,7 @@ const DONE = new Map([
   ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
   ['doublons-cherches', 'Recherche de doublons faite'],
   ['liste-creee', 'Liste créée'],
+  ['invitation-envoyee', 'Invitation envoyée : un lien de connexion part par e-mail'],
   ['presences-enregistrees', 'Présences enregistrées'],
   ['archive-generee', 'Archive générée'],
   ['archive-saisie', 'Archive enregistrée'],
@@ -207,6 +208,13 @@ const FAILED = new Map([
     {
       title: 'Cette année a été saisie à la main',
       text: 'Le site ne la remplace pas par une archive générée. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'no_address',
+    {
+      title: 'Ce parent n’a pas d’adresse e-mail',
+      text: 'Ajoutez-la à sa fiche, puis invitez-le. Rien n’a été envoyé.',
     },
   ],
   [

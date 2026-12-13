@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { SESSIONS, expect, test } from './support/test';
+import { signInLink } from './support/mailpit';
+import { SESSIONS, apiAs, askForLink, expect, test } from './support/test';
 
 const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -160,6 +162,29 @@ test('the phone menu, unfolded', async ({ page }) => {
   await page.getByRole('banner').getByText('Menu', { exact: true }).click();
   const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
   expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
+});
+
+test('« Ma famille », for a parent signed in', async ({ page, playwright, baseURL }) => {
+  const admin = await apiAs(playwright, baseURL, 'admin');
+  const address = `parent-${randomUUID()}@example.org`;
+  const created = await admin.post('/api/families', { data: { name: 'Accessible', parent: { firstName: 'Camille', lastName: 'Accessible', email: address } } });
+  const { id: familyId, guardians } = (await created.json()) as { id: string; guardians: { id: string }[] };
+  try {
+    await askForLink(page, address);
+    await page.goto(await signInLink(address));
+    await page.getByRole('button', { name: 'Me connecter' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ma famille');
+    await expectAccessible(page);
+  } finally {
+    const { items } = (await (await admin.get(`/api/accounts?search=${encodeURIComponent(address)}`)).json()) as { items: { id: string }[] };
+    for (const { id } of items) {
+      await admin.post(`/api/accounts/${id}/disable`);
+      await admin.delete(`/api/accounts/${id}`);
+    }
+    await admin.delete(`/api/families/${familyId}`);
+    for (const { id } of guardians) await admin.delete(`/api/guardians/${id}`);
+    await admin.dispose();
+  }
 });
 
 test.describe('administration', () => {

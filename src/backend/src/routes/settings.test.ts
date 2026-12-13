@@ -27,6 +27,7 @@ describe('settings', () => {
       instagramUrl: null,
       linkedinUrl: null,
       helloAssoOrganization: null,
+      membersChannelUrl: null,
     });
 
     const changed = await change({

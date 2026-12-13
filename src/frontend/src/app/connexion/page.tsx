@@ -44,6 +44,9 @@ export default async function SignInPage({ searchParams }: Props) {
           Saisissez votre adresse : nous vous envoyons un lien pour vous connecter, sans mot de
           passe.
         </p>
+        <p className="m-0 text-md leading-normal">
+          Parent d’une famille adhérente : utilisez l’adresse donnée à l’adhésion pour ouvrir « Ma famille ».
+        </p>
       </div>
 
       {/* Always present: a live region announces what is added to it, not its own arrival. */}

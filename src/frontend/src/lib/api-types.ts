@@ -19,6 +19,8 @@ export interface SignedInAccount extends Identity {
   isTreasurer: boolean;
   /** The schools whose ALPE list this person heads this year. */
   headOfListSchoolIds: string[];
+  /** The family of this person: « Ma famille ». */
+  familyId: string | null;
 }
 
 export interface Account extends Identity {
@@ -265,6 +267,8 @@ export interface SiteSettings {
   instagramUrl: string | null;
   linkedinUrl: string | null;
   helloAssoOrganization: string | null;
+  /** The invitation to the members' group, shown to member families in « Ma famille ». */
+  membersChannelUrl: string | null;
 }
 
 export type ContactTopic = 'ACTION' | 'SCHOOL' | 'ASSOCIATION' | 'MEMBERSHIP' | 'OTHER';
@@ -576,4 +580,22 @@ export interface AnnualArchive {
   origin: 'GENERATED' | 'TYPED';
   generatedAt: string;
   counts: ArchiveCounts;
+}
+
+export interface MyFamily {
+  id: string;
+  name: string;
+  membership: {
+    /** The year families join today, as « 2026-2027 ». */
+    schoolYear: string;
+    quality: 'MEMBER' | 'TO_RENEW' | 'NON_MEMBER';
+    /** For that year; never an amount. */
+    state: 'VALIDATED' | 'PENDING' | 'NONE';
+  };
+  guardians: (Omit<FamilyParent, 'channelInvitedAt'>)[];
+  children: { id: string; rank: number; otherSchool: string | null; level: string | null; school: { id: string; shortName: string } | null }[];
+  /** The members' group, for a member family only. */
+  membersChannelUrl: string | null;
+  /** Until when the site keeps the record, as 2030-08-31. */
+  keptUntil: string;
 }

@@ -18,6 +18,8 @@ export interface SignedInAccount {
   isTreasurer: boolean;
   /** The schools whose ALPE list this person heads this year: its list and its messages. */
   headOfListSchoolIds: string[];
+  /** The family of this person: « Ma famille ». */
+  familyId: string | null;
 }
 
 /** What to read of an account to know its rights. A function: it depends on today. */
@@ -30,6 +32,7 @@ export function rightsSelect() {
     guardianId: true,
     guardian: {
       select: {
+        familyId: true,
         // The mandates in force that give a right: of the bureau, or of the treasury.
         mandates: {
           where: { OR: [bureauInForce(), treasuryInForce()] },
@@ -54,6 +57,7 @@ export function withRights({
     isBureauMember: mandates.some(({ body }) => body === 'BUREAU'),
     isTreasurer: mandates.some((mandate) => TREASURY_FUNCTIONS.has(mandate.function)),
     headOfListSchoolIds: [...new Set((guardian?.candidacies ?? []).map(({ list }) => list.schoolId))],
+    familyId: guardian?.familyId ?? null,
   };
 }
 

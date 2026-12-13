@@ -40,3 +40,6 @@ export function currentOf(pathname: string, href: string): 'page' | 'true' | und
   if (pathname === href) return 'page';
   return pathname.startsWith(`${href}/`) ? 'true' : undefined;
 }
+
+/** Shown once signed in: a parent's own family. */
+export const MY_FAMILY_LINK: MenuLink = { label: 'Ma famille', href: '/ma-famille' };

@@ -6,6 +6,7 @@ import { recordAudit } from '../audit/audit.js';
 import type { AppConfig } from '../config.js';
 import type { Database } from '../db.js';
 import { describeMailError, type Mailer } from '../mail/mailer.js';
+import { keptParentOf } from '../management/my-family.js';
 import { signInEmail } from '../mail/sign-in-email.js';
 
 export const AUTH_BASE_PATH = '/api/auth';
@@ -28,7 +29,8 @@ export type Auth = ReturnType<typeof createAuth>;
 
 /**
  * Two ways in, a link by e-mail or Google, and no way to register: accounts are created by an
- * administrator. Only the endpoints declared in routes/auth.ts are reachable.
+ * administrator, or, for a parent, by the first use of a link sent to the address of their record
+ * in a family the site still keeps. Only the endpoints declared in routes/auth.ts are reachable.
  */
 export function createAuth({ config, db, mailer, log }: AuthDependencies) {
   const isActive = async (userId: string) => {
@@ -62,6 +64,9 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
       additionalFields: {
         // `input: false`: no request can ever set it.
         role: { type: 'string', required: false, input: false },
+        // Set by the hook below, for a parent's first sign-in only.
+        origin: { type: 'string', required: false, input: false },
+        guardianId: { type: 'string', required: false, input: false },
       },
     },
     account: { updateAccountOnSignIn: false },
@@ -78,6 +83,32 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
           }
         : {},
     databaseHooks: {
+      user: {
+        create: {
+          // The only account made without an administrator: a known parent's, at their first sign-in.
+          before: async (user) => {
+            const parent = await keptParentOf(db, user.email);
+            if (!parent || parent.account) return false;
+            return {
+              data: {
+                ...user,
+                name: `${parent.firstName} ${parent.lastName}`,
+                role: 'READER',
+                origin: 'MEMBER_SIGN_IN',
+                guardianId: parent.id,
+              },
+            };
+          },
+          after: async (user) => {
+            await recordAudit(db, { type: 'SYSTEM' }, {
+              action: 'CREATE',
+              objectType: 'ACCOUNT',
+              objectId: user.id,
+              summary: 'Compte créé à la première connexion d’un parent',
+            });
+          },
+        },
+      },
       session: {
         create: {
           before: async (session) => {
@@ -123,7 +154,8 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
     },
     plugins: [
       magicLink({
-        disableSignUp: true,
+        // A first sign-in creates an account only for a parent: see the user hook above.
+        disableSignUp: false,
         storeToken: 'hashed',
         expiresIn: LINK_VALID_MINUTES * 60,
         sendMagicLink: async ({ email, token }) => {
@@ -131,11 +163,13 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
             where: { email },
             select: { email: true, disabledAt: true },
           });
-          if (!user || user.disabledAt) return;
+          // An account, or a parent of a family still kept who has none yet.
+          const address = user ? (user.disabledAt ? null : user.email) : (await keptParentOf(db, email))?.account === null ? email : null;
+          if (!address) return;
 
           const link = `${config.PUBLIC_SITE_URL}${CONFIRM_PATH}?token=${encodeURIComponent(token)}`;
           // Not awaited: the answer must take the same time whether the address is known or not.
-          void mailer.send(signInEmail(user.email, link, LINK_VALID_MINUTES)).catch((error) => {
+          void mailer.send(signInEmail(address, link, LINK_VALID_MINUTES)).catch((error) => {
             log.error({ mail: describeMailError(error) }, 'Sign-in e-mail not delivered');
           });
         },
