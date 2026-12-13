@@ -2,15 +2,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@/assets/logo-alpe.png';
 import { buttonClasses } from '@/components/ui/Button';
-import { MAIN_MENU, MEMBERSHIP_LINK, type MenuLink } from './menu';
+import { MAIN_MENU, MEMBERSHIP_LINK, MY_FAMILY_LINK, type MenuLink } from './menu';
 import { NavLink } from './NavLink';
 import { PhoneMenu } from './PhoneMenu';
 
 const LOGO_HEIGHT = 60;
 const LOGO_WIDTH = Math.round((LOGO_HEIGHT * logo.width) / logo.height);
 
-/** Logo, main menu and the « Adhérer » button; on a phone, the menu unfolds below. */
-export function SiteHeader({ social }: { social: MenuLink[] }) {
+/**
+ * Logo, main menu and the « Adhérer » button, and « Ma famille » once signed in; on a phone, the
+ * menu unfolds below.
+ */
+export function SiteHeader({ social, isSignedIn }: { social: MenuLink[]; isSignedIn: boolean }) {
   return (
     <header className="relative border-b border-line-subtle bg-page shadow-sm">
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-gutter py-4">
@@ -34,6 +37,15 @@ export function SiteHeader({ social }: { social: MenuLink[] }) {
               {label}
             </NavLink>
           ))}
+          {isSignedIn ? (
+            <NavLink
+              href={MY_FAMILY_LINK.href}
+              className="rounded-pill border-0 px-4 py-3 font-heading text-sm font-bold text-strong hover:bg-brand-soft"
+              currentClassName="bg-brand-soft text-link"
+            >
+              {MY_FAMILY_LINK.label}
+            </NavLink>
+          ) : null}
           <NavLink
             href={MEMBERSHIP_LINK.href}
             className={`ml-2 ${buttonClasses({ variant: 'secondary', size: 'lg' })}`}
@@ -49,7 +61,7 @@ export function SiteHeader({ social }: { social: MenuLink[] }) {
               {MEMBERSHIP_LINK.label}
             </Link>
           </div>
-          <PhoneMenu social={social} />
+          <PhoneMenu social={social} isSignedIn={isSignedIn} />
         </div>
       </div>
     </header>

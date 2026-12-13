@@ -8,9 +8,10 @@ import { findActiveAccount, findSignedInAccount, type SignedInAccount } from './
 
 /**
  * A kind of caller: the accounts of at least this role, the members of the current bureau, its
- * treasurers, or the heads of an ALPE list this year, for their own school only.
+ * treasurers, the heads of an ALPE list this year, for their own school only, or the parents of a
+ * family, for their own family only.
  */
-export type Grant = Role | 'BUREAU' | 'TREASURY' | 'HEAD_OF_LIST';
+export type Grant = Role | 'BUREAU' | 'TREASURY' | 'HEAD_OF_LIST' | 'FAMILY';
 
 /**
  * Who may call a route: anyone, the callers of any of these kinds, or, for the MCP endpoint alone,
@@ -49,6 +50,8 @@ function holds(account: SignedInAccount, grant: Grant): boolean {
   if (grant === 'BUREAU') return account.isBureauMember || account.role === 'ADMIN';
   if (grant === 'TREASURY') return account.isTreasurer || account.role === 'ADMIN';
   if (grant === 'HEAD_OF_LIST') return account.headOfListSchoolIds.length > 0 || account.role === 'ADMIN';
+  // Their own family, and no other: never opened by the administrator role alone.
+  if (grant === 'FAMILY') return account.familyId !== null;
   return ROLE_RANK[account.role] >= ROLE_RANK[grant];
 }
 

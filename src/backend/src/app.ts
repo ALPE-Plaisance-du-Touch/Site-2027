@@ -30,6 +30,7 @@ import { electionRoutes } from './routes/elections.js';
 import { channelRoutes } from './routes/channels.js';
 import { attendanceRoutes } from './routes/attendance.js';
 import { annualArchiveRoutes } from './routes/annual-archives.js';
+import { myFamilyRoutes } from './routes/my-family.js';
 import { helloAssoRoutes } from './routes/helloasso.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
@@ -175,6 +176,7 @@ export async function buildApp(
   await app.register(channelRoutes, { prefix: '/api/channels' });
   await app.register(attendanceRoutes, { prefix: '/api/attendance' });
   await app.register(annualArchiveRoutes, { prefix: '/api/archives' });
+  await app.register(myFamilyRoutes, { prefix: '/api/my-family' });
   await app.register(helloAssoRoutes, { prefix: '/api/helloasso', config, mailer, background });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
   await app.register(mediaRoutes, { prefix: '/api/media' });

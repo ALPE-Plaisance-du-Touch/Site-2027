@@ -25,6 +25,7 @@ export type SettingsField =
   | 'instagramUrl'
   | 'linkedinUrl'
   | 'helloAssoOrganization'
+  | 'membersChannelUrl'
   | `role${(typeof ROLE_FUNCTIONS)[number]}`
   | FigureField;
 
@@ -40,6 +41,7 @@ export function formValuesOf(settings: SiteSettings): SettingsFormState['values'
     instagramUrl: settings.instagramUrl ?? '',
     linkedinUrl: settings.linkedinUrl ?? '',
     helloAssoOrganization: settings.helloAssoOrganization ?? '',
+    membersChannelUrl: settings.membersChannelUrl ?? '',
     ...(Object.fromEntries(ROLE_FUNCTIONS.map((held) => [`role${held}`, settings.roleEmails[held] ?? ''])) as Record<
       `role${(typeof ROLE_FUNCTIONS)[number]}`,
       string

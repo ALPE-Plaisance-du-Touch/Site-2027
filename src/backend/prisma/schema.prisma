@@ -692,6 +692,8 @@ model Settings {
   linkedinUrl           String?
   /// The association at HelloAsso: the start of every campaign address.
   helloAssoOrganization String?
+  /// The invitation to the members' messaging group, shown to member families in « Ma famille ».
+  membersChannelUrl     String?
   updatedAt             DateTime @updatedAt @db.Timestamptz(3)
 
   @@map("settings")

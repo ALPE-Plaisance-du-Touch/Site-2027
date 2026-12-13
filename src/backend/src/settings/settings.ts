@@ -32,6 +32,7 @@ export interface SiteSettings {
   instagramUrl: string | null;
   linkedinUrl: string | null;
   helloAssoOrganization: string | null;
+  membersChannelUrl: string | null;
 }
 
 /** Every field, and how the audit log names it. */
@@ -43,6 +44,7 @@ const FIELDS = {
   instagramUrl: 'Instagram',
   linkedinUrl: 'LinkedIn',
   helloAssoOrganization: 'organisation HelloAsso',
+  membersChannelUrl: 'lien du groupe des adhérents',
 } as const satisfies Record<keyof SiteSettings, string>;
 
 /** Values the log may keep: addresses are left out, and the figures are too long to be useful. */
@@ -61,6 +63,7 @@ const DEFAULTS: SiteSettings = {
   instagramUrl: null,
   linkedinUrl: null,
   helloAssoOrganization: null,
+  membersChannelUrl: null,
 };
 
 type StoredSettings = Prisma.SettingsGetPayload<object>;
