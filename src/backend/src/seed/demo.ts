@@ -34,6 +34,7 @@ const SYSTEM = { type: 'SYSTEM' } as const;
 
 // Fixed identifiers: running again finds what is already there.
 const BUREAU_PERSON = 'demo-charlie';
+const HEAD_OF_LIST_PERSON = 'demo-tete-de-liste';
 
 // example.org belongs to nobody: an e-mail sent there by mistake reaches no one.
 const DEMO_ACCOUNTS: {
@@ -54,6 +55,8 @@ const DEMO_ACCOUNTS: {
     guardianId: BUREAU_PERSON,
   },
   { email: 'desactive@example.org', name: 'Lou Démo', role: 'EDITOR', disabled: true },
+  // Its only right comes from heading the list of a school this year.
+  { email: 'tete-de-liste@example.org', name: 'Morgan Démo', role: 'READER', guardianId: HEAD_OF_LIST_PERSON },
 ];
 
 const FEE_CENTS = 1000;
@@ -552,7 +555,7 @@ export async function seedDemoMedia(db: Database, config: AppConfig): Promise<nu
 export async function seedDemoAccounts(db: Database, config: AppConfig): Promise<number> {
   refuseUnlessAsked(config);
   const people = await db.guardian.findMany({
-    where: { id: BUREAU_PERSON, account: null },
+    where: { id: { in: [BUREAU_PERSON, HEAD_OF_LIST_PERSON] }, account: null },
     select: { id: true },
   });
 
@@ -868,6 +871,47 @@ export async function seedDemoFamilies(db: Database, config: AppConfig, now = ne
       select: { id: true },
     });
     await recordCreations(audit, 'GUARDIAN', 'Personne de démonstration créée', people);
+
+    // The lists of this year: one shows its head of list, who has an account; the other nobody.
+    await tx.guardian.createMany({ data: [{ id: HEAD_OF_LIST_PERSON, firstName: 'Morgan', lastName: 'Démo' }], skipDuplicates: true });
+    const current = await tx.schoolYear.findUnique({ where: { firstYear: currentFirstYear(now) } });
+    const lists = current
+      ? await tx.electoralList.createManyAndReturn({
+          data: [
+            {
+              id: 'demo-liste-daudet',
+              schoolId: schools.get('alphonse-daudet') ?? '',
+              schoolYearId: current.id,
+              registered: 320,
+              voters: 98,
+              blankOrInvalid: 6,
+              seats: 5,
+              seatsAlpe: 3,
+              seatsFcpe: 2,
+              shown: 'HEAD_OF_LIST' as const,
+              nameFormat: 'INITIAL' as const,
+              contactEmails: ['liste.daudet@example.org'],
+            },
+            { id: 'demo-liste-verne', schoolId: schools.get('jules-verne') ?? '', schoolYearId: current.id },
+          ].filter(({ schoolId }) => schoolId),
+          skipDuplicates: true,
+          select: { id: true },
+        })
+      : [];
+    await tx.candidate.createMany({
+      data: lists.some(({ id }) => id === 'demo-liste-daudet')
+        ? [
+            { listId: 'demo-liste-daudet', position: 1, firstName: 'Morgan', lastName: 'Démo', role: 'HEAD_OF_LIST', result: 'TITULAR', guardianId: HEAD_OF_LIST_PERSON },
+            // Their family's cheque has not come: to remind.
+            { listId: 'demo-liste-daudet', position: 2, firstName: 'Sam', lastName: 'Bernard', result: 'TITULAR', guardianId: 'demo-sam' },
+            { listId: 'demo-liste-daudet', position: 3, firstName: 'Alex', lastName: 'Démo', result: 'SUBSTITUTE', guardianId: 'demo-alex' },
+          ]
+        : [],
+    });
+    if (lists.some(({ id }) => id === 'demo-liste-verne')) {
+      await tx.candidate.create({ data: { listId: 'demo-liste-verne', position: 1, firstName: 'Dominique', lastName: 'Démo', role: 'HEAD_OF_LIST', guardianId: 'demo-dominique' } });
+    }
+    await recordCreations(audit, 'ELECTORAL_LIST', 'Liste électorale de démonstration créée', lists);
     // The archived notifications are their own trace.
     audit.nothingToRecord();
     return count;

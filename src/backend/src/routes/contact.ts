@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { authorOf } from '../auth/access.js';
+import { authorOf, callerOf, ownSchoolsOnly } from '../auth/access.js';
 import type { AppConfig } from '../config.js';
 import {
   GENERAL_TOPICS,
@@ -31,7 +31,9 @@ const VISITOR_LIMIT = { max: 20, timeWindow: '15 minutes' };
 const ADDRESS_LIMIT = { max: 5, timeWindow: '15 minutes' };
 
 // Editors and the bureau; no program reads what families write.
-const READERS = { access: ['EDITOR', 'BUREAU'] } as const;
+// Editors and the bureau read every message; a head of list, those about its school.
+const ALL_MESSAGES = ['EDITOR', 'BUREAU'] as const;
+const READERS = { access: [...ALL_MESSAGES, 'HEAD_OF_LIST'] } as const;
 
 const topicSchema = { type: 'string', enum: ['ACTION', 'SCHOOL', 'ASSOCIATION', 'MEMBERSHIP', 'OTHER'] } as const;
 const stateSchema = { type: 'string', enum: ['TO_HANDLE', 'HANDLED'] } as const;
@@ -205,7 +207,8 @@ export async function contactMessageRoutes(app: FastifyInstance): Promise<void> 
     async (request) => {
       const { state, topic, ...page } = request.query;
       const { skip, take } = pageWindow(page);
-      return { ...(await inbox(app.db, { state, topic }, skip, take)), ...page };
+      const schools = ownSchoolsOnly(callerOf(request), ALL_MESSAGES);
+      return { ...(await inbox(app.db, { state, topic, schools }, skip, take)), ...page };
     },
   );
 
@@ -220,7 +223,7 @@ export async function contactMessageRoutes(app: FastifyInstance): Promise<void> 
         response: { 200: messageSchema, ...refusals, 404: errorResponseSchema },
       },
     },
-    (request) => readMessage(app.db, request.params.id),
+    (request) => readMessage(app.db, request.params.id, ownSchoolsOnly(callerOf(request), ALL_MESSAGES)),
   );
 
   app.post<{ Params: { id: string } }>(
@@ -237,7 +240,7 @@ export async function contactMessageRoutes(app: FastifyInstance): Promise<void> 
     },
     (request) =>
       // A session always: no scope opens this route to a token.
-      handleMessage(app.db, authorOf(request), request.account!.id, request.params.id),
+      handleMessage(app.db, authorOf(request), request.account!.id, request.params.id, ownSchoolsOnly(callerOf(request), ALL_MESSAGES)),
   );
 
   app.delete<{ Params: { id: string } }>(

@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Transaction } from '../audit/audit.js';
 import type { Prisma, Role } from '../generated/prisma/client.js';
 import { TREASURY_FUNCTIONS, bureauInForce, treasuryInForce } from '../reference/in-force.js';
+import { currentFirstYear } from '../reference/school-years.js';
 
 export interface SignedInAccount {
   id: string;
@@ -15,6 +16,8 @@ export interface SignedInAccount {
   isBureauMember: boolean;
   /** Treasurer or deputy treasurer this year: memberships and families. */
   isTreasurer: boolean;
+  /** The schools whose ALPE list this person heads this year: its list and its messages. */
+  headOfListSchoolIds: string[];
 }
 
 /** What to read of an account to know its rights. A function: it depends on today. */
@@ -32,6 +35,10 @@ export function rightsSelect() {
           where: { OR: [bureauInForce(), treasuryInForce()] },
           select: { body: true, function: true },
         },
+        candidacies: {
+          where: { role: 'HEAD_OF_LIST', list: { schoolYear: { firstYear: currentFirstYear() } } },
+          select: { list: { select: { schoolId: true } } },
+        },
       },
     },
   } satisfies Prisma.UserSelect;
@@ -46,6 +53,7 @@ export function withRights({
     ...account,
     isBureauMember: mandates.some(({ body }) => body === 'BUREAU'),
     isTreasurer: mandates.some((mandate) => TREASURY_FUNCTIONS.has(mandate.function)),
+    headOfListSchoolIds: [...new Set((guardian?.candidacies ?? []).map(({ list }) => list.schoolId))],
   };
 }
 

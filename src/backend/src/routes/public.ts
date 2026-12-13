@@ -401,6 +401,15 @@ export async function publicRoutes(app: FastifyInstance, { config }: { config: A
             information: { ...richOutputSchema, type: ['object', 'null'] },
             attachedTo: objectOf({ shortName: text, slug: text }, true),
             attached: { type: 'array', items: schoolLink },
+            representatives: {
+              type: 'array',
+              description: 'Its ALPE representatives this year, as its list chose to show them: often nobody',
+              items: objectOf({
+                name: text,
+                isHeadOfList: { type: 'boolean' },
+                result: { type: ['string', 'null'], enum: ['TITULAR', 'SUBSTITUTE', null] },
+              }),
+            },
             latestNews: { type: 'array', items: newsSummary },
             files: filesSchema,
           }),

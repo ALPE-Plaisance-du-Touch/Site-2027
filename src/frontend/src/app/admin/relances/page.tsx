@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Pagination } from '@/components/admin/Pagination';
-import type { Reminders } from '@/lib/api-types';
+import type { CandidateToRemind, Reminders } from '@/lib/api-types';
 import { pageParam, withQuery } from '@/lib/query';
 import { readAsAccount, requireAccess } from '@/lib/session';
 import { MANAGERS, readSummary, yearParam } from '../adhesions/read';
@@ -45,14 +45,38 @@ const COLUMNS: Column<Row>[] = [
   },
 ];
 
+const CANDIDATE_COLUMNS: Column<CandidateToRemind>[] = [
+  { header: 'Candidat', cell: ({ firstName, lastName }) => <span className="font-bold">{`${firstName} ${lastName}`}</span> },
+  {
+    header: 'Liste',
+    cell: ({ list }) => (
+      <Link href={`/admin/elections/${encodeURIComponent(list.id)}`} className="wrap-anywhere">
+        {list.school.shortName}
+      </Link>
+    ),
+  },
+  {
+    header: 'Famille',
+    cell: ({ guardian }) =>
+      guardian?.family ? (
+        <Link href={`/admin/familles/${encodeURIComponent(guardian.family.id)}`} className="wrap-anywhere">
+          {guardian.family.name}
+        </Link>
+      ) : (
+        'Aucune'
+      ),
+  },
+];
+
 /** The families of last year that have not joined this one: to renew until 30 September. */
 export default async function RemindersPage({ searchParams }: PageProps<'/admin/relances'>) {
   await requireAccess(MANAGERS);
   const params = await searchParams;
   const year = yearParam(params);
-  const [summary, list] = await Promise.all([
+  const [summary, list, candidates] = await Promise.all([
     readSummary(year),
     readAsAccount<Reminders>(withQuery('/api/memberships/reminders', { year, page: pageParam(params), pageSize: 20 })),
+    readAsAccount<{ items: CandidateToRemind[] }>('/api/elections/reminders'),
   ]);
   const label = `${summary.firstYear}-${summary.firstYear + 1}`;
   const previous = `${summary.firstYear - 1}-${summary.firstYear}`;
@@ -63,7 +87,7 @@ export default async function RemindersPage({ searchParams }: PageProps<'/admin/
     <>
       <PageHeader
         title="Relances"
-        summary={`Les familles adhérentes en ${previous} qui n’ont pas encore adhéré pour ${label}. Les candidats d’une liste sans cotisation s’y ajouteront avec les élections.`}
+        summary={`Les familles adhérentes en ${previous} qui n’ont pas encore adhéré pour ${label}, et les candidats des listes ALPE dont la famille n’a pas cotisé.`}
       />
       <section aria-labelledby="to-renew" className="flex flex-col gap-4">
         <h2 id="to-renew" className="text-xl">
@@ -82,6 +106,18 @@ export default async function RemindersPage({ searchParams }: PageProps<'/admin/
           empty={`Toutes les familles de ${previous} ont adhéré pour ${label}.`}
         />
         <Pagination list={list} path={PATH} filters={{ annee: String(year) }} unit="Familles" />
+      </section>
+      <section aria-labelledby="candidates" className="flex flex-col gap-4">
+        <h2 id="candidates" className="text-xl">
+          Candidats sans cotisation
+        </h2>
+        <DataTable
+          caption="Candidats dont la famille n’a pas cotisé cette année"
+          columns={CANDIDATE_COLUMNS}
+          rows={candidates.items}
+          rowKey={({ id }) => id}
+          empty="Tous les candidats des listes de l’année sont à jour, ou ne sont pas liés à une fiche."
+        />
       </section>
     </>
   );

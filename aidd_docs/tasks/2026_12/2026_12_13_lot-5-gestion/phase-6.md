@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Elections and heads of list
@@ -120,3 +120,9 @@ status: pending
 | 1 | Expressed votes, turnout and missing seats are computed; a candidate's fee status follows the family's quality |
 | 2 | No name shows beyond what the list chose; a school's message reaches its list |
 | 3 | A head of list opens only its own school, list and messages, and loses them with the year |
+
+- The head of list reads its school within « Élections » (name, town, link to its public page) rather than in « Établissements », which stays the editors' screen; `arborescence-ecrans.md` says so.
+- « Liste complète » shows the head of list and the elected candidates, titular and substitute: a candidate not elected is never shown.
+- Only the bureau links a candidate to a person, among the records of the same name; the link survives a merge of duplicates.
+- A demonstration account « tete-de-liste@example.org » heads the Alphonse Daudet list; the browser tests sign in with it.
+- Writes on a list refresh the public school pages at once.

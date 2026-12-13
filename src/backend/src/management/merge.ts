@@ -116,6 +116,7 @@ export async function mergeGroup(
       const removedIds = others.map(({ id }) => id);
       await tx.mandate.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
       await tx.proposedChange.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
+      await tx.candidate.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
       const account = others.find(({ account: linked }) => linked)?.account;
       await tx.guardian.updateMany({ where: { id: { in: removedIds } }, data: { familyId: null, rank: null } });
       if (account) {

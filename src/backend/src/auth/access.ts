@@ -7,10 +7,10 @@ import type { Scope } from './scopes.js';
 import { findActiveAccount, findSignedInAccount, type SignedInAccount } from './session.js';
 
 /**
- * A kind of caller: the accounts of at least this role, the members of the current bureau, or its
- * treasurers.
+ * A kind of caller: the accounts of at least this role, the members of the current bureau, its
+ * treasurers, or the heads of an ALPE list this year, for their own school only.
  */
-export type Grant = Role | 'BUREAU' | 'TREASURY';
+export type Grant = Role | 'BUREAU' | 'TREASURY' | 'HEAD_OF_LIST';
 
 /**
  * Who may call a route: anyone, the callers of any of these kinds, or, for the MCP endpoint alone,
@@ -48,6 +48,7 @@ export const INSUFFICIENT_SCOPE = {
 function holds(account: SignedInAccount, grant: Grant): boolean {
   if (grant === 'BUREAU') return account.isBureauMember || account.role === 'ADMIN';
   if (grant === 'TREASURY') return account.isTreasurer || account.role === 'ADMIN';
+  if (grant === 'HEAD_OF_LIST') return account.headOfListSchoolIds.length > 0 || account.role === 'ADMIN';
   return ROLE_RANK[account.role] >= ROLE_RANK[grant];
 }
 
@@ -82,6 +83,31 @@ export async function requireStillAllowed(
     throw new ApiError(403, 'forbidden', 'Not allowed for this account');
   }
   return { isAdmin: canAccess(account, 'ADMIN'), accountId: account.id };
+}
+
+/**
+ * The schools a caller is limited to: none (null) when it holds one of the wider grants, its own
+ * when it opens the route as a head of list only.
+ */
+export function ownSchoolsOnly(account: SignedInAccount, wider: readonly Grant[]): string[] | null {
+  return wider.some((grant) => holds(account, grant)) ? null : account.headOfListSchoolIds;
+}
+
+/** Refuses a school outside the caller's own, when it is limited to them. */
+export function requireOwnSchool(schools: string[] | null, schoolId: string | null): void {
+  if (schools && (!schoolId || !schools.includes(schoolId))) {
+    throw new ApiError(403, 'forbidden', 'Not allowed for this account');
+  }
+}
+
+/** The account acting, read again inside a write: a token's owner. */
+export async function stillActingAccount(tx: Transaction, author: AuditAuthor): Promise<SignedInAccount | null> {
+  if (author.type === 'SYSTEM') return null;
+  const ownerId =
+    author.type === 'ACCOUNT'
+      ? author.id
+      : (await tx.apiToken.findFirst({ where: { id: author.id, revokedAt: null }, select: { ownerId: true } }))?.ownerId;
+  return ownerId ? findActiveAccount(tx, ownerId) : null;
 }
 
 /** A token needs the scope of the route and an owner who may call it: both, never either. */

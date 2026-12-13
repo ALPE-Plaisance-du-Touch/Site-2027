@@ -17,6 +17,8 @@ export interface SignedInAccount extends Identity {
   isBureauMember: boolean;
   /** Treasurer or deputy treasurer this year: opens memberships and families. */
   isTreasurer: boolean;
+  /** The schools whose ALPE list this person heads this year. */
+  headOfListSchoolIds: string[];
 }
 
 export interface Account extends Identity {
@@ -484,4 +486,50 @@ export interface DuplicateRecord {
 export interface DuplicateGroupDetail extends DuplicateGroup {
   /** Those that still exist. */
   records: DuplicateRecord[];
+}
+
+export type CandidateRole = 'HEAD_OF_LIST' | 'CANDIDATE';
+export type ElectionResult = 'NOT_ELECTED' | 'TITULAR' | 'SUBSTITUTE';
+
+export interface Candidate {
+  id: string;
+  firstName: string;
+  lastName: string;
+  role: CandidateRole;
+  result: ElectionResult | null;
+  notes: string | null;
+  position: number;
+  /** From the family's member quality. */
+  feeStatus: 'UP_TO_DATE' | 'TO_REMIND' | 'UNKNOWN';
+  guardian: { id: string; firstName: string; lastName: string; family: { id: string; name: string } | null } | null;
+}
+
+export interface ElectoralList {
+  id: string;
+  firstYear: number;
+  school: { id: string; shortName: string; fullName: string; slug: string; type: string; town: string };
+  registered: number | null;
+  voters: number | null;
+  blankOrInvalid: number | null;
+  seats: number | null;
+  seatsAlpe: number | null;
+  seatsFcpe: number | null;
+  seatsPeep: number | null;
+  seatsOther: number | null;
+  turnoutPercent: number | null;
+  notes: string | null;
+  shown: 'NOTHING' | 'HEAD_OF_LIST' | 'FULL_LIST';
+  nameFormat: 'FULL' | 'INITIAL';
+  contactEmails: string[];
+  updatedAt: string;
+  candidates: Candidate[];
+  expressed: number | null;
+  turnout: number | null;
+  candidateCount: number;
+  toRemind: number;
+  missingTitulars: number | null;
+}
+
+export interface CandidateToRemind extends Candidate {
+  list: { id: string; school: ElectoralList['school'] };
 }

@@ -73,6 +73,25 @@ export default async function SchoolPage({ params }: Props) {
             </Link>
           </section>
 
+          {school.representatives.length > 0 ? (
+            <section aria-labelledby="representants" className="flex flex-col gap-4">
+              <h2 id="representants" className="text-2xl sm:text-3xl">
+                Vos représentants ALPE
+              </h2>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-md">
+                {school.representatives.map(({ name, isHeadOfList, result }) => (
+                  <li key={name}>
+                    <strong>{name}</strong>
+                    {[isHeadOfList ? 'tête de liste' : null, result === 'TITULAR' ? 'titulaire' : result === 'SUBSTITUTE' ? 'suppléant' : null]
+                      .filter(Boolean)
+                      .map((label) => `, ${label}`)
+                      .join('')}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {school.information ? (
             <section aria-labelledby="informations" className="flex flex-col gap-4">
               <h2 id="informations" className="text-2xl sm:text-3xl">

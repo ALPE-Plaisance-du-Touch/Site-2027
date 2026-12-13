@@ -131,17 +131,18 @@ model Verification {
 
 /// The pivot of the management data. Label, dates and status are calculated from the first year.
 model SchoolYear {
-  id                String       @id @default(uuid())
+  id                String          @id @default(uuid())
   /// 2026 for 2026-2027. Never changed: what hangs on a year would move with it.
-  firstYear         Int          @unique
+  firstYear         Int             @unique
   /// Null until it has been decided.
   feeCents          Int?
   /// Membership campaign at HelloAsso. Orders are matched to a year by this value.
-  helloAssoFormSlug String?      @unique
-  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
+  helloAssoFormSlug String?         @unique
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
   mandates          Mandate[]
   memberships       Membership[]
+  electoralLists    ElectoralList[]
 
   @@map("school_year")
 }
@@ -186,10 +187,11 @@ model School {
   createdAt      DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
 
-  mandates Mandate[]
-  news     News[]
-  messages ContactMessage[]
-  children Child[]
+  mandates       Mandate[]
+  news           News[]
+  messages       ContactMessage[]
+  children       Child[]
+  electoralLists ElectoralList[]
 
   @@index([attachedToId])
   @@map("school")
@@ -219,6 +221,7 @@ model Guardian {
   mandates         Mandate[]
   account          User?
   proposedChanges  ProposedChange[]
+  candidacies      Candidate[]
 
   @@unique([familyId, rank])
   @@index([lastName])
@@ -867,4 +870,79 @@ model DuplicateGroup {
 
   @@index([state, detectedAt])
   @@map("duplicate_group")
+}
+
+/// What a school's public page shows of its list's people.
+enum RepresentativesShown {
+  NOTHING
+  HEAD_OF_LIST
+  FULL_LIST
+}
+
+enum NameFormat {
+  /// « Camille MARTIN ».
+  FULL
+  /// « Camille M. ».
+  INITIAL
+}
+
+enum CandidateRole {
+  HEAD_OF_LIST
+  CANDIDATE
+}
+
+enum ElectionResult {
+  NOT_ELECTED
+  TITULAR
+  SUBSTITUTE
+}
+
+/// The ALPE list of one school for one year, with the result of the election.
+model ElectoralList {
+  id             String               @id @default(uuid())
+  schoolId       String
+  school         School               @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  schoolYearId   String
+  schoolYear     SchoolYear           @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  registered     Int?
+  voters         Int?
+  blankOrInvalid Int?
+  seats          Int?
+  seatsAlpe      Int?
+  seatsFcpe      Int?
+  seatsPeep      Int?
+  seatsOther     Int?
+  /// Typed when the registered and voters are not known, in percent.
+  turnoutPercent Float?
+  notes          String?
+  shown          RepresentativesShown @default(NOTHING)
+  nameFormat     NameFormat           @default(INITIAL)
+  /// Where the contact form's messages about the school go.
+  contactEmails  String[]
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @db.Timestamptz(3)
+  candidates     Candidate[]
+
+  @@unique([schoolId, schoolYearId])
+  @@map("electoral_list")
+}
+
+model Candidate {
+  id         String          @id @default(uuid())
+  listId     String
+  list       ElectoralList   @relation(fields: [listId], references: [id], onDelete: Cascade)
+  firstName  String
+  lastName   String
+  role       CandidateRole   @default(CANDIDATE)
+  result     ElectionResult?
+  /// The person, when known to the management: their family's fee, and the head of list's rights.
+  guardianId String?
+  guardian   Guardian?       @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  notes      String?
+  position   Int
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([listId, position])
+  @@index([guardianId])
+  @@map("candidate")
 }

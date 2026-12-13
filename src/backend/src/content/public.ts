@@ -4,6 +4,7 @@ import type { Page, Prisma, SchoolType } from '../generated/prisma/client.js';
 import { NOT_ENDED } from '../reference/in-force.js';
 import { currentFirstYear, labelOfYear, membershipFirstYear } from '../reference/school-years.js';
 import { typesListedAs } from '../reference/schools.js';
+import { representativesOf } from '../management/elections.js';
 import { readSettings, type RoleEmails } from '../settings/settings.js';
 import { shownDates, whereWhen } from './events.js';
 import type { CalendarEvent } from './icalendar.js';
@@ -385,7 +386,7 @@ export async function schoolList(db: Database, type?: SchoolType) {
   return { items, files: await filesOf(db, [], items.map(({ photoId }) => photoId)) };
 }
 
-/** A school with its details and its latest news. Its representatives come with lot 5. */
+/** A school with its details, its representatives as its list chose, and its latest news. */
 export async function schoolItem(db: Database, slug: string, now = new Date()) {
   const school = await db.school.findFirst({
     where: { slug, active: true },
@@ -411,6 +412,7 @@ export async function schoolItem(db: Database, slug: string, now = new Date()) {
     ...fields,
     information,
     attachedTo: attachedTo?.active ? { shortName: attachedTo.shortName, slug: attachedTo.slug } : null,
+    representatives: await representativesOf(db, school.id, now),
     latestNews: news.items,
     files: { ...news.files, ...(await filesOf(db, [information], [school.photoId])) },
   };

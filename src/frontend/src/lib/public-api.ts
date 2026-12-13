@@ -51,6 +51,8 @@ const CONTENTS_OF_WRITE: Record<string, readonly PublicTag[]> = {
   events: ['events'],
   places: ['places'],
   schools: ['schools'],
+  // A school's page shows its representatives.
+  elections: ['schools'],
   mandates: ['team'],
   guardians: ['team'],
   'school-years': ['years'],

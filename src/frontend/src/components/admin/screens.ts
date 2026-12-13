@@ -55,7 +55,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         href: '/admin/messages',
         label: 'Messages',
         description: 'Lire les messages du formulaire de contact et noter ceux qui sont traités.',
-        access: ['EDITOR', 'BUREAU'],
+        access: ['EDITOR', 'BUREAU', 'HEAD_OF_LIST'],
       },
     ],
   },
@@ -80,6 +80,12 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         label: 'Modifications proposées',
         description: 'Accepter ou refuser ce qu’une adhésion change sur la fiche d’un parent.',
         access: ['BUREAU', 'TREASURY'],
+      },
+      {
+        href: '/admin/elections',
+        label: 'Élections',
+        description: 'Les listes ALPE de chaque établissement : résultats, candidats, ce que montre le site.',
+        access: ['BUREAU', 'HEAD_OF_LIST'],
       },
       {
         href: '/admin/doublons',
