@@ -317,6 +317,23 @@ export interface FamilyChild {
   level: string | null;
 }
 
+export type MembershipStatus = 'PENDING' | 'VALIDATED' | 'REFUNDED' | 'CANCELLED';
+export type PaymentMeans = 'CARD' | 'CHEQUE' | 'CASH';
+export type MembershipOrigin = 'HELLOASSO' | 'WORDPRESS' | 'MANUAL';
+
+/** A membership as the family's record lists it. */
+export interface FamilyMembership {
+  id: string;
+  firstYear: number;
+  joinedAt: string;
+  status: MembershipStatus;
+  paymentMeans: PaymentMeans;
+  feeCents: number;
+  donationCents: number;
+  paymentReceivedAt: string | null;
+  origin: MembershipOrigin;
+}
+
 export interface Family {
   id: string;
   name: string;
@@ -324,6 +341,56 @@ export interface Family {
   createdAt: string;
   guardians: FamilyParent[];
   children: FamilyChild[];
+  /** Newest first. */
+  memberships: FamilyMembership[];
+  /** Today, in Paris. */
+  quality: 'MEMBER' | 'TO_RENEW' | 'NON_MEMBER';
+  /** For the year families join today; null when it never joined. */
+  path: 'NEW' | 'REJOINED' | 'RETURNING' | 'NOT_REJOINED' | 'FORMER' | null;
+}
+
+export interface Membership {
+  id: string;
+  family: { id: string; name: string };
+  firstYear: number;
+  joinedAt: string;
+  helloAssoRef: string | null;
+  status: MembershipStatus;
+  paymentMeans: PaymentMeans;
+  rate: string | null;
+  feeCents: number;
+  donationCents: number;
+  paymentReceivedAt: string | null;
+  paymentReceivedBy: { id: string; name: string } | null;
+  payerEmail: string | null;
+  origin: MembershipOrigin;
+  comment: string | null;
+  /** The family holds another membership of this year. */
+  isDouble: boolean;
+  createdAt: string;
+}
+
+export interface MembershipSummary {
+  firstYear: number;
+  exists: boolean;
+  feeCents: number | null;
+  validated: number;
+  pending: number;
+  /** Cheques and cash waiting to be received. */
+  toReceive: number;
+  /** Families holding several memberships of the year. */
+  doubles: number;
+  /** Member families with a school typed by hand. */
+  otherSchools: number;
+}
+
+export interface Reminders extends Page<{
+  id: string;
+  name: string;
+  guardians: { id: string; firstName: string; lastName: string; email: string | null; phone: string | null }[];
+}> {
+  /** Until 30 September, still to renew; afterwards, they did not rejoin. */
+  period: 'TO_RENEW' | 'NOT_REJOINED';
 }
 
 export interface FamilySummary {

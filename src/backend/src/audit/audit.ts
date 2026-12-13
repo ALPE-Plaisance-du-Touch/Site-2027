@@ -19,6 +19,7 @@ export const AUDIT_OBJECT_TYPES = [
   'SCHOOL',
   'GUARDIAN',
   'FAMILY',
+  'MEMBERSHIP',
   'MANDATE',
   'MEDIA',
   'PAGE',

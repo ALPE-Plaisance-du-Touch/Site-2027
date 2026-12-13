@@ -141,6 +141,8 @@ describe('seeds', () => {
     expect(await app.db.guardian.count({ where: { id: 'demo-dominique', familyId: 'demo-famille-demo', rank: 'FIRST' } })).toBe(1);
     expect(await app.db.child.count({ where: { otherSchool: { not: null } } })).toBe(1);
     expect(await app.db.child.count()).toBe(7);
+    expect(await app.db.membership.count()).toBe(8);
+    expect(await app.db.membership.count({ where: { status: 'PENDING', paymentMeans: 'CHEQUE' } })).toBe(1);
   });
 
   it('sets the settings, the photos of the team and a few messages once, after the files', async () => {

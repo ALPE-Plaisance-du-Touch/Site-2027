@@ -17,6 +17,7 @@ import {
   type FamilyInput,
   type PersonInput,
 } from '../management/families.js';
+import { standingOf } from '../management/memberships.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageResponseSchema, pageWindow, type PageQuery } from './pagination.js';
 
@@ -86,6 +87,18 @@ const childSchema = objectOf({
   level: { type: ['string', 'null'], enum: [...LEVELS, null] },
 });
 
+const familyMembershipSchema = objectOf({
+  id: { type: 'string' },
+  firstYear: { type: 'integer' },
+  joinedAt: { type: 'string', format: 'date-time' },
+  status: { type: 'string', enum: ['PENDING', 'VALIDATED', 'REFUNDED', 'CANCELLED'] },
+  paymentMeans: { type: 'string', enum: ['CARD', 'CHEQUE', 'CASH'] },
+  feeCents: { type: 'integer' },
+  donationCents: { type: 'integer' },
+  paymentReceivedAt: { type: ['string', 'null'], format: 'date-time' },
+  origin: { type: 'string', enum: ['HELLOASSO', 'WORDPRESS', 'MANUAL'] },
+});
+
 const familySchema = objectOf({
   id: { type: 'string' },
   name: { type: 'string' },
@@ -93,6 +106,17 @@ const familySchema = objectOf({
   createdAt: { type: 'string', format: 'date-time' },
   guardians: { type: 'array', items: parentSchema },
   children: { type: 'array', items: childSchema },
+  memberships: { type: 'array', items: familyMembershipSchema, description: 'Newest first' },
+  quality: {
+    type: 'string',
+    enum: ['MEMBER', 'TO_RENEW', 'NON_MEMBER'],
+    description: 'Today, in Paris: a member, to renew during September, or not a member',
+  },
+  path: {
+    type: ['string', 'null'],
+    enum: ['NEW', 'REJOINED', 'RETURNING', 'NOT_REJOINED', 'FORMER', null],
+    description: 'For the year families join today; null when it never joined',
+  },
 });
 
 const summarySchema = objectOf({
@@ -115,9 +139,16 @@ const onWrite = { 400: errorResponseSchema, ...refusals, 404: errorResponseSchem
 type WithId = { Params: { id: string } };
 type Detail = Awaited<ReturnType<typeof readFamily>>;
 
-function present({ guardians, ...family }: Detail) {
+function present({ guardians, memberships, ...family }: Detail) {
   return {
     ...family,
+    ...standingOf(memberships),
+    memberships: memberships.map(({ schoolYear, joinedAt, paymentReceivedAt, ...membership }) => ({
+      ...membership,
+      firstYear: schoolYear.firstYear,
+      joinedAt: joinedAt.toISOString(),
+      paymentReceivedAt: paymentReceivedAt?.toISOString() ?? null,
+    })),
     createdAt: family.createdAt.toISOString(),
     guardians: guardians.map(({ account, channelInvitedAt, rank, ...guardian }) => ({
       ...guardian,
@@ -177,7 +208,7 @@ export async function familyRoutes(app: FastifyInstance): Promise<void> {
     {
       config: READ,
       schema: {
-        summary: 'Read a family: its parents and children',
+        summary: 'Read a family: its parents, children and memberships, and what it is to the association today',
         tags: ['families'],
         params: idParams,
         response: { 200: familySchema, ...refusals, 404: errorResponseSchema },
@@ -236,9 +267,10 @@ export async function familyRoutes(app: FastifyInstance): Promise<void> {
       config: WRITE,
       schema: {
         summary: 'Delete a family and its children; its parents stay known, without a family',
+        description: 'A family with memberships is kept: 409 `has_memberships`.',
         tags: ['families'],
         params: idParams,
-        response: { 204: { type: 'null', description: 'Deleted' }, ...refusals, 404: errorResponseSchema },
+        response: { 204: { type: 'null', description: 'Deleted' }, ...refusals, 404: errorResponseSchema, 409: errorResponseSchema },
       },
     },
     async (request, reply) => {

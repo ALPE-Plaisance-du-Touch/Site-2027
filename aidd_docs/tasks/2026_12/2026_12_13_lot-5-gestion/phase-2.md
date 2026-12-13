@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Memberships of the year
@@ -104,3 +104,7 @@ status: pending
 | ---- | ------------------- |
 | 1 | Quality follows the 1 July, 1 September and 1 October rules; a double is shown and mailed once |
 | 2 | A cheque marked received validates its membership, with and without JavaScript, and the log names who did it |
+
+- A membership waiting for its cheque does not make a member: only validated ones count for quality and path; a double counts the pending and validated ones.
+- « Relances » shows one list, titled « À renouveler » until 30 September of the year and « Non réadhérentes » afterwards: the same families, seen before and after the deadline.
+- Only a membership typed by hand can be deleted; a family that joined can no longer be deleted (409 `has_memberships`).

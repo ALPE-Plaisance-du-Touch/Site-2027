@@ -64,9 +64,21 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
     access: 'BUREAU',
     screens: [
       {
+        href: '/admin/adhesions',
+        label: 'Adhésions de l’année',
+        description: 'Suivre les adhésions, recevoir les chèques et traiter les doubles.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
         href: '/admin/familles',
         label: 'Familles',
-        description: 'Retrouver une famille, ses parents et ses enfants.',
+        description: 'Retrouver une famille, ses parents, ses enfants et ses adhésions.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
+        href: '/admin/relances',
+        label: 'Relances',
+        description: 'Les familles de l’an dernier qui n’ont pas encore réadhéré.',
         access: ['BUREAU', 'TREASURY'],
       },
       {
