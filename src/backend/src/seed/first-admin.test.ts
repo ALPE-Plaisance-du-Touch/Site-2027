@@ -163,11 +163,12 @@ describe('seeds', () => {
     await seedDemoReference(app.db, config);
     await seedDemoMedia(app.db, config);
 
-    // The settings, 3 photos and 3 messages.
-    expect(await seedDemoSettings(app.db, config)).toBe(7);
+    // The settings, 3 photos, 3 messages and a typed archive; no event yet to attend.
+    expect(await seedDemoSettings(app.db, config)).toBe(8);
     expect(await seedDemoSettings(app.db, config)).toBe(0);
     const team = (await app.inject({ url: '/api/public/team' })).json<{ bureau: { photoId: string | null }[] }>();
     expect(team.bureau.map(({ photoId }) => photoId)).toEqual(['demo-media-portrait-1', 'demo-media-portrait-2', null]);
     expect(await app.db.contactMessage.count({ where: { state: 'TO_HANDLE' } })).toBe(2);
+    expect(await app.db.annualArchive.count({ where: { origin: 'TYPED' } })).toBe(1);
   });
 });

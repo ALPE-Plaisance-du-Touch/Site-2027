@@ -11,7 +11,7 @@ const UPLOAD_TIMEOUT_MS = 60_000;
 const FORWARDED_HEADERS = ['cookie', 'x-forwarded-for'];
 
 export interface ApiRequest {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** JSON, or a form that carries a file. */
   body?: object | FormData;
 }

@@ -101,6 +101,9 @@ const ADMIN_PAGES = [
   '/admin/modifications',
   '/admin/doublons',
   '/admin/elections',
+  '/admin/presences',
+  '/admin/archives',
+  '/admin/archives/2000',
   '/admin/elections/demo-liste-daudet',
   '/admin/elections/demo-liste-daudet?fait=liste-modifiee',
   '/admin/doublons?vue=fusionnes',
@@ -169,6 +172,17 @@ test.describe('administration', () => {
       await expectAccessible(page);
     });
   }
+
+  test('an internal meeting’s attendance, and a year of the archive', async ({ page }) => {
+    await page.goto('/admin/presences');
+    await page.getByRole('link', { name: 'Préparation des conseils d’école' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Présences · Préparation des conseils d’école');
+    await expectAccessible(page);
+    await page.goto('/admin/archives');
+    await page.getByRole('list', { name: 'Archives' }).getByRole('link').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Archive \d{4}-\d{4}$/);
+    await expectAccessible(page);
+  });
 
   test('a group of duplicates, its records side by side', async ({ page }) => {
     // The demonstration's groups wait for a decision: the backend looks for them as it starts.

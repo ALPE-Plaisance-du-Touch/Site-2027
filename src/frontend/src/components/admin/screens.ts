@@ -88,6 +88,16 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         access: ['BUREAU', 'HEAD_OF_LIST'],
       },
       {
+        href: '/admin/presences',
+        label: 'Présences',
+        description: 'Noter qui est venu aux réunions internes de l’association.',
+      },
+      {
+        href: '/admin/archives',
+        label: 'Archive annuelle',
+        description: 'Les chiffres de chaque année, sans personne : consulter, générer, saisir une année passée.',
+      },
+      {
         href: '/admin/doublons',
         label: 'Doublons',
         description: 'Fusionner les fiches qui désignent la même personne, ou les écarter.',

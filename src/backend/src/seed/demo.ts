@@ -963,7 +963,43 @@ export async function seedDemoSettings(db: Database, config: AppConfig, now = ne
     if (created.length === 0) audit.nothingToRecord();
     return recordCreations(audit, 'CONTACT_MESSAGE', 'Message de contact de démonstration créé', created);
   });
-  return count + messages;
+  const management = await writeWithAudit(db, SYSTEM, async (tx, audit) => {
+    // Who came to an internal meeting of the year.
+    const meeting = await tx.event.findUnique({ where: { slug: 'preparation-conseils' }, select: { id: true } });
+    const present = await tx.guardian.findMany({ where: { id: { in: ['demo-dominique', 'demo-sam', 'demo-alex'] } }, select: { id: true } });
+    const attended = meeting
+      ? await tx.attendance.createMany({ data: present.map(({ id }) => ({ eventId: meeting.id, guardianId: id })), skipDuplicates: true })
+      : { count: 0 };
+    // A year before the site, typed from the association's own counts.
+    const typed = await tx.annualArchive.createMany({
+      data: [
+        {
+          firstYear: firstYear - 3,
+          origin: 'TYPED',
+          counts: {
+            memberFamilies: 164,
+            byPath: [{ key: 'REJOINED', count: 102 }, { key: 'NEW', count: 55 }, { key: 'RETURNING', count: 7 }],
+            bySchool: [{ key: 'Alphonse Daudet', count: 48 }, { key: 'Jules Verne', count: 41 }, { key: 'La Rivière', count: 30 }, { key: 'OTHERS', count: 45 }],
+            bySchoolType: [{ key: 'ELEMENTARY', count: 70 }, { key: 'MIDDLE', count: 52 }, { key: 'PRIMARY', count: 30 }, { key: 'HIGH', count: 12 }],
+            byLevel: [],
+            childrenBySchool: [],
+            childrenByLevel: [],
+            membershipsByMeans: [{ key: 'CARD', count: 151 }, { key: 'CHEQUE', count: 9 }, { key: 'OTHERS', count: 4 }],
+            feesCents: 164_000,
+            donationsCents: 12_500,
+          },
+        },
+      ],
+      skipDuplicates: true,
+    });
+    if (attended.count + typed.count === 0) {
+      audit.nothingToRecord();
+      return 0;
+    }
+    await audit.record({ action: 'CREATE', objectType: 'ATTENDANCE', objectId: meeting?.id ?? 'demo', summary: 'Présences et archive de démonstration créées' });
+    return attended.count + typed.count;
+  });
+  return count + messages + management;
 }
 
 if (import.meta.main) {

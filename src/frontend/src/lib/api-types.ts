@@ -110,6 +110,8 @@ export interface GuardianDetails extends Guardian {
   /** Only an administrator may then change or delete the person. */
   isLinkedToAccount: boolean;
   mandates: Mandate[];
+  /** The internal events the person came to, newest first. */
+  attendances: { id: string; title: string; startsAt: string }[];
 }
 
 export interface AuditLine {
@@ -532,4 +534,46 @@ export interface ElectoralList {
 
 export interface CandidateToRemind extends Candidate {
   list: { id: string; school: ElectoralList['school'] };
+}
+
+export interface InternalEvent {
+  id: string;
+  title: string;
+  startsAt: string;
+  allDay: boolean;
+  attendees: number;
+}
+
+export interface EventAttendance {
+  id: string;
+  title: string;
+  startsAt: string;
+  allDay: boolean;
+  attendees: { id: string; firstName: string; lastName: string; family: { id: string; name: string } | null }[];
+}
+
+export interface ArchiveCount {
+  /** A school's short name, or a code: level, school type, path, payment means, or OTHERS. */
+  key: string;
+  count: number;
+}
+
+export interface ArchiveCounts {
+  memberFamilies: number;
+  byPath: ArchiveCount[];
+  bySchool: ArchiveCount[];
+  bySchoolType: ArchiveCount[];
+  byLevel: ArchiveCount[];
+  childrenBySchool: ArchiveCount[];
+  childrenByLevel: ArchiveCount[];
+  membershipsByMeans: ArchiveCount[];
+  feesCents: number;
+  donationsCents: number;
+}
+
+export interface AnnualArchive {
+  firstYear: number;
+  origin: 'GENERATED' | 'TYPED';
+  generatedAt: string;
+  counts: ArchiveCounts;
 }

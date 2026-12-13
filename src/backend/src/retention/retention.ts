@@ -1,4 +1,5 @@
 import { isLastActiveAdmin, writeAccounts } from '../accounts/accounts.js';
+import { writeWithAudit } from '../audit/audit.js';
 import type { Database } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { daily, type Job } from '../jobs/jobs.js';
@@ -11,6 +12,12 @@ const YEARS_BEFORE_DISABLING = 2;
 const YEARS_FROM_DISABLING_TO_DELETION = 1;
 const YEARS_KEEPING_DEAD_TOKENS = 1;
 const YEARS_KEEPING_GUARDIANS = 3;
+// Families, their parents, memberships and children: three years after their last year joined.
+const YEARS_KEEPING_FAMILIES = 3;
+// A candidate not linked to a person: one year after the year of its list.
+const YEARS_KEEPING_CANDIDATES = 1;
+// Notifications, channel requests and gaps, handled contact messages, job runs.
+const MONTHS_KEEPING_RECORDS = 12;
 
 const SYSTEM = { type: 'SYSTEM' } as const;
 
@@ -22,6 +29,19 @@ export interface RetentionReport {
   disabledAccounts: number;
   deletedAccounts: number;
   guardians: number;
+  families: number;
+  candidates: number;
+  notifications: number;
+  channelRequests: number;
+  channelGaps: number;
+  contactMessages: number;
+  jobRuns: number;
+}
+
+function monthsBefore(date: Date, months: number): Date {
+  const result = new Date(date);
+  result.setUTCMonth(result.getUTCMonth() - months);
+  return result;
 }
 
 function yearsBefore(date: Date, years: number): Date {
@@ -103,6 +123,8 @@ async function deleteAbandonedAccounts(db: Database, now: Date): Promise<number>
  */
 async function deleteFormerGuardians(db: Database, now: Date): Promise<number> {
   const former: Prisma.GuardianWhereInput = {
+    // A parent of a family goes with it: see deleteFormerFamilies.
+    familyId: null,
     OR: [
       {
         mandates: {
@@ -139,6 +161,75 @@ async function deleteFormerGuardians(db: Database, now: Date): Promise<number> {
   return deleted;
 }
 
+/** A person who still has a function: a mandate of the last years, or the head of a recent list. */
+function stillServing(now: Date): Prisma.GuardianWhereInput {
+  const recent = { schoolYear: { firstYear: { gte: currentFirstYear(now) - YEARS_KEEPING_GUARDIANS } } };
+  return { OR: [{ mandates: { some: recent } }, { candidacies: { some: { list: recent } } }] };
+}
+
+/**
+ * Three years after the end of the last year a family joined, or after its creation when it never
+ * did: the family goes with its memberships and children, and its parents with it, unless one still
+ * serves, who stays without a family.
+ */
+async function deleteFormerFamilies(db: Database, now: Date): Promise<number> {
+  const former: Prisma.FamilyWhereInput = {
+    OR: [
+      {
+        memberships: {
+          some: {},
+          every: { schoolYear: { firstYear: { lt: currentFirstYear(now) - YEARS_KEEPING_FAMILIES } } },
+        },
+      },
+      { memberships: { none: {} }, createdAt: { lt: yearsBefore(now, YEARS_KEEPING_FAMILIES) } },
+    ],
+  };
+  const candidates = await db.family.findMany({ where: former, select: { id: true } });
+
+  let deleted = 0;
+  for (const { id } of candidates) {
+    deleted += await writeMandates(db, SYSTEM, async (tx, audit) => {
+      // The count is recorded once for all families: see applyRetention.
+      audit.nothingToRecord();
+      // Read again under the lock: the family may have joined meanwhile.
+      if ((await tx.family.count({ where: { ...former, id } })) === 0) return 0;
+      const serving = await tx.guardian.findMany({ where: { familyId: id, ...stillServing(now) }, select: { id: true } });
+      await tx.guardian.updateMany({ where: { id: { in: serving.map((person) => person.id) } }, data: { familyId: null, rank: null } });
+      for (const parent of await tx.guardian.findMany({ where: { familyId: id }, select: { id: true } })) {
+        await eraseGuardian(tx, audit, parent.id);
+      }
+      await tx.membership.deleteMany({ where: { familyId: id } });
+      await tx.family.delete({ where: { id } });
+      return 1;
+    });
+  }
+  return deleted;
+}
+
+/** Records the deletions of each kind, one line per kind: what they were is gone. */
+async function recordCounts(db: Database, counts: Record<string, number>): Promise<void> {
+  const LABELS: Record<string, string> = {
+    families: 'familles, avec leurs parents, adhésions et enfants',
+    candidates: 'candidats non rattachés à une fiche',
+    notifications: 'notifications HelloAsso',
+    channelRequests: 'demandes des canaux',
+    channelGaps: 'écarts des canaux',
+    contactMessages: 'messages de contact traités',
+  };
+  const done = Object.entries(counts).filter(([kind, count]) => count > 0 && LABELS[kind]);
+  if (done.length === 0) return;
+  await writeWithAudit(db, SYSTEM, async (_tx, audit) => {
+    for (const [kind, count] of done) {
+      await audit.record({
+        action: 'DELETE',
+        objectType: 'RETENTION',
+        objectId: kind,
+        summary: `${count} ${LABELS[kind]} supprimé(e)s au terme de leur durée de conservation`,
+      });
+    }
+  });
+}
+
 /** Applies every retention period. Safe to run at any time, as often as wanted. */
 export async function applyRetention(db: Database, now = new Date()): Promise<RetentionReport> {
   const { count: sessions } = await db.session.deleteMany({ where: { expiresAt: { lt: now } } });
@@ -152,8 +243,22 @@ export async function applyRetention(db: Database, now = new Date()): Promise<Re
     DELETE FROM "audit_log" WHERE "createdAt" < now() - interval '3 years'`;
   const disabledAccounts = await disableUnusedAccounts(db, now);
   const deletedAccounts = await deleteAbandonedAccounts(db, now);
+  const families = await deleteFormerFamilies(db, now);
   const guardians = await deleteFormerGuardians(db, now);
-  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians };
+  const monthsAgo = monthsBefore(now, MONTHS_KEEPING_RECORDS);
+  const { count: candidates } = await db.candidate.deleteMany({
+    where: { guardianId: null, list: { schoolYear: { firstYear: { lt: currentFirstYear(now) - YEARS_KEEPING_CANDIDATES } } } },
+  });
+  const { count: notifications } = await db.helloAssoNotification.deleteMany({ where: { receivedAt: { lt: monthsAgo } } });
+  const { count: channelRequests } = await db.channelRequest.deleteMany({
+    where: { OR: [{ decidedAt: { lt: monthsAgo } }, { decidedAt: null, requestedAt: { lt: monthsAgo } }] },
+  });
+  const { count: channelGaps } = await db.channelGap.deleteMany({ where: { lastSeenAt: { lt: monthsAgo } } });
+  const { count: contactMessages } = await db.contactMessage.deleteMany({ where: { state: 'HANDLED', handledAt: { lt: monthsAgo } } });
+  const { count: jobRuns } = await db.jobRun.deleteMany({ where: { startedAt: { lt: monthsAgo } } });
+  const removed = { families, candidates, notifications, channelRequests, channelGaps, contactMessages };
+  await recordCounts(db, removed);
+  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians, ...removed, jobRuns };
 }
 
 /** Every day in Paris, through the job runner: a failed day is tried again at the next tick. */

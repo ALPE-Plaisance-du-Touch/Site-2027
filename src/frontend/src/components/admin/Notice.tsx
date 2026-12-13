@@ -43,6 +43,9 @@ const DONE = new Map([
   ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
   ['doublons-cherches', 'Recherche de doublons faite'],
   ['liste-creee', 'Liste créée'],
+  ['presences-enregistrees', 'Présences enregistrées'],
+  ['archive-generee', 'Archive générée'],
+  ['archive-saisie', 'Archive enregistrée'],
   ['liste-modifiee', 'Liste enregistrée'],
   ['candidat-ajoute', 'Candidat ajouté'],
   ['candidat-modifie', 'Candidat enregistré'],
@@ -197,6 +200,13 @@ const FAILED = new Map([
     {
       title: 'Cet établissement a déjà sa liste cette année',
       text: 'Ouvrez-la dans la liste ci-dessous. Rien n’a été créé.',
+    },
+  ],
+  [
+    'typed_archive',
+    {
+      title: 'Cette année a été saisie à la main',
+      text: 'Le site ne la remplace pas par une archive générée. Rien n’a été modifié.',
     },
   ],
   [

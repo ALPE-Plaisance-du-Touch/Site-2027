@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Attendance, annual archive and retention
@@ -115,3 +115,9 @@ status: pending
 | 1 | An attendance is recorded and read on the guardian, with and without JavaScript |
 | 2 | An archive holds no count under 5 and no personal data, and is generated once per year |
 | 3 | Each period removes what is past it and keeps what is not, with one log line per kind |
+
+- The archive counts the families whose membership of the year is validated; a typed year is grouped by the same threshold, and a typed year may be deleted to be typed again, a generated one never.
+- A parent of an expired family who still has a mandate or heads a list of the last three years stays, without a family, until the end of their own period.
+- Retention writes one log line per kind of data removed, with the count; accounts and people without a family keep their line each, as before.
+- `architecture.md` « État actuel » is brought up to date at the handover, phase 10.
+- The API client of the frontend accepts PUT, for the typed archive.
