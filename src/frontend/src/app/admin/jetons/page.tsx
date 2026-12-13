@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { PageHeader } from '@/components/admin/PageHeader';
+import { Panel } from '@/components/admin/Panel';
 import { Pagination } from '@/components/admin/Pagination';
 import { Badge } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/Button';
@@ -10,6 +11,7 @@ import { formatDay } from '@/lib/dates';
 import { SCOPES, TOKEN_STATUSES, labelOf } from '@/lib/labels';
 import { pageParam, withQuery } from '@/lib/query';
 import { readAsAccount, requireRole } from '@/lib/session';
+import { NotificationAddress } from './NotificationAddress';
 
 const PATH = '/admin/jetons';
 
@@ -59,9 +61,10 @@ const COLUMNS: Column<ApiToken>[] = [
 
 export default async function TokensPage({ searchParams }: PageProps<'/admin/jetons'>) {
   await requireRole('ADMIN');
-  const list = await readAsAccount<Page<ApiToken>>(
-    withQuery('/api/api-tokens', { page: pageParam(await searchParams) }),
-  );
+  const [list, address] = await Promise.all([
+    readAsAccount<Page<ApiToken>>(withQuery('/api/api-tokens', { page: pageParam(await searchParams) })),
+    readAsAccount<{ createdAt: string | null }>('/api/helloasso/secret'),
+  ]);
 
   return (
     <>
@@ -82,6 +85,15 @@ export default async function TokensPage({ searchParams }: PageProps<'/admin/jet
         empty="Aucun jeton à afficher."
       />
       <Pagination list={list} path={PATH} filters={{}} />
+      <Panel title="Adresse de notification HelloAsso">
+        <p className="m-0">
+          HelloAsso prévient le site de chaque adhésion et de chaque paiement à cette adresse, qui contient un secret.{' '}
+          {address.createdAt
+            ? `L’adresse actuelle a été créée le ${formatDay(address.createdAt)}. La remplacer arrête l’ancienne aussitôt : donnez la nouvelle à HelloAsso dans la foulée.`
+            : 'Elle n’existe pas encore : créez-la, puis donnez-la à HelloAsso.'}
+        </p>
+        <NotificationAddress hasAddress={address.createdAt !== null} />
+      </Panel>
     </>
   );
 }

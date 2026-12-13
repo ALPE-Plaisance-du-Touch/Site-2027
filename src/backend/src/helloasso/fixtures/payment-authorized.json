@@ -1,0 +1,16 @@
+{
+  "eventType": "Payment",
+  "data": {
+    "id": 50001,
+    "amount": 2000,
+    "date": "2026-09-05T10:12:30+02:00",
+    "paymentMeans": "Card",
+    "state": "Authorized",
+    "order": { "id": 90001, "date": "2026-09-05T10:12:00+02:00", "formSlug": "adhesion-2026-2027", "formType": "Membership" },
+    "payer": { "email": "camille.essai@example.org", "firstName": "Camille", "lastName": "Essai" },
+    "items": [
+      { "id": 70001, "shareAmount": 1500, "shareItemAmount": 1500, "shareOptionsAmount": 0 },
+      { "id": 70002, "shareAmount": 500, "shareItemAmount": 500, "shareOptionsAmount": 0 }
+    ]
+  }
+}

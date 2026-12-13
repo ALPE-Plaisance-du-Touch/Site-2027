@@ -1,0 +1,46 @@
+{
+  "eventType": "Order",
+  "data": {
+    "id": 90001,
+    "date": "2026-09-05T10:12:00+02:00",
+    "formSlug": "adhesion-2026-2027",
+    "formType": "Membership",
+    "organizationSlug": "alpe-plaisance-du-touch",
+    "amount": { "total": 2000, "vat": 0, "discount": 0 },
+    "payer": { "email": "Camille.Essai@Example.org", "firstName": "Camille", "lastName": "Essai", "country": "FRA" },
+    "items": [
+      {
+        "id": 70001,
+        "name": "Adhésion famille",
+        "type": "Membership",
+        "state": "Processed",
+        "amount": 1500,
+        "priceCategory": "Fixed",
+        "user": { "firstName": "Camille", "lastName": "Essai" },
+        "customFields": [
+          { "name": "Numéro de téléphone (pour les groupes WhatsApp)", "type": "Phone", "answer": "06 00 00 10 01" },
+          { "name": "Métier (pour le forum des métiers)", "type": "TextInput", "answer": "Boulangère" },
+          { "name": "Enfant(s) en maternelle ?", "type": "ChoiceList", "answer": "Non" },
+          { "name": "Enfant(s) en élémentaire ?", "type": "ChoiceList", "answer": "ALPHONSE DAUDET" },
+          { "name": "Enfant(s) au collège ?", "type": "ChoiceList", "answer": "Collège Jules Verne" },
+          { "name": "Enfant(s) au lycée ?", "type": "TextInput", "answer": "Lycée Saint-Exupéry (Toulouse)" }
+        ],
+        "options": [
+          {
+            "name": "Second parent",
+            "amount": 0,
+            "priceCategory": "Fixed",
+            "customFields": [
+              { "name": "Prénom du parent", "type": "TextInput", "answer": "Dominique" },
+              { "name": "Nom du parent", "type": "TextInput", "answer": "Essai" },
+              { "name": "Email du parent", "type": "Email", "answer": "dominique.essai@example.org" },
+              { "name": "Numéro de téléphone (pour les groupes WhatsApp)", "type": "Phone", "answer": "+33 6 00 00 10 02" }
+            ]
+          }
+        ]
+      },
+      { "id": 70002, "name": "Don", "type": "Donation", "state": "Processed", "amount": 500 }
+    ],
+    "payments": [{ "id": 50001, "amount": 2000, "date": "2026-09-05T10:12:30+02:00", "paymentMeans": "Card", "state": "Authorized" }]
+  }
+}

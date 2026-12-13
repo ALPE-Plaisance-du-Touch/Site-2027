@@ -44,6 +44,7 @@ model User {
   guardian        Guardian?        @relation(fields: [guardianId], references: [id], onDelete: SetNull)
   uploads         Media[]
   paymentsMarked  Membership[]
+  changesDecided  ProposedChange[]
   pagesCreated    Page[]           @relation("pageCreatedBy")
   pagesChanged    Page[]           @relation("pageUpdatedBy")
   actionsCreated  ContentAction[]  @relation("actionCreatedBy")
@@ -216,6 +217,7 @@ model Guardian {
   updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
   mandates         Mandate[]
   account          User?
+  proposedChanges  ProposedChange[]
 
   @@unique([familyId, rank])
   @@index([lastName])
@@ -274,34 +276,36 @@ enum MembershipOrigin {
 
 /// A family's membership of one school year. Member quality and path are computed from them.
 model Membership {
-  id                  String           @id @default(uuid())
+  id                  String                  @id @default(uuid())
   familyId            String
   /// A family with memberships is kept: they are its history and the association's accounts.
-  family              Family           @relation(fields: [familyId], references: [id], onDelete: Restrict)
+  family              Family                  @relation(fields: [familyId], references: [id], onDelete: Restrict)
   schoolYearId        String
-  schoolYear          SchoolYear       @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
-  joinedAt            DateTime         @db.Timestamptz(3)
+  schoolYear          SchoolYear              @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  joinedAt            DateTime                @db.Timestamptz(3)
   /// The HelloAsso item: replaying a notification finds it again instead of adding a membership.
-  helloAssoRef        String?          @unique
+  helloAssoRef        String?                 @unique
   status              MembershipStatus
   paymentMeans        PaymentMeans
   /// The rate chosen at HelloAsso, as worded there.
   rate                String?
-  feeCents            Int              @default(0)
-  donationCents       Int              @default(0)
+  feeCents            Int                     @default(0)
+  donationCents       Int                     @default(0)
   /// A cheque or cash handed over: marking it validates the membership.
-  paymentReceivedAt   DateTime?        @db.Timestamptz(3)
+  paymentReceivedAt   DateTime?               @db.Timestamptz(3)
   paymentReceivedById String?
-  paymentReceivedBy   User?            @relation(fields: [paymentReceivedById], references: [id], onDelete: SetNull)
+  paymentReceivedBy   User?                   @relation(fields: [paymentReceivedById], references: [id], onDelete: SetNull)
   /// Kept on the membership only: it may be nobody's of the family.
   payerEmail          String?
   origin              MembershipOrigin
   /// Internal: never shown to the family.
   comment             String?
   /// When the administrators were told this membership makes a double: they are told once.
-  doubleMailedAt      DateTime?        @db.Timestamptz(3)
-  createdAt           DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt           DateTime         @updatedAt @db.Timestamptz(3)
+  doubleMailedAt      DateTime?               @db.Timestamptz(3)
+  createdAt           DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                @updatedAt @db.Timestamptz(3)
+  notifications       HelloAssoNotification[]
+  proposedChanges     ProposedChange[]
 
   @@index([familyId])
   @@index([schoolYearId, status])
@@ -724,4 +728,71 @@ model ContactMessage {
   @@index([schoolId])
   @@index([handledById])
   @@map("contact_message")
+}
+
+enum NotificationResult {
+  /// Archived, not processed yet.
+  RECEIVED
+  PROCESSED
+  /// Not ours to process: another form, a type the site does not handle.
+  IGNORED
+  ERROR
+}
+
+/// Everything HelloAsso sends, kept as received for 12 months, processed or not.
+model HelloAssoNotification {
+  id          String             @id @default(uuid())
+  receivedAt  DateTime           @default(now()) @db.Timestamptz(3)
+  eventType   String?
+  body        Json
+  /// The HelloAsso items it names: a payment that arrives first waits for its order.
+  itemRefs    String[]
+  result      NotificationResult @default(RECEIVED)
+  /// Ours, in French, for the back-office: never a value taken from the body.
+  message     String?
+  processedAt DateTime?          @db.Timestamptz(3)
+  memberships Membership[]
+
+  @@index([receivedAt])
+  @@index([result])
+  @@index([itemRefs], type: Gin)
+  @@map("helloasso_notification")
+}
+
+/// What authenticates a service calling us at an address of ours. Only its hash is kept.
+model WebhookSecret {
+  /// The service: « helloasso ».
+  id        String   @id
+  hash      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("webhook_secret")
+}
+
+enum ProposedChangeState {
+  PENDING
+  ACCEPTED
+  REFUSED
+}
+
+/// A difference a membership brought to a parent's record, when its payer was not recognised.
+model ProposedChange {
+  id            String              @id @default(uuid())
+  guardianId    String
+  guardian      Guardian            @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  /// firstName, lastName, phone or occupation.
+  field         String
+  currentValue  String?
+  proposedValue String
+  membershipId  String?
+  membership    Membership?         @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+  state         ProposedChangeState @default(PENDING)
+  decidedById   String?
+  decidedBy     User?               @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt     DateTime?           @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+
+  @@index([state, createdAt])
+  @@index([guardianId])
+  @@map("proposed_change")
 }

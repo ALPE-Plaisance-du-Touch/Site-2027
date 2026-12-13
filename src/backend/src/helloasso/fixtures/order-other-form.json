@@ -1,0 +1,11 @@
+{
+  "eventType": "Order",
+  "data": {
+    "id": 90009,
+    "date": "2026-10-02T09:00:00+02:00",
+    "formSlug": "bourse-aux-vetements-2026",
+    "formType": "Event",
+    "payer": { "email": "alex.bourse@example.org" },
+    "items": [{ "id": 70009, "name": "Table", "type": "Registration", "state": "Processed", "amount": 500 }]
+  }
+}

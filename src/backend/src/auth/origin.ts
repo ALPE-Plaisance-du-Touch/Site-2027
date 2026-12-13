@@ -19,7 +19,7 @@ function reliesOnToken(request: FastifyRequest): boolean {
 export function requireSiteOrigin(app: FastifyInstance, siteOrigin: string): void {
   app.addHook('onRequest', async (request, reply) => {
     if (READ_METHODS.has(request.method) || request.headers.origin === siteOrigin) return;
-    if (reliesOnToken(request)) return;
+    if (reliesOnToken(request) || request.routeOptions.config.isWebhook === true) return;
     return reply
       .code(403)
       .send({ error: 'forbidden_origin', message: 'Request origin not allowed' });

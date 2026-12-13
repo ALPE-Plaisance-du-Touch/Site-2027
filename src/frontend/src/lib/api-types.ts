@@ -399,3 +399,40 @@ export interface FamilySummary {
   guardians: { id: string; firstName: string; lastName: string }[];
   children: number;
 }
+
+export type NotificationResult = 'RECEIVED' | 'PROCESSED' | 'IGNORED' | 'ERROR';
+
+export interface HelloAssoNotification {
+  id: string;
+  receivedAt: string;
+  eventType: string | null;
+  result: NotificationResult;
+  /** Ours, in French: never a value of the notification. */
+  message: string | null;
+  processedAt: string | null;
+  memberships: { id: string; family: { id: string; name: string } }[];
+}
+
+export interface HelloAssoNotificationDetail extends HelloAssoNotification {
+  /** As HelloAsso sent it. */
+  body: Record<string, unknown>;
+}
+
+export interface ProposedChange {
+  id: string;
+  field: 'firstName' | 'lastName' | 'phone' | 'occupation';
+  currentValue: string | null;
+  proposedValue: string;
+  state: 'PENDING' | 'ACCEPTED' | 'REFUSED';
+  createdAt: string;
+  decidedAt: string | null;
+  decidedBy: { id: string; name: string } | null;
+  membership: { id: string; firstYear: number } | null;
+  guardian: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    rank: GuardianRank | null;
+    family: { id: string; name: string } | null;
+  };
+}

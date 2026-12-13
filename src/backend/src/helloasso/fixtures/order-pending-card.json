@@ -1,0 +1,21 @@
+{
+  "eventType": "Order",
+  "data": {
+    "id": 90002,
+    "date": "2026-09-06T18:40:00+02:00",
+    "formSlug": "adhesion-2026-2027",
+    "formType": "Membership",
+    "payer": { "email": "sacha.attente@example.org", "firstName": "Sacha", "lastName": "Attente" },
+    "items": [
+      {
+        "id": 70003,
+        "name": "Adhésion famille",
+        "type": "Membership",
+        "state": "Registered",
+        "amount": 1500,
+        "user": { "firstName": "Sacha", "lastName": "Attente" },
+        "customFields": [{ "name": "Enfant(s) en élémentaire ?", "type": "ChoiceList", "answer": "Alphonse Daudet" }]
+      }
+    ]
+  }
+}

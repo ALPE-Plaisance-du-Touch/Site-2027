@@ -53,6 +53,16 @@ Pour créer un environnement semblable :
 6. Aperçus de pull requests désactivés : le dépôt est public, et un aperçu exécuterait le code proposé sur le serveur.
 7. Déploiement à chaque push : le même secret dans l'application Coolify et dans un webhook du dépôt GitHub (événement « push », JSON, adresse donnée par Coolify).
 
+## Notifications HelloAsso
+
+HelloAsso prévient le site de chaque commande et de chaque paiement à une adresse qui contient un secret : `https://<site>/api/helloasso/notifications/<secret>`.
+
+1. Un admin technique la crée dans l'administration, « Jetons d'API », panneau « Adresse de notification HelloAsso ». Elle n'est affichée qu'une fois ; la base n'en garde que l'empreinte, donc un redéploiement ne la change pas.
+2. La coller dans HelloAsso, « Intégrations et API », comme adresse de notification. Tant que ce n'est pas fait, le workflow n8n reste celui que HelloAsso appelle.
+3. La remplacer arrête l'ancienne aussitôt : la redonner à HelloAsso dans la foulée.
+
+Chaque environnement a sa propre adresse. Une seule à la fois peut être donnée à HelloAsso : celle de la production, à la mise en ligne. Pour dev-j, les notifications s'essaient en envoyant à l'adresse un corps enregistré (voir `src/backend/src/helloasso/fixtures/`), avec une année scolaire dont la campagne HelloAsso porte le même `formSlug`.
+
 ## Contrôles après un déploiement
 
 1. `/api/health` donne la version et le commit attendus.

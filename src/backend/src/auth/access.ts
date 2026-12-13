@@ -23,6 +23,11 @@ declare module 'fastify' {
     access?: Access;
     /** Opens the route to the API tokens that hold this scope, within their owner's role. */
     scope?: Scope;
+    /**
+     * Called by another service, server to server, which proves itself by a secret in the
+     * address: no browser sends it, so the origin of the site is not required.
+     */
+    isWebhook?: boolean;
   }
   interface FastifyRequest {
     /** The caller, on every route that is not public. The owner when a token is used. */
@@ -101,9 +106,10 @@ export function enforceAccess(app: FastifyInstance): void {
   app.decorateRequest('apiToken', null);
 
   app.addHook('onRoute', (route) => {
-    const { access, scope } = route.config ?? {};
+    const { access, scope, isWebhook } = route.config ?? {};
     const name = `Route ${String(route.method)} ${route.url}`;
     if (!access?.length) throw new Error(`${name} declares no access rule`);
+    if (isWebhook && access !== 'public') throw new Error(`${name} is a webhook: its secret is its access rule`);
     if (scope && (access === 'public' || access === 'token')) {
       throw new Error(`${name} declares a scope without a role`);
     }

@@ -76,6 +76,18 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         access: ['BUREAU', 'TREASURY'],
       },
       {
+        href: '/admin/modifications',
+        label: 'Modifications proposées',
+        description: 'Accepter ou refuser ce qu’une adhésion change sur la fiche d’un parent.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
+        href: '/admin/helloasso',
+        label: 'HelloAsso',
+        description: 'Les notifications reçues de HelloAsso et leur résultat ; rejouer une erreur.',
+        access: ['BUREAU', 'TREASURY'],
+      },
+      {
         href: '/admin/relances',
         label: 'Relances',
         description: 'Les familles de l’an dernier qui n’ont pas encore réadhéré.',
