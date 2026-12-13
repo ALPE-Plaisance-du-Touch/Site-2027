@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Duplicates
@@ -97,3 +97,8 @@ status: pending
 | ---- | ------------------- |
 | 1 | The groups found on the demonstration data are the expected ones, and a couple is never a duplicate |
 | 2 | After a merge no link points at a deleted record, and a failed merge leaves the data as it was |
+
+- Detection runs every day through the job runner, and on demand from the screen; it removes the waiting groups no longer found.
+- A merge is refused, with its reason kept on the group, when two records hold an account, when the kept family would hold more than two parents, or when two records of the group were dismissed together: after « Ne pas fusionner », a third record that joins them makes a new group, which a person merges by hand.
+- Candidates and attendance do not exist yet (phases 6 and 8): their links move with the merge when they come.
+- The families journey now deletes the parents it created, so that runs leave no look-alike records behind.

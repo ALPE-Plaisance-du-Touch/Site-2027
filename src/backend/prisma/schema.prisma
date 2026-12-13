@@ -23,37 +23,38 @@ enum AccountOrigin {
 
 /// A person who can sign in. Model and field names follow better-auth.
 model User {
-  id              String           @id
-  name            String
-  email           String           @unique
-  emailVerified   Boolean          @default(false)
-  image           String?
-  role            Role             @default(READER)
-  origin          AccountOrigin
-  disabledAt      DateTime?        @db.Timestamptz(3)
+  id                String           @id
+  name              String
+  email             String           @unique
+  emailVerified     Boolean          @default(false)
+  image             String?
+  role              Role             @default(READER)
+  origin            AccountOrigin
+  disabledAt        DateTime?        @db.Timestamptz(3)
   /// Creation or last reactivation: inactivity never counts from before.
-  activeSince     DateTime         @default(now()) @db.Timestamptz(3)
-  lastLoginAt     DateTime?        @db.Timestamptz(3)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
-  sessions        Session[]
-  accounts        Account[]
-  apiTokens       ApiToken[]
+  activeSince       DateTime         @default(now()) @db.Timestamptz(3)
+  lastLoginAt       DateTime?        @db.Timestamptz(3)
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @db.Timestamptz(3)
+  sessions          Session[]
+  accounts          Account[]
+  apiTokens         ApiToken[]
   /// Who the account is, set by an administrator: it hands over the rights of the mandates.
-  guardianId      String?          @unique
-  guardian        Guardian?        @relation(fields: [guardianId], references: [id], onDelete: SetNull)
-  uploads         Media[]
-  paymentsMarked  Membership[]
-  changesDecided  ProposedChange[]
-  pagesCreated    Page[]           @relation("pageCreatedBy")
-  pagesChanged    Page[]           @relation("pageUpdatedBy")
-  actionsCreated  ContentAction[]  @relation("actionCreatedBy")
-  actionsChanged  ContentAction[]  @relation("actionUpdatedBy")
-  newsCreated     News[]           @relation("newsCreatedBy")
-  newsChanged     News[]           @relation("newsUpdatedBy")
-  eventsCreated   Event[]          @relation("eventCreatedBy")
-  eventsChanged   Event[]          @relation("eventUpdatedBy")
-  messagesHandled ContactMessage[]
+  guardianId        String?          @unique
+  guardian          Guardian?        @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  uploads           Media[]
+  paymentsMarked    Membership[]
+  changesDecided    ProposedChange[]
+  duplicatesDecided DuplicateGroup[]
+  pagesCreated      Page[]           @relation("pageCreatedBy")
+  pagesChanged      Page[]           @relation("pageUpdatedBy")
+  actionsCreated    ContentAction[]  @relation("actionCreatedBy")
+  actionsChanged    ContentAction[]  @relation("actionUpdatedBy")
+  newsCreated       News[]           @relation("newsCreatedBy")
+  newsChanged       News[]           @relation("newsUpdatedBy")
+  eventsCreated     Event[]          @relation("eventCreatedBy")
+  eventsChanged     Event[]          @relation("eventUpdatedBy")
+  messagesHandled   ContactMessage[]
 
   @@map("user")
 }
@@ -823,4 +824,47 @@ model JobRun {
   @@index([job, period])
   @@index([job, startedAt])
   @@map("job_run")
+}
+
+enum DuplicateStrength {
+  /// Linked by an address or a phone.
+  STRONG
+  /// Linked by the same first and last name only.
+  NAME_ONLY
+}
+
+enum DuplicateState {
+  PENDING
+  MERGED
+  /// Judged to be different people: never proposed again together.
+  DISMISSED
+  /// A merge that could not be made: the reason is in `result`.
+  FAILED
+}
+
+/// Records that probably name the same person, found by the rules of workflow 3.
+model DuplicateGroup {
+  id                   String            @id @default(uuid())
+  /// The records' identifiers, sorted and joined: a group found again is not created twice.
+  key                  String            @unique
+  guardianIds          String[]
+  strength             DuplicateStrength
+  /// EMAIL, PHONE, NAME.
+  criteria             String[]
+  /// Whether its records belong to more than one family.
+  isAcrossFamilies     Boolean
+  /// More than one first name: a record without one may link two people.
+  hasSeveralFirstNames Boolean
+  /// The record to keep, by the order of rule 15; the person deciding may pick another.
+  proposedKeepId       String?
+  state                DuplicateState    @default(PENDING)
+  detectedAt           DateTime          @default(now()) @db.Timestamptz(3)
+  decidedAt            DateTime?         @db.Timestamptz(3)
+  decidedById          String?
+  decidedBy            User?             @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  /// Identifiers only: what was kept and removed, or why it was not merged.
+  result               String?
+
+  @@index([state, detectedAt])
+  @@map("duplicate_group")
 }

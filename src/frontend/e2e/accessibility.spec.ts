@@ -97,6 +97,8 @@ const ADMIN_PAGES = [
   '/admin/helloasso/demo-notification-erreur',
   '/admin/helloasso/demo-notification-traitee?fait=notification-rejouee',
   '/admin/modifications',
+  '/admin/doublons',
+  '/admin/doublons?vue=fusionnes',
   '/admin/modifications?vue=acceptees',
   '/admin/reglages',
   '/admin/reglages?fait=reglages-modifies',
@@ -162,6 +164,14 @@ test.describe('administration', () => {
       await expectAccessible(page);
     });
   }
+
+  test('a group of duplicates, its records side by side', async ({ page }) => {
+    // The demonstration's groups wait for a decision: the backend looks for them as it starts.
+    await page.goto('/admin/doublons');
+    await page.getByRole('list', { name: 'Doublons : à valider' }).getByRole('link').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Doublon');
+    await expectAccessible(page);
+  });
 
   test('an account, its confirmation steps and a refused form', async ({ page, newAccount }) => {
     const address = await newAccount('EDITOR');

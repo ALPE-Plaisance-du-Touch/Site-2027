@@ -12,6 +12,7 @@ import { loggerOptions, type LogStream } from './logging.js';
 import { createBackground, type Background } from './helloasso/queue.js';
 import { reconciliationJob } from './helloasso/reconciliation.js';
 import type { Job } from './jobs/jobs.js';
+import { duplicatesJob } from './management/merge.js';
 import { retentionJob } from './retention/retention.js';
 import { createSmtpMailer, type Mailer } from './mail/mailer.js';
 import { collectCatalog } from './mcp/catalog.js';
@@ -23,6 +24,7 @@ import { contactMessageRoutes, contactRoutes } from './routes/contact.js';
 import { familyRoutes } from './routes/families.js';
 import { membershipRoutes } from './routes/memberships.js';
 import { proposedChangeRoutes } from './routes/proposed-changes.js';
+import { duplicateRoutes } from './routes/duplicates.js';
 import { helloAssoRoutes } from './routes/helloasso.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
@@ -84,7 +86,7 @@ export async function buildApp(
   );
   app.decorate('background', background);
   const helloAsso = { db, mailer, log: app.log, siteUrl: config.PUBLIC_SITE_URL };
-  app.decorate('jobs', [retentionJob(db), reconciliationJob(helloAsso, config)]);
+  app.decorate('jobs', [retentionJob(db), reconciliationJob(helloAsso, config), duplicatesJob(helloAsso)]);
   app.decorate('auth', createAuth({ config, db, mailer, log: app.log }));
   app.addHook('onClose', async () => {
     await background.idle();
@@ -163,6 +165,7 @@ export async function buildApp(
   await app.register(familyRoutes, { prefix: '/api/families' });
   await app.register(membershipRoutes, { prefix: '/api/memberships', config, mailer });
   await app.register(proposedChangeRoutes, { prefix: '/api/proposed-changes' });
+  await app.register(duplicateRoutes, { prefix: '/api/duplicates', config, mailer });
   await app.register(helloAssoRoutes, { prefix: '/api/helloasso', config, mailer, background });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
   await app.register(mediaRoutes, { prefix: '/api/media' });

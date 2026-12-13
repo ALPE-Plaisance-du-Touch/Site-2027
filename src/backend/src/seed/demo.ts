@@ -849,6 +849,25 @@ export async function seedDemoFamilies(db: Database, config: AppConfig, now = ne
       select: { id: true },
     });
     await recordCreations(audit, 'PROPOSED_CHANGE', 'Modification proposée de démonstration créée', proposals);
+
+    // Probable duplicates, each waiting for a person to decide, and a couple that is not one.
+    const people = await tx.guardian.createManyAndReturn({
+      data: [
+        // One address, two first names through a record without one: strong, to decide.
+        { id: 'demo-doublon-maxime', firstName: 'Maxime', lastName: 'Petit', email: 'maxime.petit@example.org' },
+        { id: 'demo-doublon-sans-prenom', firstName: '', lastName: 'Petit', email: 'maxime.petit@example.org', phone: '+33600000020' },
+        { id: 'demo-doublon-max', firstName: 'Max', lastName: 'Petit', phone: '+33600000020' },
+        // The same name only.
+        { id: 'demo-doublon-charlie-1', firstName: 'Charlie', lastName: 'Fontaine' },
+        { id: 'demo-doublon-charlie-2', firstName: 'Charlie', lastName: 'Fontaine', email: 'charlie.fontaine@example.org' },
+        // A couple on one address: never a duplicate.
+        { id: 'demo-couple-alix', firstName: 'Alix', lastName: 'Garnier', email: 'famille.garnier@example.org' },
+        { id: 'demo-couple-eden', firstName: 'Eden', lastName: 'Garnier', email: 'famille.garnier@example.org' },
+      ],
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    await recordCreations(audit, 'GUARDIAN', 'Personne de démonstration créée', people);
     // The archived notifications are their own trace.
     audit.nothingToRecord();
     return count;

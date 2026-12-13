@@ -450,3 +450,38 @@ export interface Reconciliations {
     differences: { kind: 'MISSING' | 'STATUS'; ref: string; membershipId: string | null }[];
   }[];
 }
+
+export interface DuplicateGroup {
+  id: string;
+  strength: 'STRONG' | 'NAME_ONLY';
+  criteria: ('EMAIL' | 'PHONE' | 'NAME')[];
+  isAcrossFamilies: boolean;
+  /** A record without a first name may link two people. */
+  hasSeveralFirstNames: boolean;
+  proposedKeepId: string | null;
+  state: 'PENDING' | 'MERGED' | 'DISMISSED' | 'FAILED';
+  detectedAt: string;
+  decidedAt: string | null;
+  decidedBy: { id: string; name: string } | null;
+  /** Identifiers only: what was kept and removed, or why it was not merged. */
+  result: string | null;
+  guardianIds: string[];
+}
+
+export interface DuplicateRecord {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  occupation: string | null;
+  createdAt: string;
+  isLinkedToAccount: boolean;
+  mandates: number;
+  family: { id: string; name: string; memberships: number } | null;
+}
+
+export interface DuplicateGroupDetail extends DuplicateGroup {
+  /** Those that still exist. */
+  records: DuplicateRecord[];
+}
