@@ -10,6 +10,9 @@ import type { AppConfig } from './config.js';
 import { createDatabase } from './db.js';
 import { loggerOptions, type LogStream } from './logging.js';
 import { createBackground, type Background } from './helloasso/queue.js';
+import { reconciliationJob } from './helloasso/reconciliation.js';
+import type { Job } from './jobs/jobs.js';
+import { retentionJob } from './retention/retention.js';
 import { createSmtpMailer, type Mailer } from './mail/mailer.js';
 import { collectCatalog } from './mcp/catalog.js';
 import { accountRoutes } from './routes/accounts.js';
@@ -48,6 +51,8 @@ declare module 'fastify' {
     auth: Auth;
     /** Work that goes on after its answer: wait for it with `idle()`. */
     background: Background;
+    /** The scheduled jobs, started by the entry point only: tests run them by hand. */
+    jobs: Job[];
   }
 }
 
@@ -78,6 +83,8 @@ export async function buildApp(
     app.log.error({ errorName: error instanceof Error ? error.name : 'unknown' }, 'Background work failed'),
   );
   app.decorate('background', background);
+  const helloAsso = { db, mailer, log: app.log, siteUrl: config.PUBLIC_SITE_URL };
+  app.decorate('jobs', [retentionJob(db), reconciliationJob(helloAsso, config)]);
   app.decorate('auth', createAuth({ config, db, mailer, log: app.log }));
   app.addHook('onClose', async () => {
     await background.idle();

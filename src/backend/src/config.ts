@@ -28,6 +28,13 @@ const variables = z.object({
   MAIL_FROM: z.string(),
   FIRST_ADMIN_EMAIL: z.email().optional(),
   DEMO_DATA: z.stringbool().default(false),
+  // The weekly reconciliation with HelloAsso: off until both are set.
+  HELLOASSO_CLIENT_ID: z.string().optional(),
+  HELLOASSO_CLIENT_SECRET: z.string().optional(),
+  HELLOASSO_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .default('https://api.helloasso.com')
+    .transform((url) => url.replace(/\/+$/, '')),
   APP_COMMIT: z.string().optional(),
 });
 
@@ -35,6 +42,7 @@ const variables = z.object({
 const PAIRS = [
   ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
   ['SMTP_USER', 'SMTP_PASSWORD'],
+  ['HELLOASSO_CLIENT_ID', 'HELLOASSO_CLIENT_SECRET'],
 ] as const;
 
 const configSchema = variables.superRefine((config, context) => {

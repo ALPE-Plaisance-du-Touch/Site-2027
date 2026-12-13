@@ -436,3 +436,17 @@ export interface ProposedChange {
     family: { id: string; name: string } | null;
   };
 }
+
+export interface Reconciliations {
+  /** False while the API credentials are not set: the reconciliation is skipped. */
+  isConfigured: boolean;
+  runs: {
+    id: string;
+    startedAt: string;
+    endedAt: string | null;
+    status: 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED';
+    message: string | null;
+    ordersCompared: number;
+    differences: { kind: 'MISSING' | 'STATUS'; ref: string; membershipId: string | null }[];
+  }[];
+}

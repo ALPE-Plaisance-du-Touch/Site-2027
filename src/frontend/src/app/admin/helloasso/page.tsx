@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { PageHeader } from '@/components/admin/PageHeader';
+import { Panel } from '@/components/admin/Panel';
 import { Pagination } from '@/components/admin/Pagination';
 import { Tabs } from '@/components/admin/Tabs';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { hasRole } from '@/lib/access';
-import type { HelloAssoNotification, Page } from '@/lib/api-types';
+import type { HelloAssoNotification, Page, Reconciliations } from '@/lib/api-types';
 import { formatMoment } from '@/lib/dates';
-import { NOTIFICATION_RESULTS, labelOf } from '@/lib/labels';
+import { NOTIFICATION_RESULTS, RUN_STATUSES, labelOf } from '@/lib/labels';
 import { pageParam, textParam, withQuery } from '@/lib/query';
 import { readAsAccount, requireAccess } from '@/lib/session';
 import { replayNotification } from './actions';
@@ -63,15 +64,62 @@ const COLUMNS: Column<HelloAssoNotification>[] = [
   },
 ];
 
+const RUN_TONES = { RUNNING: 'info', SUCCEEDED: 'success', FAILED: 'danger', SKIPPED: 'neutral' } as const;
+
+/** The weekly comparison with the HelloAsso API: whether it is set, and its last runs. */
+function ReconciliationPanel({ reconciliations: { isConfigured, runs } }: { reconciliations: Reconciliations }) {
+  return (
+    <Panel title="Derniers rapprochements">
+      <p className="m-0">
+        {isConfigured
+          ? 'Chaque lundi, le site compare les commandes de la campagne, lues chez HelloAsso, à ce qu’il a enregistré, et rattrape les écarts.'
+          : 'Le rapprochement n’est pas réglé : les identifiants de l’API HelloAsso ne sont pas donnés au site. Les notifications restent la seule source des adhésions en ligne.'}
+      </p>
+      {runs.length > 0 ? (
+        <ul className="m-0 flex list-none flex-col gap-4 p-0">
+          {runs.map(({ id, startedAt, status, message, differences }) => (
+            <li key={id} className="flex flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-bold">{formatMoment(startedAt)}</span>
+                <Badge tone={RUN_TONES[status]}>{labelOf(RUN_STATUSES, status)}</Badge>
+              </span>
+              {message ? <span>{message}</span> : null}
+              {differences.length > 0 ? (
+                <ul className="m-0 flex flex-col gap-1 pl-5">
+                  {differences.map(({ kind, ref, membershipId }) => (
+                    <li key={`${kind}-${ref}`}>
+                      {kind === 'MISSING' ? 'Commande absente, enregistrée' : 'Statut corrigé'} :{' '}
+                      {membershipId ? (
+                        <Link href={`/admin/adhesions/${encodeURIComponent(membershipId)}`} className="underline">
+                          article {ref}
+                        </Link>
+                      ) : (
+                        `article ${ref}`
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0">Aucun rapprochement pour l’instant.</p>
+      )}
+    </Panel>
+  );
+}
+
 export default async function NotificationsPage({ searchParams }: PageProps<'/admin/helloasso'>) {
   const account = await requireAccess(MANAGERS);
   const params = await searchParams;
   const view = VIEWS.has(textParam(params, 'vue')) ? textParam(params, 'vue') : 'toutes';
-  const [list, errors] = await Promise.all([
+  const [list, errors, reconciliations] = await Promise.all([
     readAsAccount<Page<HelloAssoNotification>>(
       withQuery('/api/helloasso/notifications', { result: VIEWS.get(view)?.result ?? '', page: pageParam(params), pageSize: 20 }),
     ),
     readAsAccount<Page<HelloAssoNotification>>('/api/helloasso/notifications?result=ERROR&pageSize=1'),
+    readAsAccount<Reconciliations>('/api/helloasso/reconciliations'),
   ]);
 
   return (
@@ -108,6 +156,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<'/ad
         empty="Aucune notification dans cette vue."
       />
       <Pagination list={list} path={PATH} filters={{ vue: view === 'toutes' ? '' : view }} unit="Notifications" />
+      <ReconciliationPanel reconciliations={reconciliations} />
     </>
   );
 }
