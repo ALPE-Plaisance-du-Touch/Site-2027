@@ -50,13 +50,14 @@ test.describe('elections', () => {
         await add.getByLabel('Nom', { exact: true }).fill(lastName);
         await add.getByLabel('Rôle').selectOption({ label: 'Tête de liste' });
         await add.getByRole('button', { name: 'Ajouter le candidat' }).click();
-        await expect(notice(page)).toContainText('Candidat ajouté');
+        // The candidate itself, not the notice: the second one would find the first's in the address.
+        await expect(page.getByRole('heading', { name: new RegExp(`^1\. Camille ${lastName}`) })).toBeVisible();
 
         const second = page.getByRole('heading', { name: 'Ajouter un candidat' }).locator('xpath=following-sibling::form[1]');
         await second.getByLabel('Prénom').fill('Lou');
         await second.getByLabel('Nom', { exact: true }).fill(lastName);
         await second.getByRole('button', { name: 'Ajouter le candidat' }).click();
-        await expect(notice(page)).toContainText('Candidat ajouté');
+        await expect(page.getByRole('heading', { name: new RegExp(`^2\. Lou ${lastName}`) })).toBeVisible();
 
         await page.getByLabel('Ce que montre la page de l’établissement').selectOption({ label: 'La tête de liste' });
         await page.getByLabel('Format des noms').selectOption({ label: 'Prénom et initiale : Camille M.' });
