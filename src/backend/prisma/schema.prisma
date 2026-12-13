@@ -796,3 +796,31 @@ model ProposedChange {
   @@index([guardianId])
   @@map("proposed_change")
 }
+
+enum JobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  /// Nothing to do for this period: a job not set up, for instance.
+  SKIPPED
+}
+
+/// One run of a scheduled job. A period has one finished run at most: restarts neither skip nor repeat it.
+model JobRun {
+  id        String       @id @default(uuid())
+  /// « retention », « helloasso-reconciliation ».
+  job       String
+  /// The period it is for: a day in Paris, or the Monday of a week.
+  period    String
+  status    JobRunStatus @default(RUNNING)
+  startedAt DateTime     @default(now()) @db.Timestamptz(3)
+  endedAt   DateTime?    @db.Timestamptz(3)
+  /// Counts and identifiers only: never a name, an address or a secret.
+  summary   Json?
+  /// Ours, in French, for the back-office.
+  message   String?
+
+  @@index([job, period])
+  @@index([job, startedAt])
+  @@map("job_run")
+}

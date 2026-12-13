@@ -5,6 +5,7 @@ import { ApiError } from '../errors.js';
 import type { NotificationResult, Prisma } from '../generated/prisma/client.js';
 import { archiveNotification, processNotification, type HelloAssoServices } from '../helloasso/notifications.js';
 import type { Background } from '../helloasso/queue.js';
+import { RECONCILIATION, helloAssoCredentials, type Difference } from '../helloasso/reconciliation.js';
 import { isRightSecret, notificationUrl, renewSecret, secretCreatedAt } from '../helloasso/secret.js';
 import type { Mailer } from '../mail/mailer.js';
 import { FAMILY_MANAGERS } from '../management/families.js';
@@ -16,6 +17,7 @@ const WRITE = { access: FAMILY_MANAGERS, scope: 'management:write' } as const;
 
 const MAX_ID_LENGTH = 64;
 const RESULTS = ['RECEIVED', 'PROCESSED', 'IGNORED', 'ERROR'] as const;
+const RUNS_SHOWN = 5;
 // HelloAsso sends a few notifications per order; a guess at the secret is slowed down as well.
 const WEBHOOK_LIMIT = { max: 120, timeWindow: '1 minute' };
 
@@ -164,6 +166,57 @@ export async function helloAssoRoutes(
       await readDetail(request.params.id);
       await processNotification(services(request.log), request.params.id);
       return readDetail(request.params.id);
+    },
+  );
+
+  app.get(
+    '/reconciliations',
+    {
+      config: READ,
+      schema: {
+        summary: 'The last weekly reconciliations with the HelloAsso API',
+        description: '`isConfigured` is false while the API credentials are not set: the reconciliation is then skipped.',
+        tags: ['helloasso'],
+        response: {
+          200: objectOf({
+            isConfigured: { type: 'boolean' },
+            runs: {
+              type: 'array',
+              items: objectOf({
+                id: { type: 'string' },
+                startedAt: { type: 'string', format: 'date-time' },
+                endedAt: { type: ['string', 'null'], format: 'date-time' },
+                status: { type: 'string', enum: ['RUNNING', 'SUCCEEDED', 'FAILED', 'SKIPPED'] },
+                message: { type: ['string', 'null'] },
+                ordersCompared: { type: 'integer' },
+                differences: {
+                  type: 'array',
+                  items: objectOf({
+                    kind: { type: 'string', enum: ['MISSING', 'STATUS'] },
+                    ref: { type: 'string' },
+                    membershipId: { type: ['string', 'null'] },
+                  }),
+                },
+              }),
+            },
+          }),
+          ...refusals,
+        },
+      },
+    },
+    async () => {
+      const runs = await app.db.jobRun.findMany({
+        where: { job: RECONCILIATION },
+        orderBy: { startedAt: 'desc' },
+        take: RUNS_SHOWN,
+      });
+      return {
+        isConfigured: helloAssoCredentials(config) !== null,
+        runs: runs.map(({ id, startedAt, endedAt, status, message, summary }) => {
+          const { ordersCompared = 0, differences = [] } = (summary ?? {}) as { ordersCompared?: number; differences?: Difference[] };
+          return { id, startedAt: startedAt.toISOString(), endedAt: endedAt?.toISOString() ?? null, status, message, ordersCompared, differences };
+        }),
+      };
     },
   );
 

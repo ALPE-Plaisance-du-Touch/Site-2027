@@ -23,6 +23,8 @@ Seul le frontend (et Mailpit sur dev-j) rejoint le réseau `coolify`, où se tro
 | `AUTH_SECRET` | Non | `openssl rand -hex 32`. La changer déconnecte tout le monde |
 | `FIRST_ADMIN_EMAIL` | Non | Administrateur créé quand il n'en existe aucun |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Non | Facultatives, les deux ou aucune |
+| `HELLOASSO_CLIENT_ID`, `HELLOASSO_CLIENT_SECRET` | Non | Facultatives, les deux ou aucune : identifiants de l'API HelloAsso, pour le rapprochement hebdomadaire. Sans elles, il est sauté |
+| `HELLOASSO_API_URL` | Non | Facultative : l'API réelle par défaut, `https://api.helloasso-sandbox.com` pour le bac à sable |
 | `LOG_LEVEL` | Non | Facultative, `info` par défaut |
 | `MAILPIT_USER`, `MAILPIT_PASSWORD` | Non | dev-j seulement. Sans espace |
 | `SMTP_HOST`, `MAIL_FROM` | Non | beta et production |
@@ -62,6 +64,17 @@ HelloAsso prévient le site de chaque commande et de chaque paiement à une adre
 3. La remplacer arrête l'ancienne aussitôt : la redonner à HelloAsso dans la foulée.
 
 Chaque environnement a sa propre adresse. Une seule à la fois peut être donnée à HelloAsso : celle de la production, à la mise en ligne. Pour dev-j, les notifications s'essaient en envoyant à l'adresse un corps enregistré (voir `src/backend/src/helloasso/fixtures/`), avec une année scolaire dont la campagne HelloAsso porte le même `formSlug`.
+
+## Tâches planifiées
+
+Le backend lance lui-même ses tâches, toutes les dix minutes, et note chaque exécution dans la table `job_run`. Une tâche s'exécute une fois par période, quels que soient les redémarrages ; une exécution en échec est reprise au passage suivant. Rien à régler dans Coolify.
+
+| Tâche | Période |
+| --- | --- |
+| `retention` : règles de conservation | Chaque jour, heure de Paris |
+| `helloasso-reconciliation` : rapprochement avec l'API HelloAsso | Chaque semaine, à partir du lundi 2 h, heure de Paris. Sautée sans identifiants ou sans organisation HelloAsso dans les réglages |
+
+Le résultat des derniers rapprochements s'affiche dans l'écran « HelloAsso » de l'administration.
 
 ## Contrôles après un déploiement
 

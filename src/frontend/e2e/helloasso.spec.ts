@@ -106,6 +106,16 @@ test.describe('HelloAsso', () => {
   });
 });
 
+test.describe('the reconciliation', () => {
+  test.use({ storageState: SESSIONS.bureau });
+
+  test('says it is not set while the site has no HelloAsso credentials', async ({ page }) => {
+    await page.goto('/admin/helloasso');
+    const panel = page.getByRole('heading', { name: 'Derniers rapprochements' }).locator('xpath=..');
+    await expect(panel.getByText(/^Le rapprochement n’est pas réglé/)).toBeVisible();
+  });
+});
+
 test.describe('the notification address', () => {
   test.use({ storageState: SESSIONS.admin });
 

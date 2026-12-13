@@ -1,7 +1,7 @@
-import type { FastifyInstance } from 'fastify';
 import { isLastActiveAdmin, writeAccounts } from '../accounts/accounts.js';
 import type { Database } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { daily, type Job } from '../jobs/jobs.js';
 import { eraseGuardian, writeMandates } from '../reference/guardians.js';
 import { currentFirstYear } from '../reference/school-years.js';
 
@@ -11,8 +11,6 @@ const YEARS_BEFORE_DISABLING = 2;
 const YEARS_FROM_DISABLING_TO_DELETION = 1;
 const YEARS_KEEPING_DEAD_TOKENS = 1;
 const YEARS_KEEPING_GUARDIANS = 3;
-
-const RUN_EVERY_MS = 24 * 60 * 60 * 1000;
 
 const SYSTEM = { type: 'SYSTEM' } as const;
 
@@ -158,15 +156,13 @@ export async function applyRetention(db: Database, now = new Date()): Promise<Re
   return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians };
 }
 
-/** Runs now, then every day until the application closes. A failure waits for the next run. */
-export function scheduleRetention(app: FastifyInstance): void {
-  const run = async () => {
-    try {
-      app.log.info({ retention: await applyRetention(app.db) }, 'Retention periods applied');
-    } catch (error) {
-      app.log.error({ err: error }, 'Retention periods not applied');
-    }
+/** Every day in Paris, through the job runner: a failed day is tried again at the next tick. */
+export function retentionJob(db: Database): Job {
+  return {
+    name: 'retention',
+    periodOf: daily,
+    async run(now) {
+      return { status: 'SUCCEEDED', summary: { ...(await applyRetention(db, now)) } };
+    },
   };
-  void run();
-  setInterval(run, RUN_EVERY_MS).unref();
 }

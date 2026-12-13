@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Scheduled jobs and HelloAsso reconciliation
@@ -69,3 +69,8 @@ status: pending
 | ---- | ------------------- |
 | 1 | A job never runs twice in its period, and a run that failed is retried at the next tick |
 | 2 | Against the fake API, a missing order and a refunded one are fixed, and nothing changes on a second run |
+
+- The runner ticks every ten minutes; a run is claimed under a database lock and recorded in `job_run`. A run left « running » for an hour is taken for dead and run again.
+- A skipped run (no credentials, no organisation, no campaign) counts as done for its week: credentials set mid-week apply from the next Monday.
+- Reconciliation reads the campaigns of the year in progress and of the year families join, and applies an order through the same code as its notification (`applyOrder`). Its differences hold the kind, the HelloAsso item and the membership: no name.
+- The real API's address and shapes are those of the HelloAsso documentation; they were not tried against HelloAsso, whose credentials do not exist yet.

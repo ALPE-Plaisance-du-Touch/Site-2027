@@ -105,6 +105,23 @@ export async function processNotification(services: HelloAssoServices, id: strin
   return done.result;
 }
 
+/**
+ * An order read from the HelloAsso API, applied by the same rules as its notification: what it
+ * changes is the same, and applying it again changes nothing.
+ */
+export async function applyOrder(services: HelloAssoServices, year: SchoolYear, order: unknown): Promise<string[]> {
+  const done = await writeFamilies(services.db, SYSTEM, async (tx, audit) => {
+    const result = await handleOrder(tx, audit, year, { eventType: 'Order', data: order });
+    // Each change made has its own line; an order already known makes none.
+    audit.nothingToRecord();
+    return result;
+  });
+  for (const { familyId, schoolYearId } of done.touched) {
+    await notifyDouble(services, familyId, schoolYearId);
+  }
+  return done.membershipIds;
+}
+
 async function mailError({ db, mailer, log, siteUrl }: HelloAssoServices, id: string): Promise<void> {
   const admins = await db.user.findMany({ where: { role: 'ADMIN', disabledAt: null }, select: { email: true } });
   if (admins.length === 0) return;

@@ -376,6 +376,8 @@ Le contrôle hebdomadaire des commandes de la campagne par l'API HelloAsso.
 - date d'exécution, nombre de commandes comparées
 - écarts trouvés et corrigés : commande absente, statut différent
 
+**En place** depuis le lot 5 : chaque semaine, à partir du lundi 2 h à Paris, le site lit les commandes des campagnes de l'année en cours et de l'année d'adhésion par l'API HelloAsso (identifiants en variables d'environnement, organisation dans les réglages). Une commande absente ou d'un autre statut est appliquée par les règles des notifications ; un second passage ne trouve plus rien. L'exécution garde le nombre de commandes comparées et, pour chaque écart, son type, l'identifiant HelloAsso et l'adhésion : aucun nom ni adresse. Sans identifiants, le rapprochement est sauté et l'écran « HelloAsso » le dit.
+
 ### Doublon
 
 Un groupe de fiches qui désignent probablement la même personne.

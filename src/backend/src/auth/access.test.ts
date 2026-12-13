@@ -112,6 +112,7 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/proposed-changes/unknown/accept', {}, bureauAndTokens(404)],
   ['POST /api/proposed-changes/unknown/refuse', {}, bureauAndTokens(404)],
   ['GET /api/helloasso/notifications', {}, bureauAndTokens(200)],
+  ['GET /api/helloasso/reconciliations', {}, bureauAndTokens(200)],
   ['GET /api/helloasso/notifications/unknown', {}, bureauAndTokens(404)],
   ['POST /api/helloasso/notifications/unknown/replay', {}, bureauAndTokens(404)],
   // The notification address: administrators only, never a program.

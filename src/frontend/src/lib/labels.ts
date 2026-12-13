@@ -125,6 +125,13 @@ export const NOTIFICATION_RESULTS = new Map([
   ['ERROR', 'En erreur'],
 ]);
 
+export const RUN_STATUSES = new Map([
+  ['RUNNING', 'En cours'],
+  ['SUCCEEDED', 'Fait'],
+  ['FAILED', 'En échec'],
+  ['SKIPPED', 'Sauté'],
+]);
+
 export const CHANGE_STATES = new Map([
   ['PENDING', 'À traiter'],
   ['ACCEPTED', 'Acceptée'],
