@@ -5,10 +5,13 @@ import { writeWithAudit, type AuditEntry, type AuditRecorder } from '../audit/au
 import { loadConfig, type AppConfig } from '../config.js';
 import type { Database } from '../db.js';
 import type {
+  CareersForumStatus,
   GoverningBody,
+  GuardianRank,
   MandateFunction,
   Prisma,
   Role,
+  SchoolLevel,
   SchoolType,
 } from '../generated/prisma/client.js';
 import { createAction, publishAction, type NewAction } from '../content/actions.js';
@@ -647,6 +650,101 @@ export async function seedDemoReference(
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+interface DemoParent {
+  /** A person of the team already, or a new one. */
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  occupation?: string;
+  careersForum?: CareersForumStatus;
+}
+
+/** Invented families: phones in the 06 00 range nobody is given, addresses at example.org. */
+const DEMO_FAMILIES: {
+  id: string;
+  name: string;
+  notes?: string;
+  parents: DemoParent[];
+  children: { school?: string; otherSchool?: string; level?: SchoolLevel }[];
+}[] = [
+  {
+    id: 'demo-famille-demo',
+    name: 'Démo',
+    parents: [
+      { id: 'demo-dominique' },
+      { id: 'demo-alex', firstName: 'Alex', lastName: 'Démo', email: 'alex.demo@example.org', phone: '+33600000001', occupation: 'Infirmier', careersForum: 'TO_CONTACT' },
+    ],
+    children: [
+      { school: 'alphonse-daudet', level: 'CE2' },
+      { school: 'jules-verne', level: 'CINQUIEME' },
+    ],
+  },
+  {
+    id: 'demo-famille-bernard',
+    name: 'Bernard',
+    notes: 'Note interne de démonstration.',
+    parents: [
+      { id: 'demo-sam', firstName: 'Sam', lastName: 'Bernard', email: 'sam.bernard@example.org', phone: '+33600000002', occupation: 'Architecte', careersForum: 'SPEAKS' },
+      { id: 'demo-lou', firstName: 'Lou', lastName: 'Bernard', phone: '+33600000003' },
+    ],
+    children: [{ school: 'la-riviere', level: 'GS' }],
+  },
+  {
+    id: 'demo-famille-noa',
+    name: 'Démo',
+    parents: [{ id: 'demo-noa' }],
+    children: [{ otherSchool: 'École Saint-Exupéry (Toulouse)', level: 'CM2' }],
+  },
+  {
+    id: 'demo-famille-roux',
+    name: 'Roux',
+    parents: [{ id: 'demo-jo', firstName: 'Jo', lastName: 'Roux', email: 'jo.roux@example.org', phone: '+33600000004' }],
+    children: [
+      { school: 'trois-pommes', level: 'PS' },
+      { school: 'marcel-pagnol', level: 'CM1' },
+      { school: 'dissard-francoise', level: 'TERMINALE' },
+    ],
+  },
+];
+
+const RANKS: GuardianRank[] = ['FIRST', 'SECOND'];
+
+/** Families with their parents and children, where they do not exist yet. After the reference. */
+export async function seedDemoFamilies(db: Database, config: AppConfig): Promise<number> {
+  refuseUnlessAsked(config);
+  return writeMandates(db, SYSTEM, async (tx, audit) => {
+    const schools = new Map((await tx.school.findMany({ select: { id: true, slug: true } })).map(({ id, slug }) => [slug, id]));
+    let count = 0;
+    for (const family of DEMO_FAMILIES) {
+      if (await tx.family.findUnique({ where: { id: family.id } })) continue;
+      await tx.family.create({ data: { id: family.id, name: family.name, notes: family.notes ?? null } });
+      for (const [index, { id, firstName, lastName, ...details }] of family.parents.entries()) {
+        const place = { familyId: family.id, rank: RANKS[index] ?? 'FIRST' };
+        if (firstName && lastName) {
+          await tx.guardian.create({ data: { id, firstName, lastName, ...details, ...place } });
+        } else {
+          await tx.guardian.update({ where: { id }, data: place });
+        }
+      }
+      await tx.child.createMany({
+        data: family.children.map(({ school, otherSchool, level }, index) => ({
+          familyId: family.id,
+          rank: index + 1,
+          schoolId: school ? (schools.get(school) ?? null) : null,
+          otherSchool: otherSchool ?? null,
+          level: level ?? null,
+        })),
+      });
+      await audit.record({ action: 'CREATE', objectType: 'FAMILY', objectId: family.id, summary: 'Famille de démonstration créée' });
+      count += 1;
+    }
+    if (count === 0) audit.nothingToRecord();
+    return count;
+  });
+}
+
 /**
  * Sets the settings, the photos of this year's team and a few messages, where nothing is set yet.
  * After the people and the files.
@@ -689,10 +787,11 @@ if (import.meta.main) {
   await runSeed(config, async (db) => {
     // People first: an account is linked to one of them.
     const reference = await seedDemoReference(db, config);
+    const families = await seedDemoFamilies(db, config);
     const accounts = await seedDemoAccounts(db, config);
     const files = await seedDemoMedia(db, config);
     const content = await seedDemoContent(db, config);
     const settings = await seedDemoSettings(db, config);
-    return `Demonstration data created: ${accounts} accounts, ${files} files, ${content} contents, ${reference + settings} other records.`;
+    return `Demonstration data created: ${accounts} accounts, ${families} families, ${files} files, ${content} contents, ${reference + settings} other records.`;
   });
 }

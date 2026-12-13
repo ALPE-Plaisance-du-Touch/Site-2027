@@ -15,6 +15,8 @@ export interface SignedInAccount extends Identity {
   guardianId: string | null;
   /** Holds a mandate of the bureau in force: opens the management screens, whatever the role. */
   isBureauMember: boolean;
+  /** Treasurer or deputy treasurer this year: opens memberships and families. */
+  isTreasurer: boolean;
 }
 
 export interface Account extends Identity {
@@ -288,4 +290,45 @@ export interface ContactMessage extends ContactMessageSummary {
 export interface Inbox extends Page<ContactMessageSummary> {
   /** Whatever the filter. */
   toHandle: number;
+}
+
+export type GuardianRank = 'FIRST' | 'SECOND';
+
+export interface FamilyParent {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  /** Like +33612345678. */
+  phone: string | null;
+  occupation: string | null;
+  careersForum: 'TO_CONTACT' | 'CONTACTED' | 'SPEAKS' | 'DECLINED' | null;
+  channelInvitedAt: string | null;
+  rank: GuardianRank;
+  isLinkedToAccount: boolean;
+}
+
+export interface FamilyChild {
+  id: string;
+  rank: number;
+  school: { id: string; shortName: string; type: string } | null;
+  /** Typed in full: to handle. */
+  otherSchool: string | null;
+  level: string | null;
+}
+
+export interface Family {
+  id: string;
+  name: string;
+  notes: string | null;
+  createdAt: string;
+  guardians: FamilyParent[];
+  children: FamilyChild[];
+}
+
+export interface FamilySummary {
+  id: string;
+  name: string;
+  guardians: { id: string; firstName: string; lastName: string }[];
+  children: number;
 }

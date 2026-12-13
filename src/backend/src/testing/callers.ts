@@ -1,6 +1,6 @@
 import type { FastifyInstance, InjectOptions } from 'fastify';
 import type { Scope } from '../auth/scopes.js';
-import type { Prisma, Role } from '../generated/prisma/client.js';
+import type { GoverningBody, MandateFunction, Prisma, Role } from '../generated/prisma/client.js';
 import { currentFirstYear } from '../reference/school-years.js';
 import { MemoryMailer, SITE_ORIGIN, buildTestApp, resetDatabase } from './test-app.js';
 
@@ -41,12 +41,24 @@ export function insertAccount(
  * A reader whose account is linked to a person of the current bureau. Account, person and mandate
  * share the identifier.
  */
-export async function insertBureauMember(context: TestContext, id: string): Promise<void> {
+export function insertBureauMember(context: TestContext, id: string): Promise<void> {
+  return insertMandateHolder(context, id, { function: 'SECRETARY', body: 'BUREAU' });
+}
+
+/**
+ * A reader whose account is linked to a person holding this mandate, of the current year unless
+ * another is given. Account, person and mandate share the identifier.
+ */
+export async function insertMandateHolder(
+  context: TestContext,
+  id: string,
+  mandate: { function: MandateFunction; body: GoverningBody },
+  firstYear = currentFirstYear(),
+): Promise<void> {
   const { db } = context.app;
-  const firstYear = currentFirstYear();
   const year = await db.schoolYear.upsert({
     where: { firstYear },
-    create: { id: 'current-year', firstYear },
+    create: { id: firstYear === currentFirstYear() ? 'current-year' : `year-${firstYear}`, firstYear },
     update: {},
   });
   await db.guardian.create({
@@ -58,8 +70,7 @@ export async function insertBureauMember(context: TestContext, id: string): Prom
         create: {
           id,
           schoolYearId: year.id,
-          function: 'SECRETARY',
-          body: 'BUREAU',
+          ...mandate,
           position: (await db.mandate.count()) + 1,
         },
       },

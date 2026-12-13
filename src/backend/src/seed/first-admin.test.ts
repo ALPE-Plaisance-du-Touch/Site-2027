@@ -2,7 +2,14 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, resetDatabase, testConfig } from '../testing/test-app.js';
 import { bureauInForce } from '../reference/in-force.js';
-import { seedDemoAccounts, seedDemoContent, seedDemoMedia, seedDemoReference, seedDemoSettings } from './demo.js';
+import {
+  seedDemoAccounts,
+  seedDemoContent,
+  seedDemoFamilies,
+  seedDemoMedia,
+  seedDemoReference,
+  seedDemoSettings,
+} from './demo.js';
 import { ensureFirstAdmin } from './first-admin.js';
 
 describe('seeds', () => {
@@ -122,6 +129,18 @@ describe('seeds', () => {
     ]);
     expect(await app.db.event.count({ where: { endsAt: { lte: now } } })).toBe(2);
     expect(await app.db.news.count({ where: { schools: { some: {} } } })).toBe(3);
+  });
+
+  it('creates the demonstration families once, with members of the team among their parents', async () => {
+    const config = testConfig({ DEMO_DATA: 'true' });
+    await expect(seedDemoFamilies(app.db, testConfig())).rejects.toThrowError('DEMO_DATA');
+    await seedDemoReference(app.db, config);
+
+    expect(await seedDemoFamilies(app.db, config)).toBe(4);
+    expect(await seedDemoFamilies(app.db, config)).toBe(0);
+    expect(await app.db.guardian.count({ where: { id: 'demo-dominique', familyId: 'demo-famille-demo', rank: 'FIRST' } })).toBe(1);
+    expect(await app.db.child.count({ where: { otherSchool: { not: null } } })).toBe(1);
+    expect(await app.db.child.count()).toBe(7);
   });
 
   it('sets the settings, the photos of the team and a few messages once, after the files', async () => {

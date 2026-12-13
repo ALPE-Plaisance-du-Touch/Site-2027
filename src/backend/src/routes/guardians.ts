@@ -49,9 +49,28 @@ const guardianSchema = {
 
 const completeGuardianSchema = {
   ...guardianSchema,
-  required: [...guardianSchema.required, 'isLinkedToAccount', 'mandates'],
+  required: [
+    ...guardianSchema.required,
+    'phone',
+    'occupation',
+    'careersForum',
+    'channelInvitedAt',
+    'family',
+    'isLinkedToAccount',
+    'mandates',
+  ],
   properties: {
     ...guardianProperties,
+    phone: { type: ['string', 'null'], description: 'Like +33612345678' },
+    occupation: { type: ['string', 'null'] },
+    careersForum: { type: ['string', 'null'] },
+    channelInvitedAt: { type: ['string', 'null'], format: 'date-time' },
+    family: {
+      type: ['object', 'null'],
+      required: ['id', 'name', 'rank'],
+      additionalProperties: false,
+      properties: { id: { type: 'string' }, name: { type: 'string' }, rank: { type: ['string', 'null'] } },
+    },
     isLinkedToAccount: {
       type: 'boolean',
       description: 'Only an administrator may then change or delete the person',
@@ -142,6 +161,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
         where: { id: request.params.id },
         include: {
           account: { select: { id: true } },
+          family: { select: { id: true, name: true } },
           mandates: {
             include: WITH_DETAILS,
             orderBy: [{ schoolYear: { firstYear: 'desc' } }, { body: 'asc' }, { position: 'asc' }],
@@ -151,6 +171,11 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
       if (!guardian) throw new ApiError(404, 'not_found', 'Guardian not found');
       return {
         ...present(guardian),
+        phone: guardian.phone,
+        occupation: guardian.occupation,
+        careersForum: guardian.careersForum,
+        channelInvitedAt: guardian.channelInvitedAt?.toISOString() ?? null,
+        family: guardian.family && { ...guardian.family, rank: guardian.rank },
         isLinkedToAccount: guardian.account !== null,
         mandates: guardian.mandates.map(presentMandate),
       };

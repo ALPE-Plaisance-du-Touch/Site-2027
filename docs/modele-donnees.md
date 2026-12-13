@@ -257,6 +257,8 @@ Un foyer, permanent d'une année à l'autre. Il porte ses responsables (parent 1
 
 - nom du foyer, notes internes
 
+**En place** depuis le lot 5 : écran « Familles » de la gestion, ouvert au bureau et à la trésorerie de l'année (mandat de trésorier ou de trésorier adjoint en cours). Une famille se retrouve par son nom, ou le nom, l'adresse ou le téléphone d'un parent, quelle que soit l'écriture du numéro. Supprimer une famille efface ses enfants ; ses parents restent connus, sans famille, avec leurs mandats. Le journal nomme les champs modifiés, jamais leurs valeurs.
+
 **Calculé** : nombre d'adhésions, première et dernière adhésion, qualité d'adhérent, parcours (nouvelle, réadhésion, retour, non réadhérente, ancienne), établissements fréquentés (d'après les enfants), date limite de conservation.
 
 ### Qualité d'adhérent
@@ -282,9 +284,9 @@ Une adhésion reste rattachée à une seule année scolaire : l'adhésion d'ét�
 Un parent ou un contact d'une famille. La fiche existe dès le lot 2, avec prénom, nom et e-mail, pour porter les mandats ; le lot 5 y ajoute la famille et les autres champs.
 
 - prénom, nom, e-mail
-- téléphone, enregistré sous une forme normalisée unique. Aujourd'hui il est stocké tel que saisi et renormalisé à chaque comparaison.
+- téléphone, enregistré sous une forme normalisée unique (`+33612345678`), affiché par paires ; un numéro de moins de 9 chiffres est refusé. Aujourd'hui il est stocké tel que saisi et renormalisé à chaque comparaison.
 - métier et suivi pour le forum des métiers (à contacter, contacté, intervient, ne souhaite pas)
-- famille, et rang dans la famille : parent 1 ou parent 2. Deux responsables au plus par famille pour l'instant.
+- famille, et rang dans la famille : parent 1 ou parent 2. Deux responsables au plus par famille pour l'instant. Quand le parent 1 quitte la famille, le parent 2 prend sa place.
 - date d'invitation au canal des adhérents, tenue par les workflows externes
 
 ### Adhésion
@@ -313,6 +315,8 @@ Rattaché à la famille. Aucune identité.
 - rang : « enfant 1 », « enfant 2 »…
 - établissement, ou **saisie libre** quand l'option « Autre » a été choisie, alors signalée dans le back-office
 - niveau (de la petite section à la terminale), facultatif
+
+Le rang se resserre quand un enfant est retiré : « enfant 3 » devient « enfant 2 ». Un établissement saisi à la main est signalé sur la fiche de la famille jusqu'à ce qu'il soit choisi dans la liste.
 
 Au renouvellement de l'adhésion, le parcours proposera de faire avancer chaque enfant d'un niveau, de changer son établissement, ou de le retirer quand il quitte le lycée.
 
