@@ -1,6 +1,6 @@
 ---
 objective: "The association manages its families, memberships, HelloAsso notifications, duplicates, elections, messaging channels data, attendance and yearly archive in the site, with retention applied by itself, and each family reads and corrects its own record in « Ma famille », so that NocoDB and the n8n membership workflows can be switched off."
-status: in-progress
+status: implemented
 ---
 
 # Plan: Lot 5, management
