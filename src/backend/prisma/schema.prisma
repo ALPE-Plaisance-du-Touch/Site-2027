@@ -192,6 +192,7 @@ model School {
   messages       ContactMessage[]
   children       Child[]
   electoralLists ElectoralList[]
+  communities    Community[]
 
   @@index([attachedToId])
   @@map("school")
@@ -222,6 +223,8 @@ model Guardian {
   account          User?
   proposedChanges  ProposedChange[]
   candidacies      Candidate[]
+  channelRequests  ChannelRequest[]
+  channelGaps      ChannelGap[]
 
   @@unique([familyId, rank])
   @@index([lastName])
@@ -945,4 +948,161 @@ model Candidate {
   @@index([listId, position])
   @@index([guardianId])
   @@map("candidate")
+}
+
+/// A messaging community followed by the external workflows. The site stores, the workflows act.
+model Community {
+  id          String    @id @default(uuid())
+  name        String
+  isActive    Boolean   @default(true)
+  /// The messaging service's identifier: the key the workflows upsert by.
+  whatsappJid String    @unique
+  notes       String?
+  schoolId    String?
+  school      School?   @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  channels    Channel[]
+
+  @@map("community")
+}
+
+/// Who should be in a channel, for the school year in progress.
+enum ChannelPopulation {
+  EVERYONE
+  MEMBERS
+  BOARD
+  BUREAU
+  HEADS_OF_LIST
+}
+
+enum RequestHandling {
+  FREE
+  MANUAL
+  ACCEPT_IF_CONFORM
+  ACCEPT_OR_REFUSE
+}
+
+enum ChannelKind {
+  COMMUNITY
+  ANNOUNCEMENTS
+  CHANNEL
+}
+
+model Channel {
+  id                 String            @id @default(uuid())
+  communityId        String?
+  community          Community?        @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  name               String
+  whatsappJid        String            @unique
+  kind               ChannelKind?
+  population         ChannelPopulation @default(EVERYONE)
+  requestHandling    RequestHandling   @default(MANUAL)
+  /// Included in the report of participants who do not match the population.
+  isMonitored        Boolean           @default(false)
+  approvalRequired   Boolean           @default(false)
+  participants       Int?
+  memberParticipants Int?
+  pendingRequests    Int?
+  lastSyncAt         DateTime?         @db.Timestamptz(3)
+  notes              String?
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+  requests           ChannelRequest[]
+  gaps               ChannelGap[]
+
+  @@map("channel")
+}
+
+enum ChannelRequestState {
+  TO_HANDLE
+  HANDLED
+  WITHDRAWN
+}
+
+enum RequestDecision {
+  ACCEPTED
+  REFUSED
+}
+
+enum RequestDecidedBy {
+  BOT
+  ADMIN
+}
+
+/// A request to join a channel that needs approval. One per channel and requester, updated.
+model ChannelRequest {
+  id               String              @id @default(uuid())
+  channelId        String
+  channel          Channel             @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  /// The requester's identifier at the messaging service.
+  requesterJid     String
+  phone            String?
+  requestedAt      DateTime            @db.Timestamptz(3)
+  state            ChannelRequestState @default(TO_HANDLE)
+  decision         RequestDecision?
+  decidedBy        RequestDecidedBy?
+  decidedAt        DateTime?           @db.Timestamptz(3)
+  isConform        Boolean?
+  reason           String?
+  isAfterRefusal   Boolean             @default(false)
+  previousRequests Int                 @default(0)
+  guardianId       String?
+  guardian         Guardian?           @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([channelId, requesterJid])
+  @@index([guardianId])
+  @@map("channel_request")
+}
+
+enum GapReason {
+  UNKNOWN
+  NOT_MEMBER
+  NO_MANDATE
+  NOT_BUREAU
+  NOT_HEAD_OF_LIST
+}
+
+enum GapState {
+  TO_HANDLE
+  REMINDED
+  TOLERATED
+  REMOVED
+  REGULARISED
+}
+
+/// A participant of a channel who does not match its population. One per channel and participant.
+model ChannelGap {
+  id                     String    @id @default(uuid())
+  /// The channel's identifier and the participant's, joined: the key the workflows upsert by.
+  key                    String    @unique
+  channelId              String
+  channel                Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  participantJid         String
+  phone                  String?
+  whatsappName           String?
+  reason                 GapReason
+  state                  GapState  @default(TO_HANDLE)
+  isChannelAdmin         Boolean   @default(false)
+  isStillPresent         Boolean   @default(true)
+  firstSeenAt            DateTime  @db.Timestamptz(3)
+  lastSeenAt             DateTime  @db.Timestamptz(3)
+  notes                  String?
+  guardianId             String?
+  guardian               Guardian? @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  /// The step of the gap notifications reached, written by the workflow: the site computes none.
+  notifications          Int       @default(0)
+  lastNotifiedAt         DateTime? @db.Timestamptz(3)
+  /// Asked by an administrator: the next manual notification.
+  notifyRequested        Boolean   @default(false)
+  /// The result of the last message and of each removal, as the workflow reported it.
+  lastNotificationResult Json?
+  createdAt              DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([channelId, state])
+  @@index([guardianId])
+  @@map("channel_gap")
 }

@@ -420,6 +420,8 @@ Le site les stocke pour remplacer la base actuelle dans les workflows externes, 
 
 Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les expose est adaptée à ce modèle : elle n'imite pas celle de NocoDB, et les workflows seront ajustés en conséquence.
 
+**En place** depuis le lot 5, sous `/api/channels`, ouverte aux jetons qui portent les portées `channels:read` et `channels:write`, dans les droits d'un admin technique, et sans écran. Communautés, canaux, demandes et écarts s'enregistrent par lots, par leur clé : l'identifiant de la messagerie pour une communauté ou un canal, le canal et le demandeur pour une demande, la clé du canal et du participant pour un écart ; deux envois identiques donnent les mêmes lignes. La population d'un numéro se lit pour l'année en cours : adhérents (famille adhérente, « à renouveler » compris), CA (un mandat, ou la tête d'une liste de l'année), bureau, têtes de liste ; la réponse ne donne que le numéro, la conformité, le motif, l'identifiant, le prénom et le nom de la fiche. Les notifications d'écart sont des données : le workflow écrit l'étape atteinte et le résultat de chaque message et de chaque retrait, le site n'en calcule aucune. Une fusion de doublons déplace demandes et écarts avec le reste. La conservation (12 mois) arrive avec les autres règles.
+
 ## Ce qui disparaît par rapport à l'existant
 
 | Aujourd'hui | Demain |

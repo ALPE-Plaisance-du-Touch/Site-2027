@@ -519,6 +519,23 @@ Le site reprend les règles 1 à 13 du tableau a, dans `src/backend/src/helloass
 - mise à jour des fiches : règle f.3, le journal nommant les champs sans leurs valeurs ; un parent de plus est ajouté tant que la famille en a moins de deux ;
 - établissements : rapprochés par le libellé HelloAsso, le nom court ou le nom complet, sans tenir compte de la casse ni des accents ; une réponse non reconnue devient un enfant à l'établissement « à choisir », visible dans « Adhésions de l'année ».
 
+### Ce que le site offre aux workflows de messagerie depuis le lot 5
+
+Toutes les lectures et écritures du point b, sous `/api/channels`, avec un jeton qui porte `channels:read` et `channels:write` (la description OpenAPI donne chaque route) :
+
+| Besoin du point b | Route |
+| --- | --- |
+| Canaux suivis et leurs réglages | `GET /api/channels`, `PATCH /api/channels/:id` |
+| Conformité d'un numéro pour une population | `POST /api/channels/lookup` (par lot de numéros) |
+| Écarts d'un canal, notifications d'écart | `GET /api/channels/gaps`, `POST /api/channels/gaps/:clé/notification` |
+| Historique des demandes d'une personne | `GET /api/channels/:id/requests?requester=` |
+| Responsables à inviter, date d'invitation | `GET` et `POST /api/channels/invitations` |
+| Année en cours et lien d'adhésion | `GET /api/channels/year` |
+| Compteurs d'un canal | `POST /api/channels/sync` (et `/communities` pour les communautés) |
+| Écarts et demandes par leur clé | `POST /api/channels/gaps`, `POST /api/channels/requests` |
+
+Aucune règle des workflows 5 à 8 n'est reprise : le site ne décide ni d'une acceptation, ni d'une étape de notification, ni d'une exclusion. Les workflows restent à basculer de NocoDB vers cette API.
+
 ### c. Décisions prises le 29 novembre 2026
 
 | Sujet | Décision |
