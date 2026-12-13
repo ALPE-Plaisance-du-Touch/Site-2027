@@ -192,6 +192,8 @@ export const BODIES = new Map([
 export const SCOPES = new Map([
   ['accounts:read', 'Lire les comptes'],
   ['audit:read', 'Lire le journal d’audit'],
+  ['channels:read', 'Lire les canaux de messagerie et leurs populations'],
+  ['channels:write', 'Enregistrer les canaux, écarts, demandes et invitations'],
   ['content:read', 'Lire les contenus du site'],
   ['content:write', 'Modifier les contenus du site'],
   ['management:read', 'Lire les familles et la gestion'],
@@ -225,6 +227,7 @@ export const AUDIT_OBJECTS = new Map([
   ['WEBHOOK_SECRET', 'Adresse de notification HelloAsso'],
   ['DUPLICATE_GROUP', 'Doublons'],
   ['ELECTORAL_LIST', 'Liste électorale'],
+  ['CHANNEL', 'Canaux de messagerie'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],

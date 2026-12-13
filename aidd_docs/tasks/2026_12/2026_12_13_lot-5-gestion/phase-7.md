@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Messaging channels API
@@ -64,3 +64,8 @@ status: pending
 | ---- | ------------------- |
 | 1 | Each request and gap is unique by its key |
 | 2 | Every read and write of synthesis b answers through a token, gap notifications included as stored data, and no route returns more than the phone, the guardian's identifier and name it needs |
+
+- The routes need an administrator's rights as well as the scope: the workflows' token is made by an administrator, and no other account reads these data.
+- Channels and communities are created by the workflows' synchronisation; a channel's population, request handling and monitoring are set through the API, there being no screen.
+- A request is one row per channel and requester, updated, with its count of earlier requests, as in the existing base.
+- The 12-month retention of requests and gaps comes with phase 8.

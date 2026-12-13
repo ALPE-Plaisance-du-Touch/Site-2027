@@ -912,6 +912,17 @@ export async function seedDemoFamilies(db: Database, config: AppConfig, now = ne
       await tx.candidate.create({ data: { listId: 'demo-liste-verne', position: 1, firstName: 'Dominique', lastName: 'Démo', role: 'HEAD_OF_LIST', guardianId: 'demo-dominique' } });
     }
     await recordCreations(audit, 'ELECTORAL_LIST', 'Liste électorale de démonstration créée', lists);
+
+    // A community and its channels, as the workflows would have synchronised them.
+    await tx.community.createMany({ data: [{ id: 'demo-communaute', name: 'ALPE Plaisance', whatsappJid: 'demo-communaute@g.us' }], skipDuplicates: true });
+    await tx.channel.createMany({
+      data: [
+        { id: 'demo-canal-adherents', communityId: 'demo-communaute', name: 'Adhérents', whatsappJid: 'demo-adherents@g.us', kind: 'CHANNEL', population: 'MEMBERS', requestHandling: 'ACCEPT_IF_CONFORM', isMonitored: true, approvalRequired: true },
+        { id: 'demo-canal-bureau', communityId: 'demo-communaute', name: 'Bureau', whatsappJid: 'demo-bureau@g.us', kind: 'CHANNEL', population: 'BUREAU', requestHandling: 'MANUAL', isMonitored: true, approvalRequired: true },
+        { id: 'demo-canal-annonces', communityId: 'demo-communaute', name: 'Annonces', whatsappJid: 'demo-annonces@g.us', kind: 'ANNOUNCEMENTS' },
+      ],
+      skipDuplicates: true,
+    });
     // The archived notifications are their own trace.
     audit.nothingToRecord();
     return count;

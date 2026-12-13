@@ -26,6 +26,7 @@ import { membershipRoutes } from './routes/memberships.js';
 import { proposedChangeRoutes } from './routes/proposed-changes.js';
 import { duplicateRoutes } from './routes/duplicates.js';
 import { electionRoutes } from './routes/elections.js';
+import { channelRoutes } from './routes/channels.js';
 import { helloAssoRoutes } from './routes/helloasso.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
@@ -168,6 +169,7 @@ export async function buildApp(
   await app.register(proposedChangeRoutes, { prefix: '/api/proposed-changes' });
   await app.register(duplicateRoutes, { prefix: '/api/duplicates', config, mailer });
   await app.register(electionRoutes, { prefix: '/api/elections' });
+  await app.register(channelRoutes, { prefix: '/api/channels' });
   await app.register(helloAssoRoutes, { prefix: '/api/helloasso', config, mailer, background });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
   await app.register(mediaRoutes, { prefix: '/api/media' });
