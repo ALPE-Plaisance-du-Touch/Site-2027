@@ -1,13 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DataTable } from '@/components/admin/DataTable';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
-import type { FamilyChild, FamilyParent } from '@/lib/api-types';
+import type { FamilyChild, FamilyMembership, FamilyParent } from '@/lib/api-types';
 import { formatDay } from '@/lib/dates';
-import { GUARDIAN_RANKS, SCHOOL_LEVELS, labelOf } from '@/lib/labels';
+import {
+  FAMILY_PATHS,
+  GUARDIAN_RANKS,
+  MEMBER_QUALITIES,
+  MEMBERSHIP_STATUSES,
+  PAYMENT_MEANS,
+  SCHOOL_LEVELS,
+  labelOf,
+} from '@/lib/labels';
+import { formatEuros } from '@/lib/money';
 import { requireAccount } from '@/lib/session';
+import { STATUS_TONES } from '../../adhesions/read';
 import { addChild, addParent, removeChild, removeParent, updateChild, updateFamily, updateParent } from '../actions';
 import { EMPTY_PARENT } from '../fields';
 import { ChildForm, FamilyForm, ParentForm } from '../FamilyForm';
@@ -128,20 +140,67 @@ export default async function FamilyPage({ params }: Props) {
         />
       </Panel>
 
+      <Panel title="Adhésions">
+        <p className="m-0 flex flex-wrap items-center gap-2">
+          <Badge tone={family.quality === 'MEMBER' ? 'success' : family.quality === 'TO_RENEW' ? 'warning' : 'neutral'}>
+            {labelOf(MEMBER_QUALITIES, family.quality)}
+          </Badge>
+          {family.path ? <span>Parcours : {labelOf(FAMILY_PATHS, family.path).toLowerCase()}.</span> : null}
+        </p>
+        <DataTable<FamilyMembership>
+          caption="Adhésions de la famille"
+          columns={[
+            {
+              header: 'Année',
+              isCompact: true,
+              cell: ({ id: membershipId, firstYear }) => (
+                <Link href={`/admin/adhesions/${encodeURIComponent(membershipId)}`} className="font-bold">
+                  {firstYear}-{firstYear + 1}
+                </Link>
+              ),
+            },
+            { header: 'Date', isCompact: true, cell: ({ joinedAt }) => formatDay(joinedAt) },
+            { header: 'Cotisation', isCompact: true, cell: ({ feeCents }) => formatEuros(feeCents) },
+            { header: 'Mode', cell: ({ paymentMeans }) => labelOf(PAYMENT_MEANS, paymentMeans) },
+            {
+              header: 'Statut',
+              cell: ({ status }) => <Badge tone={STATUS_TONES[status]}>{labelOf(MEMBERSHIP_STATUSES, status)}</Badge>,
+            },
+          ]}
+          rows={family.memberships}
+          rowKey={({ id: membershipId }) => membershipId}
+          empty="Aucune adhésion pour l’instant."
+        />
+        <Link
+          href={`/admin/adhesions/nouvelle?famille=${encodeURIComponent(id)}`}
+          className={`self-start ${buttonClasses({ variant: 'outline', size: 'lg' })}`}
+        >
+          Saisir une adhésion
+        </Link>
+      </Panel>
+
       <Panel title="Foyer">
         <FamilyForm key={key(name, notes)} action={updateFamily.bind(null, id)} initial={{ name, notes: notes ?? '' }} />
       </Panel>
 
       <Panel title="Suppression">
-        <p className="m-0">
-          Supprimer la famille efface ses notes et ses enfants. Ses parents restent connus, avec leurs mandats.
-        </p>
-        <Link
-          href={`${PATH}/${encodeURIComponent(id)}/supprimer`}
-          className={`self-start ${buttonClasses({ variant: 'outline', size: 'lg' })}`}
-        >
-          Supprimer la famille
-        </Link>
+        {family.memberships.length > 0 ? (
+          <p className="m-0">
+            Cette famille a adhéré : elle reste, avec ses adhésions, qui sont les comptes de l’association.
+          </p>
+        ) : (
+          <>
+            <p className="m-0">
+              Supprimer la famille efface ses notes et ses enfants. Ses parents restent connus, avec leurs mandats.
+            </p>
+            <Link
+              href={`${PATH}/${encodeURIComponent(id)}/supprimer`}
+              className={`self-start ${buttonClasses({ variant: 'outline', size: 'lg' })}`}
+            >
+              Supprimer la famille
+            </Link>
+          </>
+        )}
       </Panel>
     </>
   );

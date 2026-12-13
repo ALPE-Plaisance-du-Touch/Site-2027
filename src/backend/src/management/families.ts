@@ -60,17 +60,17 @@ export interface ChildInput {
 
 /**
  * A write on families, one at a time with mandates and guardians: they share people. The right of
- * the author is checked again under the lock.
+ * the author is checked again under the lock; the account acting is a token's owner.
  */
 export function writeFamilies<Result>(
   db: Database,
   author: AuditAuthor,
-  write: (tx: Transaction, audit: AuditRecorder, isAdmin: boolean) => Promise<Result>,
+  write: (tx: Transaction, audit: AuditRecorder, isAdmin: boolean, accountId: string | null) => Promise<Result>,
 ): Promise<Result> {
   return writeWithAudit(db, author, async (tx, audit) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${PEOPLE_LOCK}::bigint)`;
-    const { isAdmin } = await requireStillAllowed(tx, author, FAMILY_MANAGERS);
-    return write(tx, audit, isAdmin);
+    const { isAdmin, accountId } = await requireStillAllowed(tx, author, FAMILY_MANAGERS);
+    return write(tx, audit, isAdmin, accountId);
   });
 }
 
@@ -170,10 +170,16 @@ export function updateFamily(db: Database, author: AuditAuthor, id: string, inpu
   });
 }
 
-/** Its children go with it; its parents stay, without a family, with their mandates. */
+/**
+ * Its children go with it; its parents stay, without a family, with their mandates. A family that
+ * joined is kept: its memberships are the association's accounts.
+ */
 export function deleteFamily(db: Database, author: AuditAuthor, id: string): Promise<void> {
   return writeFamilies(db, author, async (tx, audit) => {
     await findFamily(tx, id);
+    if ((await tx.membership.count({ where: { familyId: id } })) > 0) {
+      throw new ApiError(409, 'has_memberships', 'A family with memberships is kept');
+    }
     await tx.guardian.updateMany({ where: { familyId: id }, data: { familyId: null, rank: null } });
     await tx.family.delete({ where: { id } });
     await audit.record({ action: 'DELETE', objectType: 'FAMILY', objectId: id, summary: 'Famille supprimée' });
@@ -423,6 +429,20 @@ export const FAMILY_DETAIL = {
       otherSchool: true,
       level: true,
       school: { select: { id: true, shortName: true, type: true } },
+    },
+  },
+  memberships: {
+    orderBy: [{ joinedAt: 'desc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      joinedAt: true,
+      status: true,
+      paymentMeans: true,
+      feeCents: true,
+      donationCents: true,
+      paymentReceivedAt: true,
+      origin: true,
+      schoolYear: { select: { firstYear: true } },
     },
   },
 } as const satisfies Prisma.FamilyInclude;

@@ -9,6 +9,9 @@ import type {
   GoverningBody,
   GuardianRank,
   MandateFunction,
+  MembershipOrigin,
+  MembershipStatus,
+  PaymentMeans,
   Prisma,
   Role,
   SchoolLevel,
@@ -23,7 +26,7 @@ import { createPage, publishPage, type NewPage } from '../content/pages.js';
 import { createPlace } from '../content/places.js';
 import { writeMandates } from '../reference/guardians.js';
 import { updateMandate } from '../reference/mandates.js';
-import { currentFirstYear } from '../reference/school-years.js';
+import { currentFirstYear, membershipFirstYear } from '../reference/school-years.js';
 import { updateSettings } from '../settings/settings.js';
 import { runSeed } from './run.js';
 
@@ -661,6 +664,17 @@ interface DemoParent {
   careersForum?: CareersForumStatus;
 }
 
+interface DemoMembership {
+  year: 0 | -1;
+  status: MembershipStatus;
+  paymentMeans: PaymentMeans;
+  origin: MembershipOrigin;
+  /** A cheque or cash already received. */
+  isReceived?: boolean;
+}
+
+const ONLINE = { status: 'VALIDATED', paymentMeans: 'CARD', origin: 'HELLOASSO' } as const;
+
 /** Invented families: phones in the 06 00 range nobody is given, addresses at example.org. */
 const DEMO_FAMILIES: {
   id: string;
@@ -668,6 +682,8 @@ const DEMO_FAMILIES: {
   notes?: string;
   parents: DemoParent[];
   children: { school?: string; otherSchool?: string; level?: SchoolLevel }[];
+  /** By year: 0 is the year families join today, -1 the one before. */
+  memberships: DemoMembership[];
 }[] = [
   {
     id: 'demo-famille-demo',
@@ -680,6 +696,7 @@ const DEMO_FAMILIES: {
       { school: 'alphonse-daudet', level: 'CE2' },
       { school: 'jules-verne', level: 'CINQUIEME' },
     ],
+    memberships: [{ year: -1, ...ONLINE }, { year: 0, ...ONLINE }],
   },
   {
     id: 'demo-famille-bernard',
@@ -690,12 +707,18 @@ const DEMO_FAMILIES: {
       { id: 'demo-lou', firstName: 'Lou', lastName: 'Bernard', phone: '+33600000003' },
     ],
     children: [{ school: 'la-riviere', level: 'GS' }],
+    memberships: [
+      { year: -1, status: 'VALIDATED', paymentMeans: 'CASH', origin: 'MANUAL', isReceived: true },
+      { year: 0, status: 'PENDING', paymentMeans: 'CHEQUE', origin: 'MANUAL' },
+    ],
   },
   {
     id: 'demo-famille-noa',
     name: 'Démo',
     parents: [{ id: 'demo-noa' }],
     children: [{ otherSchool: 'École Saint-Exupéry (Toulouse)', level: 'CM2' }],
+    // A double.
+    memberships: [{ year: 0, ...ONLINE }, { year: 0, ...ONLINE }],
   },
   {
     id: 'demo-famille-roux',
@@ -706,16 +729,25 @@ const DEMO_FAMILIES: {
       { school: 'marcel-pagnol', level: 'CM1' },
       { school: 'dissard-francoise', level: 'TERMINALE' },
     ],
+    memberships: [{ year: -1, ...ONLINE }, { year: 0, ...ONLINE, status: 'REFUNDED' }],
   },
 ];
 
 const RANKS: GuardianRank[] = ['FIRST', 'SECOND'];
 
-/** Families with their parents and children, where they do not exist yet. After the reference. */
-export async function seedDemoFamilies(db: Database, config: AppConfig): Promise<number> {
+/**
+ * Families with their parents, children and memberships, where they do not exist yet. After the
+ * reference.
+ */
+export async function seedDemoFamilies(db: Database, config: AppConfig, now = new Date()): Promise<number> {
   refuseUnlessAsked(config);
+  const joining = membershipFirstYear(now);
   return writeMandates(db, SYSTEM, async (tx, audit) => {
     const schools = new Map((await tx.school.findMany({ select: { id: true, slug: true } })).map(({ id, slug }) => [slug, id]));
+    const years = new Map(
+      (await tx.schoolYear.findMany({ where: { firstYear: { in: [joining - 1, joining] } }, select: { id: true, firstYear: true, feeCents: true } }))
+        .map((year) => [year.firstYear - joining, year]),
+    );
     let count = 0;
     for (const family of DEMO_FAMILIES) {
       if (await tx.family.findUnique({ where: { id: family.id } })) continue;
@@ -740,7 +772,32 @@ export async function seedDemoFamilies(db: Database, config: AppConfig): Promise
       await audit.record({ action: 'CREATE', objectType: 'FAMILY', objectId: family.id, summary: 'Famille de démonstration créée' });
       count += 1;
     }
-    if (count === 0) audit.nothingToRecord();
+    // Apart from the families: they may come from before the memberships existed.
+    const memberships = await tx.membership.createManyAndReturn({
+      data: DEMO_FAMILIES.flatMap((family) =>
+        family.memberships.flatMap(({ year, isReceived, ...membership }, index) => {
+          const schoolYear = years.get(year);
+          if (!schoolYear) return [];
+          const joinedAt = new Date(now.getTime() - (index + 1) * DAY_MS - (year === -1 ? 365 * DAY_MS : 0));
+          return [{
+            ...membership,
+            id: `${family.id}-adhesion-${index + 1}`,
+            familyId: family.id,
+            schoolYearId: schoolYear.id,
+            joinedAt,
+            helloAssoRef: membership.origin === 'HELLOASSO' ? `${family.id}-${index + 1}` : null,
+            feeCents: schoolYear.feeCents ?? FEE_CENTS,
+            paymentReceivedAt: isReceived ? joinedAt : null,
+            // Demonstration data: nobody is mailed about its double.
+            doubleMailedAt: now,
+          }];
+        }),
+      ),
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    await recordCreations(audit, 'MEMBERSHIP', 'Adhésion de démonstration créée', memberships);
+    if (count === 0 && memberships.length === 0) audit.nothingToRecord();
     return count;
   });
 }

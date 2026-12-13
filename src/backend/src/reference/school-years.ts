@@ -24,22 +24,26 @@ export interface YearSettings {
   helloAssoFormSlug?: string | null;
 }
 
-/** First calendar year of the school year in progress: 2026 from September 2026 to August 2027. */
-export function currentFirstYear(now = new Date()): number {
+/** The calendar year and month (1 to 12) in Paris. */
+export function parisMonth(now = new Date()): { year: number; month: number } {
   const parts = PARIS_MONTH.formatToParts(now);
   const read = (type: 'year' | 'month') =>
     Number(parts.find((part) => part.type === type)?.value);
-  return read('month') >= SEPTEMBER ? read('year') : read('year') - 1;
+  return { year: read('year'), month: read('month') };
+}
+
+/** First calendar year of the school year in progress: 2026 from September 2026 to August 2027. */
+export function currentFirstYear(now = new Date()): number {
+  const { year, month } = parisMonth(now);
+  return month >= SEPTEMBER ? year : year - 1;
 }
 
 const JULY = 7;
 
 /** The year a family joins: the one in progress until 30 June, the next one from 1 July, in Paris. */
 export function membershipFirstYear(now = new Date()): number {
-  const parts = PARIS_MONTH.formatToParts(now);
-  const read = (type: 'year' | 'month') =>
-    Number(parts.find((part) => part.type === type)?.value);
-  return read('month') >= JULY ? read('year') : read('year') - 1;
+  const { year, month } = parisMonth(now);
+  return month >= JULY ? year : year - 1;
 }
 
 export function statusOfYear(firstYear: number, now = new Date()): YearStatus {

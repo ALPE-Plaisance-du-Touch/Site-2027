@@ -85,6 +85,39 @@ export const GUARDIAN_RANKS = new Map([
   ['SECOND', 'Parent 2'],
 ]);
 
+export const MEMBERSHIP_STATUSES = new Map([
+  ['VALIDATED', 'Validée'],
+  ['PENDING', 'En attente'],
+  ['REFUNDED', 'Remboursée'],
+  ['CANCELLED', 'Annulée'],
+]);
+
+export const PAYMENT_MEANS = new Map([
+  ['CARD', 'Carte'],
+  ['CHEQUE', 'Chèque'],
+  ['CASH', 'Espèces'],
+]);
+
+export const MEMBERSHIP_ORIGINS = new Map([
+  ['HELLOASSO', 'HelloAsso'],
+  ['WORDPRESS', 'Reprise du site WordPress'],
+  ['MANUAL', 'Saisie manuelle'],
+]);
+
+export const MEMBER_QUALITIES = new Map([
+  ['MEMBER', 'Adhérente'],
+  ['TO_RENEW', 'À renouveler'],
+  ['NON_MEMBER', 'Non adhérente'],
+]);
+
+export const FAMILY_PATHS = new Map([
+  ['NEW', 'Nouvelle'],
+  ['REJOINED', 'Réadhésion'],
+  ['RETURNING', 'Retour'],
+  ['NOT_REJOINED', 'Non réadhérente'],
+  ['FORMER', 'Ancienne'],
+]);
+
 export const BODIES = new Map([
   ['BUREAU', 'Bureau'],
   ['BOARD', 'Conseil d’administration'],
@@ -120,6 +153,7 @@ export const AUDIT_OBJECTS = new Map([
   ['SCHOOL', 'Établissement'],
   ['GUARDIAN', 'Personne'],
   ['FAMILY', 'Famille'],
+  ['MEMBERSHIP', 'Adhésion'],
   ['MANDATE', 'Mandat'],
   ['MEDIA', 'Fichier'],
   ['PAGE', 'Page'],

@@ -58,14 +58,15 @@ export function canAccess(account: SignedInAccount, access: Access): boolean {
 
 /**
  * Checks the author of a write again, inside its transaction and under its lock: they may have
- * lost their right since the request was accepted. Returns whether they are an administrator.
+ * lost their right since the request was accepted. Returns whether they are an administrator, and
+ * the account acting: a token's owner.
  */
 export async function requireStillAllowed(
   tx: Transaction,
   author: AuditAuthor,
   access: Grant | readonly Grant[],
-): Promise<{ isAdmin: boolean }> {
-  if (author.type === 'SYSTEM') return { isAdmin: true };
+): Promise<{ isAdmin: boolean; accountId: string | null }> {
+  if (author.type === 'SYSTEM') return { isAdmin: true, accountId: null };
   // A token acts within the rights of its owner, read again as well.
   const ownerId =
     author.type === 'ACCOUNT'
@@ -75,7 +76,7 @@ export async function requireStillAllowed(
   if (!account || !canAccess(account, access)) {
     throw new ApiError(403, 'forbidden', 'Not allowed for this account');
   }
-  return { isAdmin: canAccess(account, 'ADMIN') };
+  return { isAdmin: canAccess(account, 'ADMIN'), accountId: account.id };
 }
 
 /** A token needs the scope of the route and an owner who may call it: both, never either. */

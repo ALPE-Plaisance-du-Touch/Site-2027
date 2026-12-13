@@ -6,9 +6,19 @@ import { PublicationBadge } from '@/components/admin/PublicationPanel';
 import { screensFor } from '@/components/admin/screens';
 import { buttonClasses } from '@/components/ui/Button';
 import { canOpen, hasRole } from '@/lib/access';
-import type { AgendaEvent, ContentAction, ContentPage, Inbox, News, Page, PublicationStatus } from '@/lib/api-types';
+import type {
+  AgendaEvent,
+  ContentAction,
+  ContentPage,
+  Inbox,
+  MembershipSummary,
+  News,
+  Page,
+  PublicationStatus,
+} from '@/lib/api-types';
 import { currentSchoolYear, formatDay, formatEventDates } from '@/lib/dates';
 import { readAsAccount, requireAccount } from '@/lib/session';
+import { MANAGERS as MEMBERSHIP_MANAGERS, PATH as MEMBERSHIPS, readSummary } from './adhesions/read';
 import { VisibilityBadge } from './agenda/VisibilityBadge';
 import { READERS as MESSAGE_READERS } from './messages/read';
 
@@ -51,6 +61,21 @@ async function readDrafts(): Promise<Draft[]> {
     .slice(0, DRAFTS_SHOWN);
 }
 
+/** What waits for the bureau or the treasury in this year's memberships; later lots add theirs. */
+function managementAlerts({ firstYear, toReceive, doubles, otherSchools }: MembershipSummary) {
+  const tab = (vue: string) => `${MEMBERSHIPS}?annee=${firstYear}&vue=${vue}`;
+  const count = (value: number, one: string, many: string) => `${value} ${value > 1 ? many : one}`;
+  return [
+    { value: toReceive, text: count(toReceive, 'règlement à recevoir', 'règlements à recevoir'), href: tab('a-recevoir') },
+    { value: doubles, text: count(doubles, 'double adhésion à traiter', 'doubles adhésions à traiter'), href: tab('doubles') },
+    {
+      value: otherSchools,
+      text: count(otherSchools, 'famille avec un établissement à choisir', 'familles avec un établissement à choisir'),
+      href: tab('autres-etablissements'),
+    },
+  ].filter(({ value }) => value > 0);
+}
+
 const SECTION = 'flex min-w-0 flex-col gap-4 rounded-lg border border-line-subtle bg-card p-5 shadow-sm md:p-6';
 
 export default async function DashboardPage() {
@@ -61,9 +86,13 @@ export default async function DashboardPage() {
   const [drafts, events] = isEditor
     ? await Promise.all([readDrafts(), readAsAccount<Page<AgendaEvent>>(`/api/events?pageSize=${EVENTS_SHOWN}`)])
     : [[], null];
-  const toHandle = canOpen(account, MESSAGE_READERS)
-    ? (await readAsAccount<Inbox>('/api/contact-messages?pageSize=1')).toHandle
-    : null;
+  const [toHandle, memberships] = await Promise.all([
+    canOpen(account, MESSAGE_READERS)
+      ? readAsAccount<Inbox>('/api/contact-messages?pageSize=1').then(({ toHandle: count }) => count)
+      : null,
+    canOpen(account, MEMBERSHIP_MANAGERS) ? readSummary('') : null,
+  ]);
+  const alerts = memberships ? managementAlerts(memberships) : [];
 
   return (
     <>
@@ -98,6 +127,28 @@ export default async function DashboardPage() {
           <Link href="/admin/messages" className="self-start py-2 font-bold sm:self-center">
             Lire les messages →
           </Link>
+        </section>
+      ) : null}
+      {memberships ? (
+        <section aria-labelledby="management-title" className={SECTION}>
+          <h2 id="management-title" className="text-xl">
+            Adhésions {memberships.firstYear}-{memberships.firstYear + 1}
+          </h2>
+          <p className="m-0">
+            {memberships.validated} {memberships.validated > 1 ? 'adhésions validées' : 'adhésion validée'}.
+            {alerts.length === 0 ? ' Rien à traiter.' : ''}
+          </p>
+          {alerts.length > 0 ? (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {alerts.map(({ text, href }) => (
+                <li key={href}>
+                  <Link href={href} className="font-bold">
+                    {text} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </section>
       ) : null}
       {isEditor && events ? (

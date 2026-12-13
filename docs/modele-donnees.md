@@ -279,6 +279,8 @@ Deux règles de calendrier en découlent :
 
 Une adhésion reste rattachée à une seule année scolaire : l'adhésion d'été n'est pas une adhésion à part, c'est l'adhésion de l'année suivante qui prend effet tout de suite.
 
+**En place** depuis le lot 5, calculée à la lecture à l'heure de Paris, à partir des adhésions validées. La fiche de la famille l'affiche avec son parcours pour l'année des adhésions en cours ; l'écran « Relances » liste les familles adhérentes l'année précédente sans adhésion (même en attente) sur l'année en cours, « à renouveler » jusqu'au 30 septembre, « non réadhérentes » ensuite.
+
 ### Responsable
 
 Un parent ou un contact d'une famille. La fiche existe dès le lot 2, avec prénom, nom et e-mail, pour porter les mandats ; le lot 5 y ajoute la famille et les autres champs.
@@ -305,7 +307,9 @@ Une adhésion d'une famille pour une année scolaire.
 
 L'adhésion ne porte plus d'établissements : ils se lisent sur les enfants de la famille.
 
-**Calculé** : la double adhésion (plus d'une adhésion non annulée pour la même famille et la même année), mise en avant dans le back-office et signalée par e-mail aux administrateurs.
+**Calculé** : la double adhésion (plus d'une adhésion ni annulée ni remboursée pour la même famille et la même année), mise en avant dans le back-office et signalée par e-mail aux administrateurs.
+
+**En place** depuis le lot 5 : écran « Adhésions de l'année » (validées, en attente, règlements à recevoir, doubles, établissements à traiter), saisie manuelle et fiche d'une adhésion, ouverts au bureau et à la trésorerie. Un chèque ou des espèces attendent en « en attente » jusqu'à ce qu'on marque le règlement reçu : l'adhésion est alors validée, avec la date et le compte qui l'a marqué. Une adhésion en attente ne fait pas encore une adhérente. Une double adhésion est signalée une seule fois, par un e-mail aux comptes administrateurs actifs qui ne nomme personne et renvoie à la fiche de la famille. Seule une adhésion saisie à la main se supprime ; les autres s'annulent ou se remboursent. Une famille qui a adhéré ne se supprime plus. Le journal nomme les champs modifiés, jamais leurs valeurs.
 
 ### Enfant
 

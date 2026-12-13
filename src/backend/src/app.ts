@@ -17,6 +17,7 @@ import { auditLogRoutes } from './routes/audit-log.js';
 import { authRoutes } from './routes/auth.js';
 import { contactMessageRoutes, contactRoutes } from './routes/contact.js';
 import { familyRoutes } from './routes/families.js';
+import { membershipRoutes } from './routes/memberships.js';
 import { guardianRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
 import { mandateRoutes } from './routes/mandates.js';
@@ -143,6 +144,7 @@ export async function buildApp(
   await app.register(schoolRoutes, { prefix: '/api/schools' });
   await app.register(guardianRoutes, { prefix: '/api/guardians' });
   await app.register(familyRoutes, { prefix: '/api/families' });
+  await app.register(membershipRoutes, { prefix: '/api/memberships', config, mailer });
   await app.register(mandateRoutes, { prefix: '/api/mandates' });
   await app.register(mediaRoutes, { prefix: '/api/media' });
   await app.register(pageRoutes, { prefix: '/api/pages' });

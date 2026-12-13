@@ -35,6 +35,9 @@ const DONE = new Map([
   ['enfant-ajoute', 'Enfant ajouté'],
   ['enfant-modifie', 'Enfant enregistré'],
   ['enfant-retire', 'Enfant retiré'],
+  ['adhesion-creee', 'Adhésion enregistrée'],
+  ['adhesion-modifiee', 'Adhésion modifiée'],
+  ['reglement-recu', 'Règlement reçu : adhésion validée'],
   ['compte-lie', 'Lien avec la personne enregistré'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
   ['page-creee', 'Page créée, en brouillon'],
@@ -127,6 +130,20 @@ const FAILED = new Map([
     {
       title: 'Cette date de publication n’est pas valide',
       text: 'Choisissez un jour et une heure. Rien n’a été publié.',
+    },
+  ],
+  [
+    'has_memberships',
+    {
+      title: 'Suppression impossible : cette famille a adhéré',
+      text: 'Ses adhésions sont les comptes de l’association : la famille reste. Rien n’a été modifié.',
+    },
+  ],
+  [
+    'already_received',
+    {
+      title: 'Ce règlement était déjà marqué comme reçu',
+      text: 'Quelqu’un l’a fait juste avant vous. Rien n’a été modifié.',
     },
   ],
   [

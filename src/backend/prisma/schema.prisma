@@ -43,6 +43,7 @@ model User {
   guardianId      String?          @unique
   guardian        Guardian?        @relation(fields: [guardianId], references: [id], onDelete: SetNull)
   uploads         Media[]
+  paymentsMarked  Membership[]
   pagesCreated    Page[]           @relation("pageCreatedBy")
   pagesChanged    Page[]           @relation("pageUpdatedBy")
   actionsCreated  ContentAction[]  @relation("actionCreatedBy")
@@ -128,16 +129,17 @@ model Verification {
 
 /// The pivot of the management data. Label, dates and status are calculated from the first year.
 model SchoolYear {
-  id                String    @id @default(uuid())
+  id                String       @id @default(uuid())
   /// 2026 for 2026-2027. Never changed: what hangs on a year would move with it.
-  firstYear         Int       @unique
+  firstYear         Int          @unique
   /// Null until it has been decided.
   feeCents          Int?
   /// Membership campaign at HelloAsso. Orders are matched to a year by this value.
-  helloAssoFormSlug String?   @unique
-  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  helloAssoFormSlug String?      @unique
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
   mandates          Mandate[]
+  memberships       Membership[]
 
   @@map("school_year")
 }
@@ -236,18 +238,74 @@ enum CareersForumStatus {
 
 /// A household, kept from one year to the next: two guardians at most and its children.
 model Family {
-  id        String     @id @default(uuid())
+  id          String       @id @default(uuid())
   /// Usually the last name of parent 1.
-  name      String
+  name        String
   /// Internal: never shown to the family.
-  notes     String?
-  createdAt DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
-  guardians Guardian[]
-  children  Child[]
+  notes       String?
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  guardians   Guardian[]
+  children    Child[]
+  memberships Membership[]
 
   @@index([name])
   @@map("family")
+}
+
+enum MembershipStatus {
+  PENDING
+  VALIDATED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentMeans {
+  CARD
+  CHEQUE
+  CASH
+}
+
+enum MembershipOrigin {
+  HELLOASSO
+  WORDPRESS
+  MANUAL
+}
+
+/// A family's membership of one school year. Member quality and path are computed from them.
+model Membership {
+  id                  String           @id @default(uuid())
+  familyId            String
+  /// A family with memberships is kept: they are its history and the association's accounts.
+  family              Family           @relation(fields: [familyId], references: [id], onDelete: Restrict)
+  schoolYearId        String
+  schoolYear          SchoolYear       @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  joinedAt            DateTime         @db.Timestamptz(3)
+  /// The HelloAsso item: replaying a notification finds it again instead of adding a membership.
+  helloAssoRef        String?          @unique
+  status              MembershipStatus
+  paymentMeans        PaymentMeans
+  /// The rate chosen at HelloAsso, as worded there.
+  rate                String?
+  feeCents            Int              @default(0)
+  donationCents       Int              @default(0)
+  /// A cheque or cash handed over: marking it validates the membership.
+  paymentReceivedAt   DateTime?        @db.Timestamptz(3)
+  paymentReceivedById String?
+  paymentReceivedBy   User?            @relation(fields: [paymentReceivedById], references: [id], onDelete: SetNull)
+  /// Kept on the membership only: it may be nobody's of the family.
+  payerEmail          String?
+  origin              MembershipOrigin
+  /// Internal: never shown to the family.
+  comment             String?
+  /// When the administrators were told this membership makes a double: they are told once.
+  doubleMailedAt      DateTime?        @db.Timestamptz(3)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([familyId])
+  @@index([schoolYearId, status])
+  @@map("membership")
 }
 
 /// From the first year of nursery school to the last year of high school.
