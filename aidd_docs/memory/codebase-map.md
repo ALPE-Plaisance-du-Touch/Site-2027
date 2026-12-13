@@ -4,8 +4,8 @@
 
 - `src/backend/src/routes/`: one Fastify plugin per resource, registered under `/api` in `src/backend/src/app.ts`.
 - `src/backend/src/reference/`: school years, schools, guardians and mandates, and the bureau right derived from mandates in force; routes stay thin.
-- `src/backend/src/management/`: families, memberships, member quality and the rules of the association's management; routes stay thin.
-- `src/backend/src/helloasso/`: the HelloAsso webhook: its secret, the archive, reading orders, matching families and parents, statuses; `fixtures/` holds recorded notifications about invented people.
+- `src/backend/src/management/`: families, memberships, member quality, duplicates and merges, elections, attendance, the annual archive and « Ma famille »: the rules of the association's management; routes stay thin.
+- `src/backend/src/helloasso/`: the HelloAsso webhook (its secret, the archive, reading orders, matching families and parents, statuses) and the weekly reconciliation with its API; `fixtures/` holds recorded notifications about invented people.
 - `src/backend/src/jobs/`: the scheduled jobs runner: one run per period, recorded in `job_run`, started by `index.ts` only.
 - `src/backend/src/channels/`: the messaging channels' data and API for the external workflows, and who belongs to a channel's population; no rule of the workflows.
 - `src/backend/src/content/`: media library, rich content checked against the closed list of blocks, the publication rule, and pages, actions, news, places and events; `public.ts` decides what the public routes under `/api/public` show, `icalendar.ts` writes the feeds; routes stay thin.
