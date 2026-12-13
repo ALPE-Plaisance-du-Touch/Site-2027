@@ -58,6 +58,7 @@ const completeGuardianSchema = {
     'family',
     'isLinkedToAccount',
     'mandates',
+    'attendances',
   ],
   properties: {
     ...guardianProperties,
@@ -76,6 +77,16 @@ const completeGuardianSchema = {
       description: 'Only an administrator may then change or delete the person',
     },
     mandates: { type: 'array', items: mandateSchema },
+    attendances: {
+      type: 'array',
+      description: 'The internal events the person came to, newest first',
+      items: {
+        type: 'object',
+        required: ['id', 'title', 'startsAt'],
+        additionalProperties: false,
+        properties: { id: { type: 'string' }, title: { type: 'string' }, startsAt: { type: 'string', format: 'date-time' } },
+      },
+    },
   },
 } as const;
 
@@ -162,6 +173,10 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
         include: {
           account: { select: { id: true } },
           family: { select: { id: true, name: true } },
+          attendances: {
+            orderBy: { event: { startsAt: 'desc' } },
+            select: { event: { select: { id: true, title: true, startsAt: true } } },
+          },
           mandates: {
             include: WITH_DETAILS,
             orderBy: [{ schoolYear: { firstYear: 'desc' } }, { body: 'asc' }, { position: 'asc' }],
@@ -178,6 +193,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
         family: guardian.family && { ...guardian.family, rank: guardian.rank },
         isLinkedToAccount: guardian.account !== null,
         mandates: guardian.mandates.map(presentMandate),
+        attendances: guardian.attendances.map(({ event }) => ({ ...event, startsAt: event.startsAt.toISOString() })),
       };
     },
   );

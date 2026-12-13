@@ -193,6 +193,8 @@ Une seule notion pour l'agenda public et pour les réunions internes.
 - mention d'état facultative (« créneaux complets »), lien externe facultatif
 - **présents** : les responsables ayant émargé. Jamais affichés publiquement.
 
+  **En place** depuis le lot 5 : écran « Présences » du bureau, pour les événements internes de l'année ; la fiche d'une personne liste les réunions où elle est venue. Une fusion de doublons déplace ses présences.
+
 **Calculé** : l'année scolaire, d'après la date. Un événement passé sort de lui-même de la liste « à venir ».
 
 Décidé le 11 décembre 2026 :
@@ -340,6 +342,8 @@ Les années antérieures au site pourront être saisies dans le même format, à
 
 Point de vigilance : un décompte très faible (une seule famille dans un établissement) peut suffire à reconnaître quelqu'un. Les décomptes inférieurs à **5** sont regroupés dans une ligne « autres » (décidé le 2 décembre 2026 ; 5 est le seuil le plus courant pour ce type de statistique, et il pourra être relevé).
 
+**En place** depuis le lot 5, avec la liste de décomptes ci-dessus arrêtée telle quelle : les familles comptées sont celles dont l'adhésion de l'année est validée ; parcours, établissements, types et niveaux se lisent sur ces familles et leurs enfants. Générée par le site à partir du 25 juin à Paris, une fois par an ; le bureau peut la générer à nouveau depuis l'écran « Archive annuelle », et saisir une année d'avant le site, au même format, les décomptes sous 5 étant regroupés de la même façon. Une année générée n'est jamais remplacée par une saisie, ni l'inverse.
+
 ### Modification proposée
 
 Règle décidée le 1er décembre 2026, pour faire confiance aux adhérents et alléger le travail des bénévoles :
@@ -442,7 +446,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Donnée | Durée | Origine de la règle |
 | --- | --- | --- |
 | Famille, responsables, adhésions, enfants | 3 ans après la fin de la dernière année adhérée | Base actuelle |
-| Responsable sans famille (jusqu'au lot 5) | 3 ans après la fin de la dernière année où il a eu un mandat, ou après sa création s'il n'en a jamais eu. Ses mandats restent, sans nom, notes ni adresse | Lot 2 |
+| Responsable sans famille | 3 ans après la fin de la dernière année où il a eu un mandat, ou après sa création s'il n'en a jamais eu. Ses mandats restent, sans nom, notes ni adresse | Lot 2 |
 | Candidat non rattaché à un responsable | 1 an après la fin de l'année de sa liste | Base actuelle |
 | Demandes et écarts des canaux | 12 mois | Base actuelle |
 | Archive des notifications HelloAsso | 12 mois après réception | Décision du 29 novembre 2026 |
@@ -454,6 +458,9 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Journal d'audit | 3 ans | Validé le 30 novembre 2026 |
 | Résultats des élections, mandats (fonctions) | Sans limite : archive de l'association, sans donnée de contact | Validé |
 | Archive annuelle anonymisée | Sans limite : ne contient aucune donnée personnelle | Décision du 30 novembre 2026 |
+| Exécutions des tâches planifiées | 12 mois | Lot 5 |
+
+Ces durées sont appliquées chaque jour par le site depuis le lot 5. Une famille part avec ses adhésions, ses enfants et ses parents, sauf un parent qui a encore un mandat ou mène une liste des trois dernières années : il reste, sans famille, jusqu'au terme de sa propre durée. Le journal d'audit compte, une ligne par sorte, ce qui a été supprimé.
 
 ## Validé le 30 novembre 2026
 

@@ -45,8 +45,11 @@ describe('merging duplicates', () => {
   });
 
   it('merges a strong group of one first name by itself, moving every link', async () => {
-    expect(await detectAndMerge(services(), SYSTEM)).toEqual({ created: 1, merged: 1, failed: 0 });
     const { db } = context.app;
+    await db.event.create({
+      data: { id: 'ag', title: 'AG', slug: 'ag', startsAt: new Date(), type: 'GENERAL_MEETING', body: { type: 'doc', content: [] }, visibility: 'INTERNAL', attendances: { create: { guardianId: 'camille-1' } } },
+    });
+    expect(await detectAndMerge(services(), SYSTEM)).toEqual({ created: 1, merged: 1, failed: 0 });
 
     // The record with an account and a mandate is kept, completed; the family that joined is kept.
     const [kept] = await db.guardian.findMany({ include: { account: true, mandates: true } });
@@ -65,8 +68,9 @@ describe('merging duplicates', () => {
     ]);
     expect(family.memberships).toHaveLength(1);
 
-    // No link points at a record removed.
+    // No link points at a record removed: attendance follows the person.
     expect(await db.mandate.count({ where: { guardianId: null } })).toBe(0);
+    expect(await db.attendance.findMany({ select: { guardianId: true } })).toEqual([{ guardianId: 'camille-2' }]);
     const group = await db.duplicateGroup.findFirstOrThrow();
     expect(group).toMatchObject({ state: 'MERGED' });
     expect(group.result).toContain('camille-1');

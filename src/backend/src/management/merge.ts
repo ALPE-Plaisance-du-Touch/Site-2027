@@ -119,6 +119,10 @@ export async function mergeGroup(
       await tx.candidate.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
       await tx.channelRequest.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
       await tx.channelGap.updateMany({ where: { guardianId: { in: removedIds } }, data: { guardianId: kept.id } });
+      // Attendance moves too, as decided for the site; an event both records came to counts once.
+      const attended = await tx.attendance.findMany({ where: { guardianId: { in: removedIds } }, select: { eventId: true } });
+      await tx.attendance.createMany({ data: attended.map(({ eventId }) => ({ eventId, guardianId: kept.id })), skipDuplicates: true });
+      await tx.attendance.deleteMany({ where: { guardianId: { in: removedIds } } });
       const account = others.find(({ account: linked }) => linked)?.account;
       await tx.guardian.updateMany({ where: { id: { in: removedIds } }, data: { familyId: null, rank: null } });
       if (account) {

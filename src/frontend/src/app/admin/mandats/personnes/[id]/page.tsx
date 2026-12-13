@@ -42,7 +42,22 @@ export default async function PersonPage({ params }: Props) {
       ) : null}
 
       <Panel title="Identité">
-        {canChange ? (
+        <Panel title="Présences">
+        {person.attendances.length > 0 ? (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {person.attendances.map((event) => (
+              <li key={event.id}>
+                <Link href={`/admin/presences/${encodeURIComponent(event.id)}`}>{event.title}</Link>{' '}
+                <span className="text-sm text-muted">({formatDay(event.startsAt)})</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0">Aucune présence à un événement interne.</p>
+        )}
+      </Panel>
+
+      {canChange ? (
           <PersonForm
             key={[firstName, lastName, email].join('\u0000')}
             action={updatePerson.bind(null, id)}

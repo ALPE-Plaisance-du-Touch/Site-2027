@@ -225,6 +225,7 @@ model Guardian {
   candidacies      Candidate[]
   channelRequests  ChannelRequest[]
   channelGaps      ChannelGap[]
+  attendances      Attendance[]
 
   @@unique([familyId, rank])
   @@index([lastName])
@@ -665,6 +666,7 @@ model Event {
   updatedBy   User?            @relation("eventUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   createdAt   DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  attendances Attendance[]
 
   @@index([startsAt])
   @@index([endsAt])
@@ -1105,4 +1107,35 @@ model ChannelGap {
   @@index([channelId, state])
   @@index([guardianId])
   @@map("channel_gap")
+}
+
+/// A person who came to an internal event. Kept as long as the person's record.
+model Attendance {
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guardianId String
+  guardian   Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([eventId, guardianId])
+  @@index([guardianId])
+  @@map("attendance")
+}
+
+enum ArchiveOrigin {
+  GENERATED
+  /// Typed by the bureau for a year before the site.
+  TYPED
+}
+
+/// A snapshot of a school year that ended: counts only, never a person. Kept without limit.
+model AnnualArchive {
+  firstYear   Int           @id
+  origin      ArchiveOrigin
+  generatedAt DateTime      @default(now()) @db.Timestamptz(3)
+  /// Counts by kind; under 5, grouped as « others ».
+  counts      Json
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@map("annual_archive")
 }
