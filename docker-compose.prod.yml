@@ -57,6 +57,9 @@ services:
       PUBLIC_SITE_URL: ${BASE_URL:?}
       # The proxy of the server writes the visitor's address, the frontend passes it on.
       TRUST_PROXY_HOPS: "1"
+      # Raised, and the jobs paused, for the duration of a migration.
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-}
+      JOBS_ENABLED: ${JOBS_ENABLED:-}
       AUTH_SECRET: ${AUTH_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}

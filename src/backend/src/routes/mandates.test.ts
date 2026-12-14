@@ -5,6 +5,7 @@ import {
   callWithToken,
   createToken,
   insertAccount,
+  insertBureauMember,
   insertMedia,
   signIn,
   startEmpty,
@@ -363,21 +364,38 @@ describe('mandates', () => {
     expect(JSON.stringify(lines)).not.toMatch(/Camille|Exemple|example\.org/);
   });
 
-  it('are closed to every token', async () => {
-    const { token } = await createToken(context, admin, [...SCOPES]);
+  it('are closed to every token but an administrator’s migration token', async () => {
+    const { token } = await createToken(context, admin, SCOPES.filter((scope) => scope !== 'import:write'));
+    const { token: reference } = await createToken(context, admin, ['reference:write']);
     const year = { schoolYearId: 'year-2026' };
+    const payload = { ...year, guardianId: 'alix', function: 'PRESIDENT', body: 'BUREAU' };
 
     const statuses = [
       await callWithToken(context, token, { url: URL, query: year }),
-      await callWithToken(context, token, { url: '/api/guardians' }),
-      await callWithToken(context, token, {
-        method: 'POST',
-        url: URL,
-        payload: { ...year, guardianId: 'alix', function: 'PRESIDENT', body: 'BUREAU' },
-      }),
+      await callWithToken(context, token, { method: 'POST', url: URL, payload }),
+      await callWithToken(context, reference, { method: 'POST', url: URL, payload }),
     ].map(({ statusCode }) => statusCode);
 
     expect(statuses).toEqual([403, 403, 403]);
     expect(await functions()).toEqual([]);
+  });
+
+  it('of past years come from a migration', async () => {
+    await context.app.db.schoolYear.create({ data: { id: 'year-2019', firstYear: 2019 } });
+    const { token } = await createToken(context, admin, ['import:write']);
+    const response = await callWithToken(context, token, {
+      method: 'POST',
+      url: URL,
+      payload: { schoolYearId: 'year-2019', guardianId: 'alix', function: 'TREASURER', body: 'BUREAU' },
+    });
+    expect(response.statusCode).toBe(201);
+    const line = await context.app.db.auditLog.findFirst({ where: { objectType: 'MANDATE' } });
+    expect(line).toMatchObject({ authorType: 'TOKEN' });
+
+    // Owned by a member of the bureau who is not an administrator, it gives nothing.
+    await insertBureauMember(context, 'secretary');
+    await context.app.db.apiToken.updateMany({ data: { ownerId: 'secretary' } });
+    const refused = await callWithToken(context, token, { url: URL, query: { schoolYearId: 'year-2019' } });
+    expect(refused.statusCode).toBe(403);
   });
 });

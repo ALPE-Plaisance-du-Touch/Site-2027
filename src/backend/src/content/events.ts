@@ -228,7 +228,7 @@ function writeEvents<Result>(
   });
 }
 
-/** What a program may not see is, for it, not there. */
+/** What a program may not see is, for it, not there. A migration sees the internal events too. */
 export interface EventReach {
   publicOnly: boolean;
 }
@@ -243,7 +243,7 @@ async function findEvent(tx: Transaction, id: string, reach: EventReach): Promis
 
 async function checkFields(tx: Transaction, input: EventInput, reach: EventReach, id?: string) {
   if (reach.publicOnly && input.visibility !== 'PUBLIC') {
-    throw new ApiError(400, 'invalid_visibility', 'visibility: programs handle public events only');
+    throw new ApiError(403, 'import_only', 'visibility: only a migration token handles internal events');
   }
   const taken = await tx.event.count({ where: { slug: input.slug, ...(id && { id: { not: id } }) } });
   if (taken > 0) throw new ApiError(400, 'slug_taken', 'slug: another event uses this address');

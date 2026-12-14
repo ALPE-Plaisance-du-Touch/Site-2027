@@ -17,6 +17,10 @@ const PARIS_MONTH = new Intl.DateTimeFormat('en', {
   month: 'numeric',
 });
 
+// The association was founded in 1987: no year of its archive can be older.
+export const OLDEST_YEAR = 1987;
+export const NEWEST_YEAR = 2100;
+
 export type YearStatus = 'upcoming' | 'current' | 'previous' | 'archived';
 
 export interface YearSettings {

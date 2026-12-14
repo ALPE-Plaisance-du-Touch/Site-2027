@@ -7,7 +7,7 @@ import {
   phonePhoto,
   smallPng,
 } from '../content/fixtures/files.js';
-import { call, insertAccount, signIn, startEmpty, type TestContext } from '../testing/callers.js';
+import { call, callWithToken, createToken, insertAccount, signIn, startEmpty, type TestContext } from '../testing/callers.js';
 
 const URL = '/api/media';
 
@@ -218,5 +218,36 @@ describe('media library', () => {
 
     expect((await call(context, null, { url: `${URL}/${id}/480` })).statusCode).toBe(404);
     expect((await call(context, null, { url: `${URL}/${id}/500` })).statusCode).toBe(400);
+  });
+
+  it('take a file and its description from a token with media:write, named in the log', async () => {
+    await insertAccount(context, 'admin', 'ADMIN');
+    const admin = await signIn(context, 'admin@example.org');
+    const { token, id: tokenId } = await createToken(context, admin, ['media:write']);
+    const { token: content } = await createToken(context, admin, ['content:write', 'content:read']);
+    const send = (key: string, fileName: string, data: Buffer) =>
+      callWithToken(context, key, { method: 'POST', url: URL, ...formWithFile(fileName, data) });
+
+    const photo = await send(token, 'IMG_0042.jpg', await phonePhoto());
+    expect(photo.statusCode, photo.body).toBe(201);
+    const image = photo.json<Media>();
+    expect(image).toMatchObject({ kind: 'IMAGE', contentType: 'image/jpeg', width: 2000, height: 3000, uploadedBy: null });
+    expect(image.versions.map(({ width }) => width)).toEqual([480, 960, 1600]);
+    // Cleaned as from the back-office: no metadata left.
+    const stored = await call(context, null, { url: `${URL}/${image.id}/file` });
+    expect((await sharp(stored.rawPayload).metadata()).exif).toBeUndefined();
+
+    const pdf = await send(token, 'Compte rendu.pdf', onePagePdf());
+    expect(pdf.json<Media>()).toMatchObject({ kind: 'DOCUMENT', contentType: 'application/pdf' });
+
+    const described = await callWithToken(context, token, { method: 'PATCH', url: `${URL}/${image.id}`, payload: { altText: 'Sortie au parc' } });
+    expect(described.json<Media>().altText).toBe('Sortie au parc');
+    const lines = await auditLines();
+    expect(lines.map(({ authorType, authorId }) => [authorType, authorId])).toEqual(Array(3).fill(['TOKEN', tokenId]));
+
+    // Without the scope, as before; and the token still cannot read or delete.
+    expect((await send(content, 'autre.pdf', onePagePdf())).statusCode).toBe(403);
+    expect((await callWithToken(context, token, { url: URL })).statusCode).toBe(403);
+    expect((await callWithToken(context, token, { method: 'DELETE', url: `${URL}/${image.id}` })).statusCode).toBe(403);
   });
 });

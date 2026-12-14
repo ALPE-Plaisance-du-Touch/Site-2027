@@ -1,8 +1,9 @@
 import type { FastifyInstance } from 'fastify';
-import { authorOf } from '../auth/access.js';
+import { authorOf, isMigration, requireMigration } from '../auth/access.js';
 import type { AppConfig } from '../config.js';
 import type { Mailer } from '../mail/mailer.js';
 import {
+  HISTORY_FIELDS,
   MEMBERSHIP_FILTERS,
   MEMBERSHIP_MANAGERS,
   createMembership,
@@ -15,10 +16,11 @@ import {
   yearSummary,
   type MembershipChange,
   type MembershipFilter,
+  type MembershipHistory,
   type MembershipServices,
   type NewMembership,
 } from '../management/memberships.js';
-import { membershipFirstYear } from '../reference/school-years.js';
+import { NEWEST_YEAR, OLDEST_YEAR, membershipFirstYear } from '../reference/school-years.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageResponseSchema, pageWindow, type PageQuery } from './pagination.js';
 
@@ -44,7 +46,7 @@ const dateTime = { type: 'string', format: 'date-time' } as const;
 const amount = { type: 'integer', minimum: 0, maximum: MAX_AMOUNT_CENTS } as const;
 
 const yearQuery = {
-  year: { type: 'integer', minimum: 2000, maximum: 2100, description: 'First calendar year: 2026 for 2026-2027. The year families join today when left out' },
+  year: { type: 'integer', minimum: OLDEST_YEAR, maximum: NEWEST_YEAR, description: 'First calendar year: 2026 for 2026-2027. The year families join today when left out' },
 } as const;
 
 const membershipSchema = objectOf({
@@ -204,14 +206,14 @@ export async function membershipRoutes(
     async (request) => present(await readMembership(app.db, request.params.id)),
   );
 
-  app.post<{ Body: NewMembership }>(
+  app.post<{ Body: NewMembership & MembershipHistory }>(
     '/',
     {
       config: WRITE,
       schema: {
         summary: 'Type a membership by hand',
         description:
-          'A cheque or cash waits to be received unless `paymentReceived` says it is in hand. A second membership of the same family and year is a double: the administrators are mailed once.',
+          'A cheque or cash waits to be received unless `paymentReceived` says it is in hand. A second membership of the same family and year is a double: the administrators are mailed once. A migration token (`import:write`) may give the history of a membership, and mails nobody.',
         tags: ['memberships'],
         body: {
           type: 'object',
@@ -228,19 +230,25 @@ export async function membershipRoutes(
             payerEmail: { type: ['string', 'null'], format: 'email', maxLength: MAX_EMAIL_LENGTH },
             comment: { type: ['string', 'null'], maxLength: MAX_COMMENT_LENGTH },
             paymentReceived: { type: 'boolean' },
+            origin: { type: 'string', enum: ORIGINS, description: 'Migration only: where it was first recorded' },
+            helloAssoRef: { type: 'string', minLength: 1, maxLength: MAX_TEXT_LENGTH, description: 'Migration only: the HelloAsso item, unique' },
+            status: { type: 'string', enum: STATUSES, description: 'Migration only' },
+            paymentReceivedAt: { ...dateTime, description: 'Migration only: when the cheque or cash was received' },
           },
         },
         response: { 201: membershipSchema, ...onWrite },
       },
     },
     async (request, reply) => {
-      const { rate, comment, payerEmail, ...body } = request.body;
-      const created = await createMembership(services(request.log), authorOf(request), {
-        ...body,
-        rate: trimmed(rate),
-        comment: trimmed(comment),
-        payerEmail: trimmed(payerEmail),
-      });
+      const { rate, comment, payerEmail, origin, helloAssoRef, status, paymentReceivedAt, ...body } = request.body;
+      const history = { origin, helloAssoRef, status, paymentReceivedAt };
+      if (HISTORY_FIELDS.some((field) => history[field] !== undefined)) requireMigration(request, 'origin, helloAssoRef, status, paymentReceivedAt');
+      const created = await createMembership(
+        services(request.log),
+        authorOf(request),
+        { ...body, rate: trimmed(rate), comment: trimmed(comment), payerEmail: trimmed(payerEmail) },
+        isMigration(request) ? history : undefined,
+      );
       return reply.code(201).send(present(await readMembership(app.db, created.id)));
     },
   );

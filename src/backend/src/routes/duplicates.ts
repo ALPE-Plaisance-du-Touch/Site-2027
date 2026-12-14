@@ -1,16 +1,18 @@
 import type { FastifyInstance } from 'fastify';
-import { authorOf } from '../auth/access.js';
+import { authorOf, requireMigration } from '../auth/access.js';
 import type { AppConfig } from '../config.js';
 import { ApiError } from '../errors.js';
 import type { DuplicateState, Prisma } from '../generated/prisma/client.js';
 import type { Mailer } from '../mail/mailer.js';
-import { DUPLICATE_DECIDERS, detectAndMerge, dismissGroup, mergeGroup } from '../management/merge.js';
+import { DUPLICATE_DECIDERS, detectAndMerge, dismissGroup, mergeGroup, recordDismissed } from '../management/merge.js';
 import type { MembershipServices } from '../management/memberships.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageResponseSchema, pageWindow, type PageQuery } from './pagination.js';
 
 const READ = { access: DUPLICATE_DECIDERS, scope: 'management:read' } as const;
 const WRITE = { access: DUPLICATE_DECIDERS, scope: 'management:write' } as const;
+const MIGRATION = { access: DUPLICATE_DECIDERS, scope: 'import:write' } as const;
+const MAX_RECORDS = 20;
 
 const MAX_ID_LENGTH = 64;
 const VIEWS = { 'to-decide': ['PENDING', 'FAILED'], merged: ['MERGED'], dismissed: ['DISMISSED'] } as const satisfies Record<string, DuplicateState[]>;
@@ -139,6 +141,27 @@ export async function duplicateRoutes(app: FastifyInstance, { config, mailer }: 
         app.db.duplicateGroup.count({ where }),
       ]);
       return { items: items.map(present), total, page, pageSize };
+    },
+  );
+
+  app.post<{ Body: { guardianIds: string[] } }>(
+    '/dismissed',
+    {
+      config: MIGRATION,
+      schema: {
+        summary: 'Record records judged to be different people in the former tool',
+        description: 'Migration only (`import:write`). Stored as a group dismissed, never proposed nor merged again. 201 when recorded, 200 when it already was.',
+        tags: ['families'],
+        body: objectOf({
+          guardianIds: { type: 'array', minItems: 2, maxItems: MAX_RECORDS, items: { type: 'string', maxLength: MAX_ID_LENGTH } },
+        }),
+        response: { 200: detailSchema, 201: detailSchema, 400: errorResponseSchema, ...refusals, 409: errorResponseSchema },
+      },
+    },
+    async (request, reply) => {
+      requireMigration(request, 'Dismissed records');
+      const { id, created } = await recordDismissed(app.db, authorOf(request), request.body.guardianIds);
+      return reply.code(created ? 201 : 200).send(await readDetail(id));
     },
   );
 

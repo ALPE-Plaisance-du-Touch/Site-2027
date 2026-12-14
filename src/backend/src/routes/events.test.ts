@@ -177,7 +177,37 @@ describe('events', () => {
       url: `${URL}/${open.id}`,
       payload: { visibility: 'INTERNAL' },
     });
-    expect(hidden.statusCode).toBe(400);
+    expect(hidden.statusCode).toBe(403);
+    expect(hidden.json<{ error: string; message: string }>()).toMatchObject({ error: 'import_only' });
     expect(hidden.json<{ message: string }>().message).toContain('visibility');
+  });
+
+  it('come with their attendance from a migration, still hidden from other programs', async () => {
+    await insertAccount(context, 'admin', 'ADMIN');
+    const admin = await signIn(context, 'admin@example.org');
+    const { token: migration } = await createToken(context, admin, ['content:read', 'content:write', 'management:write', 'import:write']);
+    const { token: other } = await createToken(context, admin, ['content:read', 'content:write']);
+    await context.app.db.guardian.create({ data: { id: 'alix', firstName: 'Alix', lastName: 'Exemple' } });
+
+    const response = await callWithToken(context, migration, {
+      method: 'POST',
+      url: URL,
+      payload: { title: 'Conseil', slug: 'conseil-2019', type: 'MEETING', startsAt: '2019-11-12T18:00:00.000Z', visibility: 'INTERNAL' },
+    });
+    expect(response.statusCode).toBe(201);
+    const { id } = response.json<Event>();
+    expect((await callWithToken(context, migration, { url: `${URL}/${id}` })).statusCode).toBe(200);
+
+    const attendance = await callWithToken(context, migration, {
+      method: 'POST',
+      url: `/api/attendance/events/${id}`,
+      payload: { present: ['alix'], absent: [] },
+    });
+    expect(attendance.statusCode).toBe(200);
+    expect(attendance.json<{ attendees: { id: string }[] }>().attendees.map((person) => person.id)).toEqual(['alix']);
+
+    expect((await callWithToken(context, other, { url: `${URL}/${id}` })).statusCode).toBe(404);
+    const listed = await callWithToken(context, other, { url: URL, query: { when: 'past' } });
+    expect(listed.json<{ items: Event[] }>().items).toEqual([]);
   });
 });

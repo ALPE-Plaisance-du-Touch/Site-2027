@@ -30,8 +30,9 @@ const FORM_OVERHEAD_BYTES = 64 * 1024;
 // A file never changes once stored: a new one gets a new identifier.
 const FOREVER = 'public, max-age=31536000, immutable';
 
-// No scope in this lot: how a program sends a file is settled with the content import.
+// Reading and deleting stay with the back-office; a program may send and describe a file.
 const EDITORS = { access: 'EDITOR' } as const;
+const SENDERS = { access: 'EDITOR', scope: 'media:write' } as const;
 const EVERYONE = { access: 'public' } as const;
 
 const kindSchema = { type: 'string', enum: ['IMAGE', 'DOCUMENT'] } as const;
@@ -289,7 +290,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     '/',
     {
-      config: EDITORS,
+      config: SENDERS,
       bodyLimit: MAX_FILE_BYTES + FORM_OVERHEAD_BYTES,
       schema: {
         summary: 'Add a file to the library',
@@ -336,7 +337,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
   app.patch<WithId & { Body: Partial<MediaTexts> }>(
     '/:id',
     {
-      config: EDITORS,
+      config: SENDERS,
       schema: {
         summary: 'Change the alt text, caption, credit or consent of a file',
         tags: ['media'],

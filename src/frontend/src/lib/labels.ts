@@ -196,10 +196,12 @@ export const SCOPES = new Map([
   ['channels:write', 'Enregistrer les canaux, écarts, demandes et invitations'],
   ['content:read', 'Lire les contenus du site'],
   ['content:write', 'Modifier les contenus du site'],
+  ['import:write', 'Reprendre l’historique : adhésions, mandats, événements internes, décisions (migration seulement)'],
   ['management:read', 'Lire les familles et la gestion'],
   ['management:write', 'Modifier les familles et la gestion'],
+  ['media:write', 'Envoyer et décrire des fichiers de la médiathèque'],
   ['reference:read', 'Lire les années scolaires et les établissements'],
-  ['reference:write', 'Modifier les années scolaires et les établissements'],
+  ['reference:write', 'Modifier les années scolaires, les établissements et les responsables sans famille'],
 ]);
 
 export const AUDIT_ACTIONS = new Map([

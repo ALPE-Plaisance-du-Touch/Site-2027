@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { call, insertMandateHolder, signIn, startEmpty, type TestContext } from '../testing/callers.js';
+import { call, callWithToken, createToken, insertAccount, insertMandateHolder, signIn, startEmpty, type TestContext } from '../testing/callers.js';
 
 const URL = '/api/duplicates';
 
@@ -74,5 +74,61 @@ describe('duplicates', () => {
     const refused = await post(`${URL}/${again?.id}/merge`, {});
     expect(refused.json()).toMatchObject({ error: 'dismissed_pair' });
     expect(await context.app.db.guardian.count({ where: { lastName: 'Bernard' } })).toBe(3);
+  });
+
+  describe('judged different in the former tool', () => {
+    let migration: string;
+    let manager: string;
+    let admin: string;
+
+    beforeEach(async () => {
+      await insertAccount(context, 'admin', 'ADMIN');
+      admin = await signIn(context, 'admin@example.org');
+      ({ token: migration } = await createToken(context, admin, ['import:write']));
+      ({ token: manager } = await createToken(context, admin, ['management:write']));
+    });
+
+    const record = (key: string | null, guardianIds: string[]) =>
+      key
+        ? callWithToken(context, key, { method: 'POST', url: `${URL}/dismissed`, payload: { guardianIds } })
+        : call(context, admin, { method: 'POST', url: `${URL}/dismissed`, payload: { guardianIds } });
+
+    it('are never proposed again, never merged', async () => {
+      await context.app.db.guardian.createMany({
+        data: [
+          { id: 'sam-1', firstName: 'Sam', lastName: 'Morel', email: 'sam@example.org' },
+          { id: 'sam-2', firstName: 'Sam', lastName: 'Morel', email: 'sam@example.org' },
+          { id: 'eli-1', firstName: 'Eli', lastName: 'Roux' },
+          { id: 'noa-1', firstName: 'Noa', lastName: 'Blanc' },
+        ],
+      });
+
+      const strong = await record(migration, ['sam-2', 'sam-1']);
+      expect(strong.statusCode, strong.body).toBe(201);
+      expect(strong.json()).toMatchObject({ state: 'DISMISSED', strength: 'STRONG', criteria: ['EMAIL', 'NAME'], guardianIds: ['sam-1', 'sam-2'] });
+      const unrelated = await record(migration, ['eli-1', 'noa-1']);
+      expect(unrelated.json()).toMatchObject({ strength: 'NAME_ONLY', criteria: [], hasSeveralFirstNames: true });
+      // Again: nothing changes.
+      expect((await record(migration, ['sam-1', 'sam-2'])).statusCode).toBe(200);
+
+      expect((await post(`${URL}/detect`)).json()).toEqual({ created: 0, merged: 0, failed: 0 });
+      expect(await context.app.db.guardian.count({ where: { id: { not: 'tresorier' } } })).toBe(4);
+      expect(await toDecide()).toEqual([]);
+    });
+
+    it('come from a migration only', async () => {
+      await namesakes();
+      const outcomes = [await record(manager, ['lou-1', 'lou-2']), await record(null, ['lou-1', 'lou-2'])].map((response) => [
+        response.statusCode,
+        response.json().error,
+      ]);
+      expect(outcomes).toEqual([
+        [403, 'insufficient_scope'],
+        [403, 'import_only'],
+      ]);
+      const unknown = await record(migration, ['lou-1', 'personne']);
+      expect([unknown.statusCode, unknown.json().error]).toEqual([400, 'unknown_guardian']);
+      expect(await context.app.db.duplicateGroup.count()).toBe(0);
+    });
   });
 });

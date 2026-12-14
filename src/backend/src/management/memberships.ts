@@ -3,6 +3,7 @@ import { writeWithAudit, type AuditAuthor, type Transaction } from '../audit/aud
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type {
+  MembershipOrigin,
   MembershipStatus,
   PaymentMeans,
   Prisma,
@@ -52,6 +53,16 @@ export interface NewMembership {
   paymentReceived?: boolean | undefined;
 }
 
+/** What NocoDB knew of a membership: written by a migration only. */
+export interface MembershipHistory {
+  origin?: MembershipOrigin | undefined;
+  helloAssoRef?: string | undefined;
+  status?: MembershipStatus | undefined;
+  paymentReceivedAt?: string | undefined;
+}
+
+export const HISTORY_FIELDS = ['origin', 'helloAssoRef', 'status', 'paymentReceivedAt'] as const satisfies (keyof MembershipHistory)[];
+
 export interface MembershipChange {
   status?: MembershipStatus;
   comment?: string | null;
@@ -69,44 +80,58 @@ async function findMembership(tx: Transaction, id: string) {
   return membership;
 }
 
-/** A membership typed by hand: a cheque or cash waits to be received unless it is in hand. */
+/**
+ * A membership typed by hand: a cheque or cash waits to be received unless it is in hand. One
+ * brought by a migration keeps its history, and mails nobody: its doubles are on the dashboard.
+ */
 export async function createMembership(
   services: MembershipServices,
   author: AuditAuthor,
   input: NewMembership,
+  migrated?: MembershipHistory,
 ) {
   const created = await writeFamilies(services.db, author, async (tx, audit, _isAdmin, accountId) => {
     if ((await tx.family.count({ where: { id: input.familyId } })) === 0) {
       throw new ApiError(400, 'unknown_family', 'This family does not exist');
     }
     const year = await findYear(tx, input.firstYear);
-    const isPaid = !BY_HAND.has(input.paymentMeans) || input.paymentReceived === true;
+    if (migrated?.helloAssoRef && (await tx.membership.count({ where: { helloAssoRef: migrated.helloAssoRef } })) > 0) {
+      throw new ApiError(409, 'helloasso_ref_taken', 'A membership already holds this HelloAsso reference');
+    }
+    const isPaid =
+      !BY_HAND.has(input.paymentMeans) || input.paymentReceived === true || Boolean(migrated?.paymentReceivedAt);
     const now = new Date();
+    const received = migrated?.paymentReceivedAt
+      ? { paymentReceivedAt: new Date(migrated.paymentReceivedAt) }
+      : BY_HAND.has(input.paymentMeans) && isPaid && { paymentReceivedAt: now, paymentReceivedById: accountId };
     const membership = await tx.membership.create({
       data: {
         familyId: input.familyId,
         schoolYearId: year.id,
         joinedAt: input.joinedAt ? new Date(input.joinedAt) : now,
-        status: isPaid ? 'VALIDATED' : 'PENDING',
+        status: migrated?.status ?? (isPaid ? 'VALIDATED' : 'PENDING'),
         paymentMeans: input.paymentMeans,
         rate: input.rate ?? null,
         feeCents: input.feeCents ?? year.feeCents ?? 0,
         donationCents: input.donationCents ?? 0,
-        ...(BY_HAND.has(input.paymentMeans) && isPaid && { paymentReceivedAt: now, paymentReceivedById: accountId }),
+        ...received,
         payerEmail: input.payerEmail?.toLowerCase() ?? null,
-        origin: 'MANUAL',
+        origin: migrated?.origin ?? 'MANUAL',
+        helloAssoRef: migrated?.helloAssoRef ?? null,
         comment: input.comment ?? null,
+        // As if the administrators had been told: a double of the past is shown, not mailed.
+        ...(migrated && { doubleMailedAt: now }),
       },
     });
     await audit.record({
       action: 'CREATE',
       objectType: 'MEMBERSHIP',
       objectId: membership.id,
-      summary: 'Adhésion saisie à la main',
+      summary: migrated ? 'Adhésion reprise de l’ancien outil' : 'Adhésion saisie à la main',
     });
     return membership;
   });
-  await notifyDouble(services, created.familyId, created.schoolYearId);
+  if (!migrated) await notifyDouble(services, created.familyId, created.schoolYearId);
   return created;
 }
 

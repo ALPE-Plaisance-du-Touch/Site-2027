@@ -122,8 +122,17 @@ export class JobError extends Error {
   override name = 'JobError';
 }
 
-/** Ticks now, then every ten minutes, until `stop`. */
-export function startJobs(db: Database, jobs: Job[], log: FastifyBaseLogger): { stop(): Promise<void> } {
+/** Ticks now, then every ten minutes, until `stop`, unless the jobs are paused: then none runs until a restart. */
+export function startJobs(
+  db: Database,
+  jobs: Job[],
+  log: FastifyBaseLogger,
+  { enabled }: { enabled: boolean },
+): { stop(): Promise<void> } {
+  if (!enabled) {
+    log.warn('Scheduled jobs are paused (JOBS_ENABLED=false)');
+    return { stop: () => Promise.resolve() };
+  }
   let running: Promise<void> = Promise.resolve();
   const tick = () => {
     running = running.then(() => runDueJobs(db, jobs, log)).catch((error: unknown) => {

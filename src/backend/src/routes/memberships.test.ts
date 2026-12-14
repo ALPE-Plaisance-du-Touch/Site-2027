@@ -236,4 +236,84 @@ describe('memberships', () => {
     // The owner of the token is named.
     expect(marked.json<Membership>().paymentReceivedBy).toMatchObject({ id: 'admin' });
   });
+
+  describe('brought by a migration', () => {
+    let migration: string;
+
+    beforeEach(async () => {
+      await insertAccount(context, 'admin', 'ADMIN');
+      const admin = await signIn(context, 'admin@example.org');
+      ({ token: migration } = await createToken(context, admin, ['management:write', 'management:read', 'import:write']));
+      await context.app.db.schoolYear.create({ data: { firstYear: 2021, feeCents: 1000 } });
+    });
+
+    const bring = (payload: object) =>
+      callWithToken(context, migration, { method: 'POST', url: URL, payload: { firstYear: 2021, paymentMeans: 'CARD', ...payload } });
+
+    it('keep their origin, reference, status and payment date, and mail nobody', async () => {
+      await insertAccount(context, 'second-admin', 'ADMIN');
+      const familyId = await newFamily('Durand');
+      const before = context.mailer.sent.length;
+
+      const paid = await bring({ familyId, origin: 'HELLOASSO', helloAssoRef: 'HA-2021-1', joinedAt: '2021-09-10T10:00:00.000Z' });
+      expect(paid.statusCode, paid.body).toBe(201);
+      expect(paid.json()).toMatchObject({ origin: 'HELLOASSO', helloAssoRef: 'HA-2021-1', status: 'VALIDATED', firstYear: 2021 });
+
+      const cancelled = await bring({ familyId, origin: 'HELLOASSO', helloAssoRef: 'HA-2021-2', status: 'CANCELLED' });
+      expect(cancelled.json()).toMatchObject({ status: 'CANCELLED' });
+
+      const cheque = await bring({ familyId, paymentMeans: 'CHEQUE', origin: 'WORDPRESS', paymentReceivedAt: '2021-10-02T00:00:00.000Z' });
+      expect(cheque.json()).toMatchObject({
+        status: 'VALIDATED',
+        origin: 'WORDPRESS',
+        paymentReceivedAt: '2021-10-02T00:00:00.000Z',
+        paymentReceivedBy: null,
+        isDouble: true,
+      });
+
+      expect(context.mailer.sent.slice(before)).toEqual([]);
+      const doubles = await callWithToken(context, migration, { url: `${URL}/summary`, query: { year: '2021' } });
+      expect(doubles.json()).toMatchObject({ doubles: 1 });
+      // As the reconciliation looks it up.
+      expect(await context.app.db.membership.findUnique({ where: { helloAssoRef: 'HA-2021-1' }, select: { id: true } })).toEqual({
+        id: paid.json<Membership>().id,
+      });
+      const line = await context.app.db.auditLog.findFirst({ where: { objectId: paid.json<Membership>().id } });
+      expect(line).toMatchObject({ authorType: 'TOKEN', summary: 'Adhésion reprise de l’ancien outil' });
+    });
+
+    it('refuse a HelloAsso reference already held', async () => {
+      const familyId = await newFamily('Petit');
+      expect((await bring({ familyId, helloAssoRef: 'HA-1' })).statusCode).toBe(201);
+      const again = await bring({ familyId, helloAssoRef: 'HA-1' });
+      expect([again.statusCode, again.json().error]).toEqual([409, 'helloasso_ref_taken']);
+    });
+
+    it('go back to 1987, as the school years', async () => {
+      await context.app.db.schoolYear.create({ data: { firstYear: 1987 } });
+      const familyId = await newFamily('Ancien');
+      expect((await bring({ familyId, firstYear: 1987 })).statusCode).toBe(201);
+      expect((await bring({ familyId, firstYear: 1986 })).statusCode).toBe(400);
+    });
+
+    it('refuse the history to any other caller', async () => {
+      const familyId = await newFamily('Leroy');
+      await insertAccount(context, 'admin2', 'ADMIN');
+      const admin = await signIn(context, 'admin2@example.org');
+      const { token: manager } = await createToken(context, admin, ['management:write']);
+      const history = { familyId, firstYear: 2021, paymentMeans: 'CARD', helloAssoRef: 'HA-9' };
+
+      const outcomes = [
+        await callWithToken(context, manager, { method: 'POST', url: URL, payload: history }),
+        await as(treasurer).post(URL, history),
+        await as(admin).post(URL, { ...history, status: 'CANCELLED', helloAssoRef: undefined }),
+      ].map((response) => [response.statusCode, response.json().error]);
+      expect(outcomes).toEqual([
+        [403, 'import_only'],
+        [403, 'import_only'],
+        [403, 'import_only'],
+      ]);
+      expect(await context.app.db.membership.count()).toBe(0);
+    });
+  });
 });

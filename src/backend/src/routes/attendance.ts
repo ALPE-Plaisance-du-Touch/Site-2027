@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { authorOf } from '../auth/access.js';
 import { ATTENDANCE_MANAGERS, eventAttendance, internalEvents, setAttendance } from '../management/attendance.js';
+import { NEWEST_YEAR, OLDEST_YEAR } from '../reference/school-years.js';
 import { errorResponseSchema } from './errors.js';
 
 const READ = { access: ATTENDANCE_MANAGERS, scope: 'management:read' } as const;
@@ -38,7 +39,7 @@ export async function attendanceRoutes(app: FastifyInstance): Promise<void> {
     schema: {
       summary: 'The internal events of a school year, with their number of attendees',
       tags: ['attendance'],
-      querystring: { type: 'object', additionalProperties: false, properties: { year: { type: 'integer', minimum: 2000, maximum: 2100 } } },
+      querystring: { type: 'object', additionalProperties: false, properties: { year: { type: 'integer', minimum: OLDEST_YEAR, maximum: NEWEST_YEAR } } },
       response: { 200: objectOf({ items: { type: 'array', items: objectOf({ ...eventProperties, attendees: { type: 'integer' } }) } }), 400: errorResponseSchema, ...refusals },
     },
   }, async (request) => ({ items: (await internalEvents(app.db, request.query.year)).map(dated) }));

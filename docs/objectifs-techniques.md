@@ -20,7 +20,7 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Validation par schéma de toute entrée, requêtes paramétrées, texte riche assaini côté serveur | En place (backend), à tenir à chaque route ; texte riche en place : JSON contrôlé contre une liste fermée de blocs, de marques et de liens (https, mailto, chemins du site), Markdown converti sur le serveur, HTML gardé en texte brut |
 | Authentification sans mot de passe, sessions en cookie `HttpOnly`, `Secure`, `SameSite` | En place |
 | Protection contre les requêtes intersites (CSRF) : vérification de l'origine sur toute écriture | En place |
-| Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place |
+| Droits vérifiés côté serveur à chaque requête, rôle explicite à la création d'un compte, moindre privilège | En place. Un programme ne voit jamais les événements internes, sauf une reprise : jeton d'admin technique portant `import:write`, qui les crée avec leurs présences |
 | Journal d'audit des écritures et des connexions | En place |
 | Limites de débit renforcées sur la connexion et le formulaire de contact, protection contre le spam sans service tiers | En place : connexion ; formulaire de contact (5 messages par adresse et 20 par visiteur toutes les 15 minutes, champ caché, 3 secondes de saisie au moins) |
 | Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | En place (médiathèque) : JPEG, PNG, WebP et PDF reconnus à leurs premiers octets, 10 Mo au plus ; images réencodées sans métadonnées. Un PDF garde ses propriétés |

@@ -20,8 +20,9 @@ const MAX_EMAIL_LENGTH = 254;
 const MAX_NOTES_LENGTH = 2000;
 const MAX_ID_LENGTH = 64;
 
-// No scope: a mandate may give rights, which no token can hand out.
-const BUREAU = { access: 'BUREAU' } as const;
+// A mandate may give rights: no token hands them out, except an administrator's migration token,
+// which brings the bureaus of past years (`import:write`).
+const BUREAU = { access: 'BUREAU', scope: 'import:write' } as const;
 
 const idSchema = { type: 'string', maxLength: MAX_ID_LENGTH } as const;
 const nullableDateSchema = { type: ['string', 'null'], format: 'date-time' } as const;
