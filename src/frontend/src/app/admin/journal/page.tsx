@@ -59,6 +59,7 @@ const RECORDS = new Map([
   ['NEWS', '/admin/actualites'],
   ['EVENT', '/admin/agenda'],
   ['PLACE', '/admin/agenda/lieux'],
+  ['REDIRECT', '/admin/redirections'],
 ]);
 
 function ChangedObject({ object }: Pick<AuditLine, 'object'>) {

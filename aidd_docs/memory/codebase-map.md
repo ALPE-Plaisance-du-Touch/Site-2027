@@ -12,7 +12,7 @@
 - `src/backend/src/settings/`: the single record of settings, read by the public routes and the contact form.
 - `src/backend/src/contact/`: the contact form's messages, their routing, e-mail and handling; the limits sit on its route.
 - `src/backend/src/mcp/`: the MCP server; it replays calls through the routes and holds no access rule.
-- `src/frontend/src/proxy.ts`: runs before every page to set the security policy; it is not the API relay.
+- `src/frontend/src/proxy.ts`: runs before every page: answers the former addresses (`lib/redirects.ts`, the list kept in memory), removes a final slash, sets the security policy; it is not the API relay.
 - `src/frontend/src/styles/`: the copied design tokens, the foundations the site adds to them, and the Tailwind theme that maps both.
 - `src/frontend/src/lib/access.ts`: what opens a screen, mirroring the API; `components/admin/screens.ts` lists the screens with it.
 - `src/frontend/src/components/admin/`: menu, table, pagination, filters and confirmation step shared by every screen of the administration.

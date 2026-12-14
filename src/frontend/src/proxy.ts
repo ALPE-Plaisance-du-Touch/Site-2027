@@ -1,18 +1,35 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildContentSecurityPolicy } from '@/lib/csp';
+import { redirectOf } from '@/lib/redirects';
+import { BASE_URL } from '@/lib/site';
 
 const CSP_HEADER = 'Content-Security-Policy';
 const NONCE_HEADER = 'x-nonce';
 const MISSING_PATH = '/introuvable';
 
 /**
- * Sets a per-request Content-Security-Policy.
+ * Answers a former address of the site with its redirect, before any rendering: a redirect wins
+ * over a page of the same address. The query string is dropped. Then removes a final slash, and
+ * otherwise sets a per-request
+ * Content-Security-Policy.
  *
  * Next.js reads the nonce from the request header and stamps it on every script it emits,
  * so the policy needs no 'unsafe-inline' for scripts. The price: pages are rendered on each
  * request (see the root layout), a nonce cannot live in a cached page.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const redirect = await redirectOf(request.nextUrl.pathname);
+  if (redirect) {
+    return NextResponse.redirect(new URL(redirect.target, BASE_URL), redirect.permanent ? 301 : 302);
+  }
+  // What Next.js does by itself without skipTrailingSlashRedirect: one address per page.
+  const { pathname, search } = request.nextUrl;
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    // Leading slashes folded too: `//other.site/` must never lead to another site.
+    const path = `/${pathname.replace(/^\/+|\/+$/g, '')}`;
+    return NextResponse.redirect(new URL(`${path}${search}`, BASE_URL), 308);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === 'development');
 

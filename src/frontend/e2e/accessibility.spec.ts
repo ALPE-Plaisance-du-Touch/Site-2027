@@ -112,6 +112,9 @@ const ADMIN_PAGES = [
   '/admin/modifications?vue=acceptees',
   '/admin/reglages',
   '/admin/reglages?fait=reglages-modifies',
+  '/admin/redirections',
+  '/admin/redirections?recherche=equipe&fait=redirection-creee',
+  '/admin/redirections/nouvelle',
   '/admin/messages',
   '/admin/messages?etat=traites&sujet=ASSOCIATION',
   // Demonstration messages: those of tests running beside come and go.
@@ -332,6 +335,22 @@ test.describe('administration', () => {
     await page.goto('/admin/etablissements?recherche=Jules');
     await page.getByRole('link', { name: 'Jules Verne', exact: true }).click();
     await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('a redirect, its refused form and its deletion step', async ({ page }) => {
+    await page.goto('/admin/redirections?recherche=lequipe-alpe');
+    await page.getByRole('link', { name: '/lassociation/lequipe-alpe', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Redirection');
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'Supprimer', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Supprimer la redirection');
+    await expectAccessible(page);
+    await page.goto('/admin/redirections/nouvelle');
+    await page.getByLabel('Ancienne adresse').fill('/');
+    await page.getByLabel('Destination').fill('http://example.org');
+    await page.getByRole('button', { name: 'Ajouter la redirection' }).click();
+    await expect(page.getByText('L’accueil et les adresses sous /admin')).toBeVisible();
     await expectAccessible(page);
   });
 

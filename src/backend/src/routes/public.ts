@@ -14,6 +14,7 @@ import {
   pageAt,
   pageTree,
   publicSettings,
+  redirectList,
   schoolItem,
   schoolList,
   sitemapEntries,
@@ -494,5 +495,26 @@ export async function publicRoutes(app: FastifyInstance, { config }: { config: A
       },
     },
     () => publicSettings(app.db),
+  );
+
+  app.get(
+    '/redirects',
+    {
+      config: EVERYONE,
+      schema: {
+        summary: 'Every former address and where it leads',
+        description: 'Sources are normalised: path only, decoded, lower case, without a final slash',
+        tags: TAGS,
+        response: {
+          200: objectOf({
+            items: {
+              type: 'array',
+              items: objectOf({ source: text, target: text, permanent: { type: 'boolean' } }),
+            },
+          }),
+        },
+      },
+    },
+    async () => ({ items: await redirectList(app.db) }),
   );
 }

@@ -35,6 +35,7 @@ export const AUDIT_OBJECT_TYPES = [
   'ACTION',
   'NEWS',
   'PLACE',
+  'REDIRECT',
   'EVENT',
   'SETTINGS',
   'CONTACT_MESSAGE',

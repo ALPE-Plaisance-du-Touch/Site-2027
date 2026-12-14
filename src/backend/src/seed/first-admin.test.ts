@@ -110,7 +110,7 @@ describe('seeds', () => {
     await seedDemoMedia(app.db, config);
 
     // 5 actions, 6 pages, 3 places, 6 news items and 5 events.
-    expect(await seedDemoContent(app.db, config)).toBe(25);
+    expect(await seedDemoContent(app.db, config)).toBe(28);
     expect(await seedDemoContent(app.db, config)).toBe(0);
     const drafts = await app.db.contentAction.findMany({ where: { state: 'DRAFT' } });
     // Its poster lacks alt text: the publication rule keeps it a draft.

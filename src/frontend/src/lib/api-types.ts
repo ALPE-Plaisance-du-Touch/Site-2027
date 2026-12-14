@@ -213,6 +213,17 @@ export interface News extends Publication {
 
 export type NewsCounts = Record<'ALL' | PublicationStatus, number>;
 
+/** A former address of the site and where it leads. */
+export interface RedirectRecord {
+  id: string;
+  /** Normalised: path only, decoded, lower case, without a final slash. */
+  source: string;
+  target: string;
+  permanent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Place {
   id: string;
   name: string;

@@ -516,3 +516,15 @@ export async function sitemapEntries(db: Database, now = new Date()): Promise<Si
     ...under('/agenda', events),
   ];
 }
+
+// ---------------------------------------------------------------------------------------------
+// Redirects.
+// ---------------------------------------------------------------------------------------------
+
+/** Every former address and where it leads: what the frontend answers before any page. */
+export function redirectList(db: Database) {
+  return db.redirect.findMany({
+    select: { source: true, target: true, permanent: true },
+    orderBy: { source: 'asc' },
+  });
+}
