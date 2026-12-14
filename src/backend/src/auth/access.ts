@@ -3,7 +3,7 @@ import type { AuditAuthor, Transaction } from '../audit/audit.js';
 import { ApiError } from '../errors.js';
 import type { Role } from '../generated/prisma/client.js';
 import { bearerOf, findTokenCaller, type TokenCaller } from './api-token.js';
-import type { Scope } from './scopes.js';
+import { IMPORT_SCOPE, type Scope } from './scopes.js';
 import { findActiveAccount, findSignedInAccount, type SignedInAccount } from './session.js';
 
 /**
@@ -119,7 +119,18 @@ export function canTokenAccess(
   { access, scope }: { access?: Access; scope?: Scope },
 ): boolean {
   if (access === 'token') return true;
+  if (scope === IMPORT_SCOPE && account.role !== 'ADMIN') return false;
   return Boolean(access && scope && token.scopes.includes(scope) && canAccess(account, access));
+}
+
+/** Whether the request comes from a migration: a token holding `import:write`, of an administrator. */
+export function isMigration(request: FastifyRequest): boolean {
+  return Boolean(request.apiToken?.scopes.includes(IMPORT_SCOPE) && request.account?.role === 'ADMIN');
+}
+
+/** Refuses what only a migration may write, to any other token and to the back-office. */
+export function requireMigration(request: FastifyRequest, what: string): void {
+  if (!isMigration(request)) throw new ApiError(403, 'import_only', `${what}: only a migration token may write this`);
 }
 
 function refuseUnauthenticated(reply: FastifyReply, message: string) {

@@ -315,6 +315,8 @@ Une adhésion d'une famille pour une année scolaire.
 
 L'adhésion ne porte plus d'établissements : ils se lisent sur les enfants de la famille.
 
+**Reprise** (lot 6) : un jeton portant `import:write` donne l'origine, la référence HelloAsso (409 si une autre adhésion la porte), le statut (annulée et remboursée comprises) et la date du règlement reçu, sans compte qui l'a marqué. Une adhésion reprise n'envoie aucun e-mail : sa double adhésion se voit au tableau de bord. Les années remontent à 1987, comme les années scolaires. Ces champs sont refusés à tout autre appelant (403 `import_only`).
+
 **Calculé** : la double adhésion (plus d'une adhésion ni annulée ni remboursée pour la même famille et la même année), mise en avant dans le back-office et signalée par e-mail aux administrateurs.
 
 **En place** depuis le lot 5 : écran « Adhésions de l'année » (validées, en attente, règlements à recevoir, doubles, établissements à traiter), saisie manuelle et fiche d'une adhésion, ouverts au bureau et à la trésorerie. Un chèque ou des espèces attendent en « en attente » jusqu'à ce qu'on marque le règlement reçu : l'adhésion est alors validée, avec la date et le compte qui l'a marqué. Une adhésion en attente ne fait pas encore une adhérente. Une double adhésion est signalée une seule fois, par un e-mail aux comptes administrateurs actifs qui ne nomme personne et renvoie à la fiche de la famille. Seule une adhésion saisie à la main se supprime ; les autres s'annulent ou se remboursent. Une famille qui a adhéré ne se supprime plus. Le journal nomme les champs modifiés, jamais leurs valeurs.
@@ -399,6 +401,8 @@ Un groupe de fiches qui désignent probablement la même personne.
 - résultat de la fusion, date
 
 **En place** depuis le lot 5 : écran « Doublons », ouvert au bureau et à la trésorerie. Le site cherche chaque jour (et sur demande) : même adresse ou même téléphone avec des prénoms compatibles, ou même prénom et même nom ; deux prénoms différents sur une même adresse sont un couple, jamais un doublon. Un groupe fort d'un seul prénom est fusionné d'office ; les autres attendent une décision. La fiche gardée est d'abord celle qui a un compte, puis le plus de mandats, puis le plus de champs remplis, puis la plus ancienne ; la famille gardée, celle qui a adhéré cette année, puis le plus d'adhésions, puis la plus ancienne. La fusion complète les champs vides, déplace mandats, compte, modifications proposées, parents, enfants (sans doubler un enfant identique), adhésions et notes, en une seule transaction : un échec ne laisse rien à moitié fait. Elle est refusée, avec la raison sur le groupe, quand deux fiches ont un compte, quand la famille gardée aurait plus de deux parents, ou quand deux fiches du groupe ont déjà été jugées différentes. Des fiches écartées ne sont plus jamais reliées entre elles. Le journal nomme les fiches par leur identifiant. Les présences et les candidats suivront le même chemin quand ils existeront.
+
+**Reprise** (lot 6) : `POST /api/duplicates/dismissed`, jeton `import:write` seulement, enregistre des fiches jugées différentes dans l'ancien outil (« Ne pas fusionner ») : un groupe écarté, décrit comme la détection le ferait (force, critères, familles), « nom seulement » quand elles ne partagent rien d'autre. La détection ne les relie plus jamais ; l'envoyer deux fois ne change rien.
 
 ### Liste électorale
 

@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { authorOf } from '../auth/access.js';
+import { authorOf, isMigration } from '../auth/access.js';
 import {
   EVENT_INCLUDE,
   createEvent,
@@ -122,8 +122,8 @@ function present(event: Omit<EventRecord, 'body'> & { body?: unknown }) {
   return { ...withStatus(event), ...shownDates(event), schoolYear: schoolYearOf(event.startsAt) };
 }
 
-/** Programs see public events only, whatever their scopes. */
-const reachOf = (request: FastifyRequest): EventReach => ({ publicOnly: Boolean(request.apiToken) });
+/** Programs see public events only, whatever their scopes, except a migration. */
+const reachOf = (request: FastifyRequest): EventReach => ({ publicOnly: Boolean(request.apiToken) && !isMigration(request) });
 
 type ListQuery = PageQuery & {
   when: 'upcoming' | 'past';

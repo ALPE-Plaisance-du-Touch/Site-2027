@@ -5,8 +5,9 @@ import { daily, type Job } from '../jobs/jobs.js';
 import type { GuardianRank, Prisma } from '../generated/prisma/client.js';
 import { currentFirstYear, membershipFirstYear } from '../reference/school-years.js';
 import { FAMILY_MANAGERS, RANKS, writeFamilies } from './families.js';
-import { detectDuplicates } from './duplicates.js';
+import { detectDuplicates, findGroups, keyOf } from './duplicates.js';
 import { COUNTED } from './member-quality.js';
+import { nameKey } from './normalize.js';
 import { notifyDouble, type MembershipServices } from './memberships.js';
 
 /** Who decides on duplicates: those who manage families. */
@@ -227,6 +228,51 @@ export function dismissGroup(db: Database, author: AuditAuthor, groupId: string)
   });
 }
 
+
+/**
+ * A « Ne pas fusionner » decided in the former tool: these records are stored as a group judged
+ * different, described as the detection would, so that it never links them again. Recording it
+ * twice changes nothing; a group already merged or waiting is decided by a person, not here.
+ */
+export function recordDismissed(db: Database, author: AuditAuthor, guardianIds: string[]): Promise<{ id: string; created: boolean }> {
+  return writeFamilies(db, author, async (tx, audit, _isAdmin, accountId) => {
+    const ids = [...new Set(guardianIds)].sort();
+    if (ids.length < 2) throw new ApiError(400, 'too_few_records', 'guardianIds: two different records at least');
+    const people = await tx.guardian.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, firstName: true, lastName: true, email: true, phone: true, familyId: true },
+    });
+    if (people.length !== ids.length) throw new ApiError(400, 'unknown_guardian', 'A record named does not exist');
+
+    const key = keyOf(ids);
+    const known = await tx.duplicateGroup.findUnique({ where: { key }, select: { id: true, state: true } });
+    if (known?.state === 'DISMISSED') {
+      audit.nothingToRecord();
+      return { id: known.id, created: false };
+    }
+    if (known) throw new ApiError(409, 'already_decided', 'These records already form a group: decide it in the back-office');
+
+    // One group covering them all, as the detection finds it, or a link by name alone.
+    const found = findGroups(people).find((group) => group.key === key);
+    const firstNames = new Set(people.map(({ firstName }) => nameKey(firstName)).filter(Boolean));
+    const { id } = await tx.duplicateGroup.create({
+      data: {
+        key,
+        guardianIds: ids,
+        strength: found?.strength ?? 'NAME_ONLY',
+        criteria: found?.criteria ?? [],
+        isAcrossFamilies: found?.isAcrossFamilies ?? new Set(people.map(({ familyId, id: own }) => familyId ?? `sans-famille-${own}`)).size > 1,
+        hasSeveralFirstNames: found?.hasSeveralFirstNames ?? firstNames.size > 1,
+        state: 'DISMISSED',
+        decidedAt: new Date(),
+        decidedById: accountId,
+      },
+      select: { id: true },
+    });
+    await audit.record({ action: 'CREATE', objectType: 'DUPLICATE_GROUP', objectId: id, summary: 'Doublons écartés repris de l’ancien outil : personnes différentes' });
+    return { id, created: true };
+  });
+}
 
 /**
  * Looks for duplicates, then merges the strong groups of one first name, as workflow 3 decided.

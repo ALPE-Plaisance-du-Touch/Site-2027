@@ -1,7 +1,8 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { startEmpty, type TestContext } from '../testing/callers.js';
-import { daily, parisClock, runDueJobs, weeklyFromMonday, type Job } from './jobs.js';
+import { loadConfig } from '../config.js';
+import { daily, parisClock, runDueJobs, startJobs, weeklyFromMonday, type Job } from './jobs.js';
 
 /** A log that keeps what it is given, to check that nothing leaks into it. */
 function memoryLog() {
@@ -55,6 +56,16 @@ describe('the job runner', () => {
     };
     return { job, state };
   }
+
+  it('runs nothing while the jobs are paused for a migration', async () => {
+    const { job, state } = countingJob();
+    const { log } = memoryLog();
+    const { JOBS_ENABLED } = loadConfig({ DATABASE_URL: 'postgres://localhost/x', AUTH_SECRET: 'x'.repeat(32), SMTP_HOST: 'x', MAIL_FROM: 'x', JOBS_ENABLED: 'false' });
+    expect(JOBS_ENABLED).toBe(false);
+    await startJobs(context.app.db, [job], log, { enabled: JOBS_ENABLED }).stop();
+    expect(state.runs).toBe(0);
+    expect(await context.app.db.jobRun.count()).toBe(0);
+  });
 
   it('runs a job once in its period, whatever the restarts', async () => {
     const { job, state } = countingJob();

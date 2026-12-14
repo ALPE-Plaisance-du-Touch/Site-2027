@@ -28,6 +28,8 @@ const variables = z.object({
   MAIL_FROM: z.string(),
   FIRST_ADMIN_EMAIL: z.email().optional(),
   DEMO_DATA: z.stringbool().default(false),
+  // Off while a migration writes: nothing merges or deletes behind it.
+  JOBS_ENABLED: z.stringbool().default(true),
   // The weekly reconciliation with HelloAsso: off until both are set.
   HELLOASSO_CLIENT_ID: z.string().optional(),
   HELLOASSO_CLIENT_SECRET: z.string().optional(),

@@ -150,4 +150,28 @@ describe('guardians', () => {
     expect(program.json().items).toMatchObject([{ object: { id, name: null } }]);
     expect(program.body).not.toContain('Martin');
   });
+
+  it('are created and corrected by a token with reference:write, without a family', async () => {
+    const { token, id: tokenId } = await createToken(context, admin, ['reference:read', 'reference:write']);
+    const { token: reader } = await createToken(context, admin, ['reference:read']);
+
+    const created = await callWithToken(context, token, { method: 'POST', url: URL, payload: CAMILLE });
+    expect(created.statusCode, created.body).toBe(201);
+    const { id } = created.json<{ id: string }>();
+    const corrected = await callWithToken(context, token, { method: 'PATCH', url: `${URL}/${id}`, payload: { lastName: 'Martinez' } });
+    expect(corrected.json()).toMatchObject({ lastName: 'Martinez' });
+    expect((await context.app.db.guardian.findUnique({ where: { id } }))?.familyId).toBeNull();
+    const listed = await callWithToken(context, reader, { url: URL, query: { search: 'Martinez' } });
+    expect(listed.json<{ items: { id: string }[] }>().items.map((person) => person.id)).toEqual([id]);
+    const lines = await context.app.db.auditLog.findMany({ where: { objectType: 'GUARDIAN' } });
+    expect(lines.every(({ authorType, authorId }) => authorType === 'TOKEN' && authorId === tokenId)).toBe(true);
+
+    // Reading only, then everything about them and deleting them: refused.
+    const refused = [
+      await callWithToken(context, reader, { method: 'POST', url: URL, payload: SACHA }),
+      await callWithToken(context, token, { url: `${URL}/${id}` }),
+      await callWithToken(context, token, { method: 'DELETE', url: `${URL}/${id}` }),
+    ].map(({ statusCode }) => statusCode);
+    expect(refused).toEqual([403, 403, 403]);
+  });
 });

@@ -20,7 +20,7 @@ for (const signal of SHUTDOWN_SIGNALS) {
 
 try {
   await app.listen({ host: config.HOST, port: config.PORT });
-  jobs = startJobs(app.db, app.jobs, app.log);
+  jobs = startJobs(app.db, app.jobs, app.log, { enabled: config.JOBS_ENABLED });
 } catch (error) {
   app.log.error({ err: error }, 'Failed to start');
   process.exit(1);

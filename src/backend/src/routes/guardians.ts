@@ -22,8 +22,11 @@ const MAX_NAME_LENGTH = 80;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_ID_LENGTH = 64;
 
-// No scope: personal data of parents, behind the rights that mandates give.
+// A program lists, creates and corrects the people of the mandates, as a migration brings those of
+// past bureaus. Everything stored about a person, and deleting one, stay with the back-office.
 const BUREAU = { access: 'BUREAU' } as const;
+const READ = { ...BUREAU, scope: 'reference:read' } as const;
+const WRITE = { ...BUREAU, scope: 'reference:write' } as const;
 
 const inputProperties = {
   // At least one character that is not a space.
@@ -117,7 +120,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Querystring: PageQuery & { search?: string } }>(
     '/',
     {
-      config: BUREAU,
+      config: READ,
       schema: {
         summary: 'List guardians by last name',
         tags: ['guardians'],
@@ -201,7 +204,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: GuardianInput }>(
     '/',
     {
-      config: BUREAU,
+      config: WRITE,
       schema: {
         summary: 'Create a guardian',
         tags: ['guardians'],
@@ -223,7 +226,7 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
   app.patch<WithId & { Body: Partial<GuardianInput> }>(
     '/:id',
     {
-      config: BUREAU,
+      config: WRITE,
       schema: {
         summary: 'Correct the name or the e-mail address of a guardian',
         tags: ['guardians'],

@@ -9,10 +9,18 @@ export const SCOPES = [
   'channels:write',
   'content:read',
   'content:write',
+  'import:write',
   'management:read',
   'management:write',
+  'media:write',
   'reference:read',
   'reference:write',
 ] as const;
 
 export type Scope = (typeof SCOPES)[number];
+
+/**
+ * Writes what only a migration may: history, rights, internal events, decisions. Its token acts for
+ * an administrator only, and nothing else in the site opens what it opens.
+ */
+export const IMPORT_SCOPE = 'import:write' satisfies Scope;

@@ -9,6 +9,8 @@ import {
   statusOfYear,
   updateSchoolYear,
   type YearSettings,
+  NEWEST_YEAR,
+  OLDEST_YEAR,
 } from '../reference/school-years.js';
 import { errorResponseSchema } from './errors.js';
 import {
@@ -18,9 +20,6 @@ import {
   type PageQuery,
 } from './pagination.js';
 
-// The association was founded in 1987: no year of its archive can be older.
-const OLDEST_YEAR = 1987;
-const NEWEST_YEAR = 2100;
 const MAX_FEE_CENTS = 100_000;
 const MAX_SLUG_LENGTH = 120;
 const MAX_ID_LENGTH = 64;
