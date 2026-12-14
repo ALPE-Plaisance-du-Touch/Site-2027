@@ -6,6 +6,7 @@
 | --- | --- |
 | Backend route, security rule or business rule | Vitest through HTTP injection, `pnpm --dir src/backend test` |
 | Frontend page or journey | Playwright on the production builds, `pnpm test:e2e` at the root |
+| Migration script | `node:test`, `pnpm --dir reprises test`, against a fake site API on a local port (`reprises/src/testing/fake-site.ts`) and invented extracts, never a real source |
 | Weight and speed of a public page | Lighthouse, `pnpm test:performance`, every public template; limits in `src/frontend/lighthouserc.json`, last measures in `docs/objectifs-techniques.md` |
 
 ## Conventions
@@ -46,3 +47,9 @@
 
 - Entry: `pnpm dev:backend` and `pnpm dev:frontend`, then `http://localhost:3000`.
 - Sign-in allows 5 links per address every 15 minutes, counted in memory: restart the backend to reset it.
+
+## Migration scripts
+
+- `reprises/` runs TypeScript with Node itself: erasable syntax only, imports end in `.ts`, no Vitest.
+- A test never reads `reprises/.env` nor calls a real site or source: pass settings to `checkSettings`, a URL to `Site`, a temporary file to `Journal`, and `sleep` to `Site` so that a 429 costs no time.
+- Assert what the report prints: counts and source ids, never a value.
