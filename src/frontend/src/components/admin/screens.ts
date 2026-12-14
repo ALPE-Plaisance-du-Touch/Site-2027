@@ -147,6 +147,11 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
         description: 'Voir qui a fait quoi, et quand.',
       },
       {
+        href: '/admin/redirections',
+        label: 'Redirections',
+        description: 'Mener les anciennes adresses du site vers leurs nouvelles pages.',
+      },
+      {
         href: '/admin/reglages',
         label: 'Réglages',
         description: 'Choisir où vont les messages, les chiffres de l’accueil et les réseaux sociaux.',

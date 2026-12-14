@@ -620,6 +620,20 @@ model Place {
   @@map("place")
 }
 
+/// A former address of the site, answered by the frontend before any page with a redirect.
+/// The source is stored normalised (content/redirects.ts), so that it is unique whatever its case.
+model Redirect {
+  id        String   @id @default(uuid())
+  source    String   @unique
+  target    String
+  permanent Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([target])
+  @@map("redirect")
+}
+
 enum EventType {
   GENERAL_MEETING
   MEETING

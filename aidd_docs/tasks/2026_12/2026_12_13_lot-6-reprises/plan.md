@@ -1,6 +1,6 @@
 ---
 objective: "The site serves every former WordPress address by a 301, and tested scripts kept in the repository bring the WordPress content and the NocoDB data into the site through its API, rehearsed (WordPress on dev-j, NocoDB on a local database only), so that the go-live of lot 7 replays them as they are."
-status: pending
+status: in-progress
 ---
 
 # Plan: Lot 6, migrations

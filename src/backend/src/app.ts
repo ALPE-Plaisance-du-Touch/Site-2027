@@ -42,6 +42,7 @@ import { mediaRoutes } from './routes/media.js';
 import { newsRoutes } from './routes/news.js';
 import { pageRoutes } from './routes/pages.js';
 import { placeRoutes } from './routes/places.js';
+import { redirectRoutes } from './routes/redirects.js';
 import { publicRoutes } from './routes/public.js';
 import { schoolYearRoutes } from './routes/school-years.js';
 import { schoolRoutes } from './routes/schools.js';
@@ -185,6 +186,7 @@ export async function buildApp(
   await app.register(newsRoutes, { prefix: '/api/news' });
   await app.register(placeRoutes, { prefix: '/api/places' });
   await app.register(eventRoutes, { prefix: '/api/events' });
+  await app.register(redirectRoutes, { prefix: '/api/redirects' });
   await app.register(publicRoutes, { prefix: '/api/public', config });
   await app.register(contactRoutes, { prefix: '/api/contact', config, mailer });
   await app.register(contactMessageRoutes, { prefix: '/api/contact-messages' });

@@ -237,6 +237,7 @@ export const AUDIT_OBJECTS = new Map([
   ['ACTION', 'Action'],
   ['NEWS', 'Actualité'],
   ['PLACE', 'Lieu'],
+  ['REDIRECT', 'Redirection'],
   ['EVENT', 'Événement'],
   ['SETTINGS', 'Réglages'],
   ['CONTACT_MESSAGE', 'Message de contact'],
@@ -271,6 +272,9 @@ export const AUDIT_AUTHORS = new Map([
 ]);
 
 export const FIELDS = new Map([
+  ['source', 'Ancienne adresse'],
+  ['target', 'Destination'],
+  ['permanent', 'Type'],
   ['name', 'Nom'],
   ['email', 'Adresse e-mail'],
   ['role', 'Rôle'],
@@ -352,6 +356,7 @@ export const VALUES_OF_FIELD = new Map([
   ['function', FUNCTIONS],
   ['body', BODIES],
   ['displayConsent', BOOLEANS],
+  ['permanent', new Map([['true', 'Permanente'], ['false', 'Temporaire']])],
 ]);
 
 /** The French label, or the value itself when the API is ahead of this file. */

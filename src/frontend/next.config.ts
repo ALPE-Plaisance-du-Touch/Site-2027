@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
   // The instructions for AI agents are in CLAUDE.md, at the root: no generated AGENTS.md.
   agentRules: false,
   reactStrictMode: true,
+  // A former address keeps its final slash until src/proxy.ts has looked it up, so that it gets one
+  // 301 to its page rather than a 308 first. The proxy removes the slash of the other pages itself.
+  skipTrailingSlashRedirect: true,
   experimental: {
     serverActions: { bodySizeLimit: UPLOAD_BODY_LIMIT },
     // src/proxy.ts runs before each action, and would cut a larger body short.

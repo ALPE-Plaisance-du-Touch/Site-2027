@@ -24,6 +24,7 @@ import { cleanFile, storeFile, updateTexts } from '../content/media.js';
 import { createNews, publishNews } from '../content/news.js';
 import { createPage, publishPage, type NewPage } from '../content/pages.js';
 import { createPlace } from '../content/places.js';
+import { createRedirects, sourceOf } from '../content/redirects.js';
 import { writeMandates } from '../reference/guardians.js';
 import { updateMandate } from '../reference/mandates.js';
 import { currentFirstYear, membershipFirstYear } from '../reference/school-years.js';
@@ -504,6 +505,13 @@ async function seedDemoAgenda(db: Database, now: Date): Promise<number> {
   return count;
 }
 
+// Former addresses of the WordPress site, as the migration of lot 6 writes them.
+const DEMO_REDIRECTS = [
+  { source: '/lassociation/lequipe-alpe/', target: '/association/equipe' },
+  { source: '/contactez-nous/', target: '/contact' },
+  { source: '/adherer/', target: '/adhesion', permanent: false },
+];
+
 /** Adds the demonstration contents that are missing, after the files they show and the schools. */
 export async function seedDemoContent(
   db: Database,
@@ -529,6 +537,9 @@ export async function seedDemoContent(
     await publishPage(db, SYSTEM, page.id);
     count += 1;
   }
+  const redirects = new Set((await db.redirect.findMany({ select: { source: true } })).map(({ source }) => source));
+  const missing = DEMO_REDIRECTS.filter(({ source }) => !redirects.has(sourceOf(source)));
+  if (missing.length > 0) count += (await createRedirects(db, SYSTEM, missing)).length;
   return count + (await seedDemoAgenda(db, now));
 }
 
