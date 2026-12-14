@@ -10,6 +10,7 @@ status: pending
 
 ```txt
 .
+├── .claude/settings.json ✅
 ├── .github/
 │   ├── dependabot.yml ✏️
 │   └── workflows/ci.yml ✏️
@@ -44,6 +45,7 @@ status: pending
 | Happy path | Write 300 rows through the client while the fake API answers 429 now and then | Every row written once, in order, after waiting what `Retry-After` says | cli |
 | Happy path | Stop a run halfway, start it again | The journal skips what is written; the second run writes nothing new | cli |
 | Happy path | A run ends | The report gives counts per kind (read, created, updated, skipped, refused with their codes) and source ids, never a value | cli |
+| Edge case | An agent asks its Read tool for `reprises/.env` | Refused by Claude Code's settings |
 | Edge case | A missing or malformed variable | The run stops before any call, naming the variable, never its value | cli |
 | Edge case | A target that is not the expected site (health version or address differs from the one asked) | The run stops before writing | cli |
 | Edge case | The API refuses a row (400, 409) | The row is reported with its source id and the error code; the run goes on | cli |
@@ -57,7 +59,8 @@ status: pending
 
 1. `reprises/` with its own `package.json`, lockfile and `tsconfig.json`, TypeScript run by Node 24 directly, tested with `node:test`.
 2. `reprises/.env.example` (site address, site token, WordPress user and application password, NocoDB address, token and base); `reprises/.env` and `reprises/state/` ignored by git.
-3. `pnpm check` runs its type check and tests; a « Migrations » job in `ci.yml`; Dependabot watches it.
+3. `.claude/settings.json`, versioned: `permissions.deny` on `Read(reprises/.env)` and `Read(./reprises/.env)`, so that no agent's tool reads the secrets; the scripts still load them.
+4. `pnpm check` runs its type check and tests; a « Migrations » job in `ci.yml`; Dependabot watches it.
 
 ### `2)` What every run shares
 
@@ -84,7 +87,7 @@ status: pending
 
 | Task | Acceptance criteria |
 | ---- | ------------------- |
-| 1 | `pnpm check` runs the toolkit's type check and tests; the CI job passes; nothing of `reprises/` enters an image |
+| 1 | `pnpm check` runs the toolkit's type check and tests; the CI job passes; nothing of `reprises/` enters an image; a Read of `reprises/.env` is refused |
 | 2 | A run resumes after a stop without duplicates, survives 429 answers, refuses the wrong site, and its report holds no name, address or phone |
 | 3 | `alpe_reprise` is created empty but for the first administrator, and dropped; `alpe` is never touched |
 | 4 | The memory names the package, its command and its tests |
