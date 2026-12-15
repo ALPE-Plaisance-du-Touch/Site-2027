@@ -24,6 +24,7 @@
 - `src/frontend/src/lib/seo.ts`: title, description, canonical address and share card of every public page.
 - `src/frontend/src/lib/public-api.ts`: public reads through the cache, tagged by what they show; `callAsAccount` refreshes the tags of every write it makes.
 - `src/frontend/src/components/ui/`: design system components, reimplemented for the site and the back-office.
+- `reprises/`: the one-off migration scripts of lot 6, a package of its own run by Node directly, never deployed nor imported by the apps. `src/config.ts` reads the git-ignored `reprises/.env`, which agents are refused reading (`.claude/settings.json`); `src/site.ts` writes through the API with a token; `src/journal.ts` keeps source ids to site ids in the git-ignored `reprises/state/`, so that a run resumes; `src/report.ts` prints counts and source ids, and refuses an address or a phone. `rehearsal.ts` creates or drops `alpe_reprise`, the local database real data is rehearsed on.
 - `design-system/`: visual reference synced from a Claude artifact, never built or imported.
 
 ## Entry points
@@ -32,3 +33,4 @@
 | --- | --- | --- |
 | API | `src/backend/src/index.ts` | `pnpm dev:backend` |
 | Site and back-office | `src/frontend/src/app/layout.tsx` | `pnpm dev:frontend` |
+| Rehearsal database | `reprises/rehearsal.ts` | `pnpm --dir reprises rehearsal create` (or `drop`) |
