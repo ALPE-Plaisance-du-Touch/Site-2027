@@ -11,10 +11,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test \"*.test.ts\" \"src/**/*.test.ts\"",
-    "rehearsal": "node rehearsal.ts"
+    "rehearsal": "node rehearsal.ts",
+    "wordpress": "node src/wordpress/run.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
     "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "parse5": "^8.1.1"
   }
 }

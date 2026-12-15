@@ -37,10 +37,7 @@ describe('the settings of a run', () => {
 
   test('checks only what a run asks for', () => {
     assert.throws(() => checkSettings(VALID, ['SITE_URL', 'NOCODB_TOKEN']), /missing: NOCODB_TOKEN$/);
-    assert.deepEqual(
-      checkSettings({ WORDPRESS_USER: 'lecteur', WORDPRESS_APP_PASSWORD: 'abcd EFGH 1234 ijkl MNOP 5678' }, ['WORDPRESS_USER', 'WORDPRESS_APP_PASSWORD']),
-      { WORDPRESS_USER: 'lecteur', WORDPRESS_APP_PASSWORD: 'abcd EFGH 1234 ijkl MNOP 5678' },
-    );
+    assert.deepEqual(checkSettings({ NOCODB_BASE: 'p1a2b3' }, ['NOCODB_BASE']), { NOCODB_BASE: 'p1a2b3' });
   });
 
   test('reads a file without putting it in the environment', () => {

@@ -6,6 +6,9 @@ const EMAIL = /[^\s@]+@[^\s@]+/;
 // French numbers, written with or without separators, and international ones.
 const PHONE = /(?:\+|00)\d[\d\s.-]{7,}\d|(?<!\d)0[1-9](?:[\s.-]?\d{2}){4}(?!\d)/;
 
+// The site's identifiers: some hold a run of digits that reads like a phone number.
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 export class UnsafeReportError extends Error {
   override name = 'UnsafeReportError';
 }
@@ -17,6 +20,7 @@ export class UnsafeReportError extends Error {
  */
 export function safe(value: string | number): string {
   const text = String(value);
+  if (UUID.test(text)) return text;
   if (EMAIL.test(text) || PHONE.test(text)) {
     throw new UnsafeReportError('a report value looks like an e-mail address or a phone number');
   }

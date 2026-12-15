@@ -29,7 +29,7 @@ Source: `docs/architecture.md`, section « Lots », item 6 (WordPress content an
 
 | Category | Verdict and evidence | Handled in |
 | -------- | -------------------- | ---------- |
-| runtime: WordPress | Observed: the public REST API answers without a token. Unverified: the `cpt/v1` details of schools (direction, address, hours, headcount) need the application password Julien creates | 4 |
+| runtime: WordPress | Observed: the public REST API answers without a token. Observed on 15 December 2026: the details of schools (direction, address, hours, headcount) are on their public pages, no password is needed | 4 |
 | runtime: NocoDB | Unverified: a read-only token for the ALPE base, created by Julien; the tables are those of `modele-donnees-existant.md` | 5 |
 | runtime: rate limit | Observed: 100 calls a minute per address (`config.ts` `RATE_LIMIT_MAX`, global in `app.ts`), every route; neither Compose file passes it today. Phase 2 passes it, so that a run raises it for its duration; the toolkit backs off on 429 | 2, 3, 6 |
 | runtime: scheduled jobs | Observed (`index.ts`, `management/merge.ts`, `retention/retention.ts`): the daily duplicates job merges strong groups at once, retention deletes what is past its period, and the weekly reconciliation recreates the current year's HelloAsso orders it cannot find by reference. A migration runs with the jobs paused and imports HelloAsso references | 2, 5, 6 |

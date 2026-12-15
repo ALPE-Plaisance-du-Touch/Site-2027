@@ -46,7 +46,7 @@ Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique 
 | « Événements » | Renommé « Agenda » |
 | Inscription libre, mot de passe perdu, « Mon compte », gestion du foyer | Supprimés : connexion par lien magique ou Google, comptes créés par un administrateur |
 | Formulaire d'adhésion du WordPress et ses sous-pages | Supprimés : l'adhésion se fait sur HelloAsso |
-| Page « Infos têtes de listes », hors menu | À examiner à la reprise : contenu public, ou à réserver aux comptes connectés |
+| Page « Infos têtes de listes », hors menu | Reprise en brouillon, sous `/infos-tetes-de-liste` : Julien décide de sa publication. En attendant, son ancienne adresse mène aux établissements |
 | Équipe et délégués saisis à la main dans des pages | Affichés d'après les mandats et les listes |
 | Mentions légales et confidentialité : liens vides | Pages réelles, plus une déclaration d'accessibilité |
 | Bandeau cookies avec un seul bouton « OK » | Supprimé : aucun traceur soumis à consentement |

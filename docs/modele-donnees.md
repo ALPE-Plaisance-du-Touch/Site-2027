@@ -495,4 +495,12 @@ Ces durées sont appliquées chaque jour par le site depuis le lot 5. Une famill
 
 ## Source pour la reprise du WordPress
 
-Les types de contenu personnalisés (établissements, élus, adhésions) sont exposés par une API dédiée du site actuel, sous `/wp-json/cpt/v1/`, avec leurs relations. Elle exige un jeton : les champs détaillés (direction, adresse, horaires, effectifs) sont dans un objet `meta` dont le contenu n'a pas pu être relevé sans accès. À lire avec un jeton au moment de préparer la reprise.
+Le script `reprises/src/wordpress/` ne lit que ce qui est public, sans compte ni mot de passe : les pages, articles, catégories, étiquettes et fichiers par `wp/v2`, les événements et les lieux par `tribe/events/v1`, les adresses par les plans du site. L'API dédiée `/wp-json/cpt/v1/` exige un accès, mais la fiche publique de chaque établissement montre déjà ses coordonnées, sous des intitulés fixes : c'est elle qui est lue.
+
+- **Établissements** : les 12 fiches deviennent 10 établissements. La Rivière et Marcel Pagnol réunissent leurs deux écoles ; les coordonnées de l'élémentaire l'emportent et le rapport demande de les vérifier.
+- **Actions et pages** : la table `tables.ts` donne la destination de chacune. Une action sans texte sur le WordPress est créée avec son seul résumé.
+- **Actualités et événements** : même dernière partie d'adresse et même date de publication. Un contenu dont une image n'a pas de texte alternatif reste un brouillon, et le rapport nomme l'image.
+- **Fichiers** : seuls ceux qu'un contenu utilise sont copiés. Les fichiers absents de la médiathèque du WordPress, déjà introuvables sur le site actuel, sont signalés.
+- **Redirections** : toutes les adresses des plans du site. Tant qu'un contenu est un brouillon, son ancienne adresse mène à sa liste par une redirection temporaire, qu'une nouvelle exécution rend définitive après sa publication. Les pages individuelles des élus (`/elu/…`) n'en ont pas : leur adresse est un nom, et la liste des redirections est publique.
+
+Relevé de la répétition locale du 15 décembre 2026 : 10 établissements, 4 lieux, 5 actions, 3 pages, 105 actualités dont 24 en brouillon, 32 événements dont 20 en brouillon, 66 fichiers et 1 044 redirections. Les 230 adresses des plans du site aboutissent à une page qui répond.

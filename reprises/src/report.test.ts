@@ -39,7 +39,7 @@ describe('the report of a run', () => {
   });
 
   test('accepts identifiers, slugs, dates and codes', () => {
-    for (const value of [412, 'rec4f2a9b0c1d2e3', 'forum-des-metiers-2024', '2024-10-12', '409 helloasso_ref_taken', 'a1b2c3d4-e5f6-7890-abcd-ef1234567890']) {
+    for (const value of [412, 'rec4f2a9b0c1d2e3', 'forum-des-metiers-2024', '2024-10-12', '409 helloasso_ref_taken', 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', 'a1b2c301-2345-4678-9abc-ef1234567890']) {
       assert.equal(safe(value), String(value));
     }
   });

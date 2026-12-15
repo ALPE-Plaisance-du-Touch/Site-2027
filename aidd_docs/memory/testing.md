@@ -52,4 +52,5 @@
 
 - `reprises/` runs TypeScript with Node itself: erasable syntax only, imports end in `.ts`, no Vitest.
 - A test never reads `reprises/.env` nor calls a real site or source: pass settings to `checkSettings`, a URL to `Site`, a temporary file to `Journal`, and `sleep` to `Site` so that a 429 costs no time.
+- `src/testing/recording-site.ts` is an in-memory site that keeps its writes; it refuses nothing, so a change to what is sent is proved by a run on `alpe_reprise`, not by the tests.
 - Assert what the report prints: counts and source ids, never a value.
