@@ -36,7 +36,7 @@ status: in-progress
         └── run.test.ts ✅
 ```
 
-## Changes made while building
+### Changes made while building
 
 - No application password: the school details are on the public page of each school, so nothing is read from `cpt/v1` and the WordPress settings left `reprises/.env`.
 - Bodies become the editor's Tiptap JSON rather than Markdown: the same API field and the same check, without escaping, and buttons and documents survive.
