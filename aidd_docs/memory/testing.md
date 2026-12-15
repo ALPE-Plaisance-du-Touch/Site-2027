@@ -41,6 +41,7 @@
 - The HelloAsso notification address is one per site: the tests that use or replace it run on the desktop project only, one after the other (`helloasso.spec.ts`). Their orders go to the far-off year 2095, kept between runs.
 - A family that joined is never deleted: remove its manual memberships first. Deleting a family keeps its parents: delete them too, or duplicate detection will find them.
 - After a Server Action, wait for what it changed, not for a notice: the address may hold the notice of the previous one.
+- The API counts an IPv6 network (/64) as one visitor: a test that plays several visitors gives each a network of its own (`public-reads.spec.ts`).
 - Public reads are cached: a change made through the API, not a Server Action, reaches the site only after `PUBLIC_CACHE_SECONDS`. Assert a value the test sets itself, never one an earlier run may have left.
 
 ## Browser QA

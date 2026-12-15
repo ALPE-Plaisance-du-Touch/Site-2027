@@ -1,6 +1,8 @@
 import 'server-only';
-import { updateTag } from 'next/cache';
+import { unstable_cache, updateTag } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
 const TIMEOUT_MS = 10_000;
@@ -70,19 +72,48 @@ export function refreshPublicReads(path: `/api/${string}`): void {
   for (const tag of CONTENTS_OF_WRITE[firstSegment(path, '/api/')] ?? []) updateTag(tagOf(tag));
 }
 
+/** The content asked for does not exist: an answer, never kept in the cache. */
+class MissingContent extends Error {}
+
 /**
- * Reads what everyone may see, through the cache. Nothing of the visitor goes with it: no cookie,
- * so that one answer serves everybody. A missing content leads to the site's « introuvable » page;
- * any other failure to the error page, never to a blank page.
+ * One read, kept for everybody. The API limits reads by address: the visitor's goes with the
+ * request, or all visitors together would share one limit. It is left out of the cache key on
+ * purpose, since the answer does not depend on it; as a `fetch` header it would give each visitor
+ * a cache of their own. `cache` reads once what a page and its metadata both ask for.
  */
-export async function readPublic<Data>(path: `/api/public/${string}`): Promise<Data> {
+const readOnce = cache(async (path: `/api/public/${string}`): Promise<unknown> => {
   const tags = CONTENTS_OF_READ[firstSegment(path, '/api/public/')];
   if (!tags) throw new Error(`No cache tags for ${path}`);
-  const response = await fetch(`${BACKEND_URL}${path}`, {
-    next: { revalidate: PUBLIC_CACHE_SECONDS, tags: tags.map(tagOf) },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (response.status === 404) redirect(MISSING_PATH);
-  if (!response.ok) throw new Error(`Public read failed: status ${response.status}`);
-  return (await response.json()) as Data;
+  const visitor = (await headers()).get('x-forwarded-for');
+  const read = unstable_cache(
+    async () => {
+      const response = await fetch(`${BACKEND_URL}${path}`, {
+        headers: visitor ? { 'x-forwarded-for': visitor } : {},
+        cache: 'no-store',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (response.status === 404) throw new MissingContent();
+      if (!response.ok) throw new Error(`Public read failed: status ${response.status}`);
+      return (await response.json()) as unknown;
+    },
+    [BACKEND_URL, path],
+    { revalidate: PUBLIC_CACHE_SECONDS, tags: tags.map(tagOf) },
+  );
+  return read();
+});
+
+/**
+ * Reads what everyone may see, through the cache. No cookie goes with it, so that one answer
+ * serves everybody. A missing content leads to the site's « introuvable » page; any other failure
+ * to the error page, never to a blank page.
+ */
+export async function readPublic<Data>(path: `/api/public/${string}`): Promise<Data> {
+  let data: unknown;
+  try {
+    data = await readOnce(path);
+  } catch (error) {
+    if (error instanceof MissingContent) redirect(MISSING_PATH);
+    throw error;
+  }
+  return data as Data;
 }

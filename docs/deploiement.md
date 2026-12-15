@@ -26,7 +26,7 @@ Seul le frontend (et Mailpit sur dev-j) rejoint le réseau `coolify`, où se tro
 | `HELLOASSO_CLIENT_ID`, `HELLOASSO_CLIENT_SECRET` | Non | Facultatives, les deux ou aucune : identifiants de l'API HelloAsso, pour le rapprochement hebdomadaire. Sans elles, il est sauté |
 | `HELLOASSO_API_URL` | Non | Facultative : l'API réelle par défaut, `https://api.helloasso-sandbox.com` pour le bac à sable |
 | `LOG_LEVEL` | Non | Facultative, `info` par défaut |
-| `RATE_LIMIT_MAX` | Non | Facultative : requêtes par minute et par adresse, 100 par défaut. Relevée le temps d'une reprise, puis remise |
+| `RATE_LIMIT_MAX` | Non | Facultative : requêtes par minute et par adresse, 100 par défaut. Les lectures que le site fait pour afficher une page comptent pour son visiteur, sauf celles servies par le cache. Relevée le temps d'une reprise, puis remise |
 | `JOBS_ENABLED` | Non | Facultative, `true` par défaut. `false` le temps d'une reprise : aucune tâche planifiée (doublons, conservation, rapprochement) ne fusionne ni ne supprime derrière elle. Redémarrer le backend après l'avoir remise |
 | `MAILPIT_USER`, `MAILPIT_PASSWORD` | Non | dev-j seulement. Sans espace |
 | `SMTP_HOST`, `MAIL_FROM` | Non | beta et production |
