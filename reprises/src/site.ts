@@ -156,7 +156,7 @@ export class Site {
       const parsed = parse(text);
       if (response.ok) return parsed as T;
       const code = typeof parsed === 'object' && parsed !== null && 'error' in parsed ? String(parsed.error) : '';
-      throw new SiteRefusal(method, shown, response.status, /^[a-z_]+$/.test(code) ? code : `http_${response.status}`);
+      throw new SiteRefusal(method, shown, response.status, /^[a-z_]+$/i.test(code) ? code : `http_${response.status}`);
     }
   }
 }

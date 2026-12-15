@@ -15,17 +15,21 @@ type Entries = Record<string, Record<string, string>>;
  * resumes where it stopped, and a run that has nothing left to do writes nothing.
  */
 export class Journal {
-  readonly #file: string;
+  readonly #file: string | null;
   readonly #entries: Entries;
 
-  constructor(file: URL | string) {
+  /** Null keeps it in memory only, for a dry run. */
+  constructor(file: URL | string | null) {
     this.#file = file instanceof URL ? fileURLToPath(file) : file;
-    this.#entries = read(this.#file);
+    this.#entries = this.#file === null ? {} : read(this.#file);
   }
 
-  /** The journal of one source (`wordpress`, `nocodb`) in `reprises/state/`. */
-  static of(source: string): Journal {
-    return new Journal(new URL(`${safe(source)}.json`, STATE_DIR));
+  /**
+   * The journal of one source (`wordpress`, `nocodb`) on one site, in `reprises/state/`: the ids
+   * of a rehearsal mean nothing to another site.
+   */
+  static of(source: string, siteUrl: string): Journal {
+    return new Journal(new URL(`${safe(source)}-${new URL(siteUrl).host.replace(/[^\w.]+/g, '-')}.json`, STATE_DIR));
   }
 
   get(kind: string, sourceId: string | number): string | undefined {
@@ -34,11 +38,21 @@ export class Journal {
 
   set(kind: string, sourceId: string | number, siteId: string): void {
     (this.#entries[safe(kind)] ??= {})[safe(sourceId)] = safe(siteId);
+    if (this.#file === null) return;
     mkdirSync(dirname(this.#file), { recursive: true });
     // Written beside it then renamed: a run killed while writing leaves the previous journal.
     const temporary = `${this.#file}.tmp`;
     writeFileSync(temporary, `${JSON.stringify(this.#entries, null, 2)}\n`);
     renameSync(temporary, this.#file);
+  }
+
+  /** The site ids written for a kind. */
+  siteIds(kind: string): string[] {
+    return Object.values(this.#entries[kind] ?? {});
+  }
+
+  sourceIds(kind: string): string[] {
+    return Object.keys(this.#entries[kind] ?? {});
   }
 
   size(kind: string): number {

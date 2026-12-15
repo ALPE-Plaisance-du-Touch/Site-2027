@@ -47,7 +47,7 @@ function drop(name: string): void {
     cwd: ROOT,
     stdio: 'inherit',
   });
-  console.log(`${name} dropped.`);
+  console.log(`${name} dropped. Remove the journals of its runs from reprises/state/ too.`);
 }
 
 if (import.meta.main) {
