@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 
 # Instruction: WordPress content
@@ -40,7 +40,9 @@ status: in-progress
 - Bodies become the editor's Tiptap JSON rather than Markdown: the same API field and the same check, without escaping, and buttons and documents survive.
 - A draft's former address answers a temporary 302 to its list until it is published: a browser would keep a 301.
 - No redirect for `/elu/…`: the address is a person's name and the list of redirects is public.
-- Still to do: the run on dev-j, with Julien's agreement.
+- Run on dev-j on 15 December 2026: 10 schools, 4 places, 5 actions, 3 pages, 105 news, 32 events, 66 files, 1044 redirects; a second run wrote nothing. All 230 sitemap addresses end on a 200 page in one hop at most, 48 of them by a temporary 302.
+- Left to the administration: the action « Forum des métiers » stays a draft on dev-j, its demonstration poster having no alternative text; the same want holds back the other drafts. A run after their publication makes their redirects permanent.
+- Left to Julien: revoke the token of dev-j, and drop `alpe_reprise` with its journal.
 
 ## Test Scope
 

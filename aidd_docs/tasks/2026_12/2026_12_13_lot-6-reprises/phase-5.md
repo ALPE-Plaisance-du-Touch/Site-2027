@@ -13,7 +13,11 @@ status: pending
 ├── docs/
 │   └── modele-donnees-existant.md ✏️
 └── reprises/
+    ├── .env.example ✏️
     ├── package.json ✏️
+    ├── src/config.ts ✏️
+    ├── src/config.test.ts ✏️
+    ├── src/wordpress/run.ts ✏️
     └── src/nocodb/ ✅
         ├── fixtures/ ✅
         ├── read.ts ✅
@@ -57,7 +61,8 @@ status: pending
 
 > Every table, read only, with the token of `.env`.
 
-1. `read.ts`: the tables of `modele-donnees-existant.md` with their links, paged; nothing printed but counts.
+1. First, the version a run expects comes from `src/backend/package.json` instead of `SITE_VERSION`, which leaves `.env`: the check stays, nobody types it. Never ask the site for it, it would be compared with itself.
+2. `read.ts`: the tables of `modele-donnees-existant.md` with their links, paged; nothing printed but counts.
 
 ### `2)` Years, people and memberships
 
