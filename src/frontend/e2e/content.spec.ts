@@ -105,8 +105,20 @@ test.describe('an editor with JavaScript', () => {
     await tool(page, 'Lien').click();
     await page.getByRole('dialog', { name: 'Lien' }).getByLabel('Adresse').fill('https://example.org');
     await press(page, 'Appliquer');
+    // The dialog gives the focus back a moment later: keys pressed before would be lost.
+    await expect(page.getByRole('dialog', { name: 'Lien' })).toBeHidden();
+    await expect(editor).toBeFocused();
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
+    await expect
+      .poll(() =>
+        editor.evaluate(
+          (element) =>
+            (element as HTMLElement & { editor: { state: { selection: { $from: { parent: { textContent: string } } } } } }).editor.state.selection.$from.parent
+              .textContent,
+        ),
+      )
+      .toBe('');
 
     await tool(page, 'Liste à puces').click();
     await editor.pressSequentially('Premier');
