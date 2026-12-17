@@ -54,6 +54,7 @@ export default defineConfig({
         'my-family.spec.ts',
         'seo.spec.ts',
         'redirects.spec.ts',
+        'public-reads.spec.ts',
       ],
       use: devices['Desktop Chrome'],
       dependencies: ['setup'],
@@ -109,6 +110,8 @@ export default defineConfig({
         PUBLIC_SITE_URL: SITE_URL,
         // Every visitor of a run has the same address. The limits have their own backend tests.
         RATE_LIMIT_MAX: '100000',
+        // As deployed: the site's server is the one proxy whose X-Forwarded-For counts.
+        TRUST_PROXY_HOPS: '1',
         AUTH_SECRET: 'browser-tests-only-never-deployed-anywhere',
         GOOGLE_CLIENT_ID: '',
         GOOGLE_CLIENT_SECRET: '',
