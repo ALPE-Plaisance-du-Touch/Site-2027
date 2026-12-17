@@ -299,6 +299,8 @@ Un parent ou un contact d'une famille. La fiche existe dès le lot 2, avec prén
 - famille, et rang dans la famille : parent 1 ou parent 2. Deux responsables au plus par famille pour l'instant. Quand le parent 1 quitte la famille, le parent 2 prend sa place.
 - date d'invitation au canal des adhérents, tenue par les workflows externes
 
+**Reprise** (lot 6) : une personne sans famille, par exemple un titulaire de mandat, reçoit aussi son téléphone, son métier et son suivi du forum, d'un jeton portant `import:write` seulement (403 `import_only` sinon). Sans ce téléphone, les canaux ne la reconnaîtraient plus.
+
 ### Adhésion
 
 Une adhésion d'une famille pour une année scolaire.
