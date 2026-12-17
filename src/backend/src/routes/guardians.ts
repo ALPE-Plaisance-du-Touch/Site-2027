@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { authorOf } from '../auth/access.js';
+import { authorOf, requireMigration } from '../auth/access.js';
 import { ApiError } from '../errors.js';
 import type { Guardian, Prisma } from '../generated/prisma/client.js';
 import {
@@ -7,7 +7,9 @@ import {
   deleteGuardian,
   updateGuardian,
   type GuardianInput,
+  type NewGuardian,
 } from '../reference/guardians.js';
+import { storedPhone } from '../management/normalize.js';
 import { WITH_DETAILS } from '../reference/mandates.js';
 import { errorResponseSchema } from './errors.js';
 import { mandateSchema, presentMandate } from './mandates.js';
@@ -21,6 +23,8 @@ import {
 const MAX_NAME_LENGTH = 80;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_ID_LENGTH = 64;
+const MAX_PHONE_LENGTH = 30;
+const MAX_TEXT_LENGTH = 120;
 
 // A program lists, creates and corrects the people of the mandates, as a migration brings those of
 // past bureaus. Everything stored about a person, and deleting one, stay with the back-office.
@@ -33,6 +37,18 @@ const inputProperties = {
   firstName: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
   lastName: { type: 'string', maxLength: MAX_NAME_LENGTH, pattern: '\\S' },
   email: { type: ['string', 'null'], format: 'email', maxLength: MAX_EMAIL_LENGTH },
+} as const;
+
+/** What a family's screen manages: a migration alone gives it to a person without a family. */
+const CONTACT_FIELDS = ['phone', 'occupation', 'careersForum'] as const;
+const contactProperties = {
+  phone: { type: ['string', 'null'], maxLength: MAX_PHONE_LENGTH, description: 'Migration only. As typed: stored as +33612345678' },
+  occupation: { type: ['string', 'null'], maxLength: MAX_TEXT_LENGTH, description: 'Migration only' },
+  careersForum: {
+    type: ['string', 'null'],
+    enum: ['TO_CONTACT', 'CONTACTED', 'SPEAKS', 'DECLINED', null],
+    description: 'Migration only',
+  },
 } as const;
 
 const guardianProperties = {
@@ -201,24 +217,29 @@ export async function guardianRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  app.post<{ Body: GuardianInput }>(
+  app.post<{ Body: NewGuardian }>(
     '/',
     {
       config: WRITE,
       schema: {
         summary: 'Create a guardian',
+        description: 'The phone, the occupation and the careers forum come from a migration (`import:write`) only.',
         tags: ['guardians'],
         body: {
           type: 'object',
           required: ['firstName', 'lastName'],
           additionalProperties: false,
-          properties: inputProperties,
+          properties: { ...inputProperties, ...contactProperties },
         },
         response: { 201: guardianSchema, 400: errorResponseSchema, ...refusals },
       },
     },
     async (request, reply) => {
-      const guardian = await createGuardian(app.db, authorOf(request), tidy(request.body));
+      const { phone, ...input } = request.body;
+      if (CONTACT_FIELDS.some((field) => request.body[field] !== undefined)) requireMigration(request, CONTACT_FIELDS.join(', '));
+      const stored = phone && storedPhone(phone);
+      if (phone && !stored) throw new ApiError(400, 'invalid_phone', 'This is not a phone number');
+      const guardian = await createGuardian(app.db, authorOf(request), { ...tidy(input), ...(stored && { phone: stored }) });
       return reply.code(201).send(present(guardian));
     },
   );
