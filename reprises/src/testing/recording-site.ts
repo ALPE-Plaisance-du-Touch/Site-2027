@@ -9,8 +9,7 @@ export interface RecordingSite extends SiteApi {
 }
 
 /** The site of a dry run, keeping what it was asked to write. */
-export function recordingSite(): RecordingSite {
-  const site = drySite();
+export function recordingSite(site: SiteApi = drySite()): RecordingSite {
   const writes: RecordingSite['writes'] = [];
   return {
     ...site,

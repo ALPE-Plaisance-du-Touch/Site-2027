@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"*.test.ts\" \"src/**/*.test.ts\"",
     "rehearsal": "node rehearsal.ts",
-    "wordpress": "node src/wordpress/run.ts"
+    "wordpress": "node src/wordpress/run.ts",
+    "nocodb": "node src/nocodb/run.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

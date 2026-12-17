@@ -7,7 +7,6 @@ export const ENV_FILE = new URL('../.env', import.meta.url);
 const RULES = {
   SITE_URL: originRule,
   SITE_TOKEN: (value: string) => /^alpe_[\w-]{20,}$/.test(value),
-  SITE_VERSION: (value: string) => /^\d+\.\d+\.\d+$/.test(value),
   NOCODB_URL: originRule,
   NOCODB_TOKEN: (value: string) => /^\S{20,}$/.test(value),
   NOCODB_BASE: (value: string) => /^[\w-]+$/.test(value),
@@ -17,7 +16,20 @@ export type Setting = keyof typeof RULES;
 export type Settings<Needed extends Setting> = Readonly<Record<Needed, string>>;
 
 /** The site and its token: what every run needs. */
-export const SITE_SETTINGS = ['SITE_URL', 'SITE_TOKEN', 'SITE_VERSION'] as const;
+export const SITE_SETTINGS = ['SITE_URL', 'SITE_TOKEN'] as const;
+
+/** The base read, with a read-only token. */
+export const NOCODB_SETTINGS = ['NOCODB_URL', 'NOCODB_TOKEN', 'NOCODB_BASE'] as const;
+
+const BACKEND_PACKAGE = new URL('../../src/backend/package.json', import.meta.url);
+
+/**
+ * The version of the API these scripts were written with: the one of the repository they come
+ * from. A run refuses a site of any other; never ask the site itself, it would always agree.
+ */
+export function repositoryVersion(file: URL = BACKEND_PACKAGE): string {
+  return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version;
+}
 
 export class ConfigError extends Error {
   override name = 'ConfigError';

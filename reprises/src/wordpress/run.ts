@@ -6,7 +6,7 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ENV_FILE, loadSettings, SITE_SETTINGS } from '../config.ts';
+import { ENV_FILE, loadSettings, repositoryVersion, SITE_SETTINGS } from '../config.ts';
 import { Journal } from '../journal.ts';
 import { Report } from '../report.ts';
 import { Site } from '../site.ts';
@@ -84,7 +84,7 @@ if (import.meta.main) {
       const file = values['env-file'] ? pathToFileURL(resolve(values['env-file'])) : ENV_FILE;
       const settings = loadSettings(SITE_SETTINGS, file);
       const site = new Site({ url: settings.SITE_URL, token: settings.SITE_TOKEN });
-      await site.checkTarget(settings.SITE_VERSION);
+      await site.checkTarget(repositoryVersion());
       target = { site, journal: Journal.of('wordpress', settings.SITE_URL), download: downloadWith() };
     }
     const source = await readWordPress();

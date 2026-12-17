@@ -24,6 +24,23 @@ describe('the report of a run', () => {
     );
   });
 
+  test('counts by reason the rows a rule leaves out, as read', () => {
+    const report = new Report();
+    report.leave('families', 'past retention');
+    report.leave('families', 'past retention');
+    report.leave('families', 'no school year');
+    assert.deepEqual(report.leftOut('families'), { 'past retention': 2, 'no school year': 1 });
+    assert.equal(
+      report.render(),
+      [
+        'families: read 3, created 0, updated 0, skipped 0, refused 0',
+        '  2 left out: past retention',
+        '  1 left out: no school year',
+      ].join('\n'),
+    );
+    assert.throws(() => report.leave('families', 'jean@example.org'), UnsafeReportError);
+  });
+
   test('refuses a value that looks like an address or a phone, without printing it', () => {
     for (const value of ['jean.dupont@example.org', '06 12 34 56 78', '0612345678', '06.12.34.56.78', '+33 6 12 34 56 78']) {
       assert.throws(() => safe(value), (error) => {
