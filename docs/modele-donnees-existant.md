@@ -301,3 +301,26 @@ Groupes de fiches qui désignent probablement la même personne, repérés par n
 - Fiches : LinkToAnotherRecord → CRM - Responsables (mm)
 - Familles : LinkToAnotherRecord → CRM - Familles (mm)
 - Fiche à garder : LinkToAnotherRecord → CRM - Responsables (mo)
+
+## Correspondances de la reprise
+
+Ce que `pnpm --dir reprises nocodb` fait de chaque table, après la reprise du WordPress qui crée les établissements. La reprise ne lit NocoDB qu'avec des requêtes `GET`, s'arrête avant d'écrire si une table ou une colonne utilisée manque, et n'affiche que des comptes et des identifiants de ligne. Une seconde exécution ne change rien. Les lignes que les durées de conservation du site supprimeraient ne sont pas reprises.
+
+| Table | Destination | Laissé de côté, ou signalé |
+| --- | --- | --- |
+| Réf - Années scolaires | Année scolaire : cotisation en centimes, formulaire HelloAsso. Le statut et les dates se calculent | Un `formSlug` illisible |
+| Réf - Établissements | Libellé HelloAsso et rattachement des établissements existants, reconnus à leur nom. Aucun n'est créé | Un établissement absent du site : ses enfants gardent son nom en toutes lettres. Un second nom pour le même établissement |
+| CRM - Familles | Famille : nom, notes | Dernière année adhérée terminée depuis plus de 3 ans, ou jamais adhérente et créée depuis plus de 3 ans |
+| CRM - Responsables | Les deux premiers parents d'une famille gardée ; un troisième, ou une personne sans famille, devient une personne seule. Coordonnées, métier, forum des métiers, date d'invitation WhatsApp | Parents d'une famille non reprise, sauf mandat ou candidature de moins de 3 ans. Adresse ou téléphone illisible : la personne est reprise sans. Nom ou prénom manquant : un tiret |
+| CRM - Adhésions | Adhésion : statut, origine, référence HelloAsso, montants, payeur, commentaire, date de réception. Un enfant par établissement de la dernière adhésion, sans niveau | Sans famille ou sans année. Une référence HelloAsso déjà sur le site n'est pas réécrite |
+| CRM - Mandats | Mandat, sans accord d'affichage du nom : il reste à demander | « Tête de liste » se lit dans les listes. « Responsable (adjoint) Bourse » et « Forum des métiers » : à saisir dans les contacts de l'action. Instance absente : CA |
+| Élections - Listes | Liste et résultats, toutes années | Établissement absent du site. Deux listes pour un même établissement du site : la seconde n'apporte que ses candidats |
+| Élections - Délégués | Candidat : rôle, résultat, personne liée | Non rattaché à une personne reprise et liste terminée depuis plus d'un an |
+| CRM - Événements | Événement interne d'une journée, publié, avec ses présents | Sans date. Présents non repris : leur nombre est signalé |
+| CRM - Doublons | Les groupes « Ne pas fusionner » : fiches jamais fusionnées ni proposées | Les autres, que la détection du site retrouve |
+| WhatsApp - Communautés | Communauté et son état | Sans identifiant WhatsApp |
+| WhatsApp - Canaux | Canal, compteurs, population, traitement des demandes, contrôle | Sans identifiant WhatsApp |
+| WhatsApp - Demandes | La dernière demande de chaque personne sur chaque canal | Les demandes précédentes, dont le nombre est gardé. Plus de 12 mois après la décision, ou la demande |
+| WhatsApp - Écarts | Écart : première et dernière détection, état, notifications | Plus de 12 mois après la dernière détection |
+
+Les colonnes calculées (lookup, rollup, formules) ne sont pas lues : le site les recalcule.

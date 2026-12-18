@@ -36,6 +36,7 @@ interface Listed {
 export class Report {
   readonly #counts = new Map<string, Record<Outcome, number>>();
   readonly #listed = new Map<string, Listed[]>();
+  readonly #left = new Map<string, Map<string, number>>();
 
   count(kind: string, outcome: Outcome, by = 1): void {
     const counts = this.#countsOf(safe(kind));
@@ -46,6 +47,18 @@ export class Report {
   refused(kind: string, sourceId: string | number, code: string): void {
     this.list(kind, sourceId, code);
     this.count(kind, 'refused');
+  }
+
+  /** A row read and left out by a rule: counted by reason, too many to be listed. */
+  leave(kind: string, reason: string): void {
+    const reasons = this.#left.get(safe(kind)) ?? new Map<string, number>();
+    reasons.set(safe(reason), (reasons.get(reason) ?? 0) + 1);
+    this.#left.set(kind, reasons);
+    this.count(kind, 'read');
+  }
+
+  leftOut(kind: string): Readonly<Record<string, number>> {
+    return Object.fromEntries(this.#left.get(kind) ?? []);
   }
 
   /** A row written, or left out, that an editor should look at. */
@@ -72,6 +85,7 @@ export class Report {
     for (const kind of kinds) {
       const counts = this.#countsOf(kind);
       lines.push(`${kind}: ${OUTCOMES.map((outcome) => `${outcome} ${counts[outcome]}`).join(', ')}`);
+      for (const [reason, times] of this.#left.get(kind) ?? []) lines.push(`  ${times} left out: ${reason}`);
       for (const { sourceId, reason } of this.listed(kind)) lines.push(`  ${sourceId}: ${reason}`);
     }
     return lines.join('\n');

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 ---
 
 # Instruction: NocoDB data
@@ -38,6 +38,10 @@ status: pending
         ├── channels.test.ts ✅
         └── run.ts ✅
 ```
+
+- Beyond the tree: `POST /api/guardians` takes a phone, an occupation and a careers forum state from a migration token only (`src/backend/src/routes/guardians.ts`), for a mandate holder without a family.
+- Beyond the tree: `context.ts` (retention rules) and `dry-site.ts` in `src/nocodb/`; rows left out by a rule counted in `report.ts`; a phone in an address masked in `site.ts`.
+- Beyond the tree: the editor browser test waits for the caret after a link (`src/frontend/e2e/content.spec.ts`).
 
 ## Test Scope
 

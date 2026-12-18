@@ -151,6 +151,27 @@ describe('guardians', () => {
     expect(program.body).not.toContain('Martin');
   });
 
+  it('take a phone and an occupation from a migration only', async () => {
+    const { token } = await createToken(context, admin, ['reference:write', 'import:write']);
+    const { token: other } = await createToken(context, admin, ['reference:write']);
+    const full = { ...CAMILLE, phone: '06 12 34 56 78', occupation: 'Boulange', careersForum: 'SPEAKS' };
+    const send = (with_: string, payload: object) => callWithToken(context, with_, { method: 'POST', url: URL, payload });
+
+    const { id } = (await send(token, full)).json<{ id: string }>();
+    expect(await context.app.db.guardian.findUnique({ where: { id } })).toMatchObject({
+      phone: '+33612345678',
+      occupation: 'Boulange',
+      careersForum: 'SPEAKS',
+      familyId: null,
+    });
+    expect((await send(token, { ...CAMILLE, phone: '12' })).json()).toMatchObject({ error: 'invalid_phone' });
+    for (const refused of [await send(other, full), await create(full)]) {
+      expect(refused.statusCode).toBe(403);
+      expect(refused.json()).toMatchObject({ error: 'import_only' });
+    }
+    expect(await context.app.db.guardian.count()).toBe(1);
+  });
+
   it('are created and corrected by a token with reference:write, without a family', async () => {
     const { token, id: tokenId } = await createToken(context, admin, ['reference:read', 'reference:write']);
     const { token: reader } = await createToken(context, admin, ['reference:read']);

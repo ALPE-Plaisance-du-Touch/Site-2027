@@ -64,6 +64,18 @@ describe('writing to the site', () => {
       return true;
     });
   });
+
+  test('hides a segment that may hold a phone or an address, and shows an identifier', async () => {
+    const site = siteOn(fake);
+    const id = 'a1b2c301-2345-4678-9abc-ef1234567890';
+    for (const [path, shown] of [
+      ['/api/gaps/33612345678%40c.us/notification', '/api/gaps/…/notification'],
+      ['/api/gaps/33612345678', '/api/gaps/…'],
+      [`/api/gaps/${id}/notification`, `/api/gaps/${id}/notification`],
+    ]) {
+      await assert.rejects(site.get(path!), { message: `GET ${shown}: 404 not_found` });
+    }
+  });
 });
 
 describe('checking the target before writing', () => {

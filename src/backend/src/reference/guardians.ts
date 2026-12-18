@@ -7,7 +7,7 @@ import {
 import { requireStillAllowed } from '../auth/access.js';
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
-import type { Guardian } from '../generated/prisma/client.js';
+import type { CareersForumStatus, Guardian } from '../generated/prisma/client.js';
 
 // Any constant, as long as nothing else locks with it. Families take it too: they write the same
 // people.
@@ -19,6 +19,13 @@ export interface GuardianInput {
   firstName: string;
   lastName: string;
   email?: string | null;
+}
+
+/** With what only a migration gives a person without a family. The phone is stored normalised. */
+export interface NewGuardian extends GuardianInput {
+  phone?: string | null;
+  occupation?: string | null;
+  careersForum?: CareersForumStatus | null;
 }
 
 /**
@@ -61,7 +68,7 @@ export async function refuseIfLinked(tx: Transaction, id: string): Promise<void>
 export function createGuardian(
   db: Database,
   author: AuditAuthor,
-  input: GuardianInput,
+  input: NewGuardian,
 ): Promise<Guardian> {
   return writeMandates(db, author, async (tx, audit) => {
     const guardian = await tx.guardian.create({ data: input });

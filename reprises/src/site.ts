@@ -105,7 +105,10 @@ export class Site {
   async call<T>(method: Method, path: string, body?: unknown): Promise<T> {
     if (!path.startsWith('/')) throw new Error('a path starts with "/"');
     // A query may hold a searched name: messages show the path alone.
-    const shown = path.split('?')[0]!;
+    // So may a segment: the key of a channel's participant is made of a phone number.
+    const shown = path
+      .split('?')[0]!
+      .replace(/\/(?![0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/|$))[^/]*(?:%|\d{9})[^/]*/g, '/…');
     const headers: Record<string, string> = { authorization: `Bearer ${this.#token}`, accept: 'application/json' };
     let payload: RequestInit['body'];
     if (body instanceof FormData) payload = body;
