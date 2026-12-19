@@ -16,7 +16,9 @@ status: pending
 ├── docs/
 │   ├── architecture.md ✏️
 │   └── deploiement.md ✏️
-├── reprises/package.json ✏️
+├── reprises/
+│   ├── package.json ✏️
+│   └── RETRAIT.md ✅
 └── src/
     ├── backend/package.json ✏️
     └── frontend/package.json ✏️
@@ -42,6 +44,7 @@ status: pending
 1. Every `package.json` at 0.6.0; « État actuel » in `architecture.md`.
 2. A go-live runbook in `deploiement.md`: jobs paused and rate limit raised, tokens made for the run, WordPress then NocoDB, the checks of each, tokens revoked, jobs back on, settings typed by hand.
 3. The memory brought up to date.
+4. `reprises/RETRAIT.md`, in French: when the migration code may go (after the go-live, once NocoDB is switched off), then each step in order. First the folder `reprises/` and every file that names it (root `package.json`, `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.claude/settings.json`, `.gitignore`, `aidd_docs/memory/`, `docs/`). Then the `import:write` scope: remove it from `src/backend/src/auth/scopes.ts` and follow what TypeScript reports, `isMigration` and every rule only a migration may cross, with their tests and route descriptions. Last, the gate to run. Every place it names is found by a search, listed in the sheet with the search that finds it.
 
 ### `2)` Run the contributor check
 
@@ -60,6 +63,6 @@ status: pending
 
 | Task | Acceptance criteria |
 | ---- | ------------------- |
-| 1 | `/api/health` and the `package.json` files say 0.6.0; the runbook lists every step of the go-live run |
+| 1 | `/api/health` and the `package.json` files say 0.6.0; the runbook lists every step of the go-live run; a search for `reprises` and `import:write` outside `reprises/` and `aidd_docs/tasks/` finds no place `RETRAIT.md` does not list |
 | 2 | The three commands exit with 0 |
 | 3 | Every scenario passes on the public address, and the tag points to the deployed commit |
