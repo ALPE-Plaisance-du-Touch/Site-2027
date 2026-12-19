@@ -2,6 +2,7 @@
 //   pnpm nocodb --dry-run               reads NocoDB, calls no site, writes nothing
 //   pnpm nocodb                         writes to the site of reprises/.env, after the WordPress run
 //   pnpm nocodb --env-file=other.env    the same, with other settings
+//   pnpm nocodb --site-env-file=site.env    the site of site.env, NocoDB still read with reprises/.env
 // A run stopped halfway resumes; a run with nothing left to do changes nothing.
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,15 +49,21 @@ export async function importNocoDb(context: Context): Promise<void> {
 if (import.meta.main) {
   try {
     const { values } = parseArgs({
-      options: { 'dry-run': { type: 'boolean', default: false }, 'env-file': { type: 'string' } },
+      options: {
+        'dry-run': { type: 'boolean', default: false },
+        'env-file': { type: 'string' },
+        'site-env-file': { type: 'string' },
+      },
     });
     const file = values['env-file'] ? pathToFileURL(resolve(values['env-file'])) : ENV_FILE;
+    // A rehearsal writes to a local site with a token of its own, and reads the same NocoDB.
+    const siteFile = values['site-env-file'] ? pathToFileURL(resolve(values['site-env-file'])) : file;
     const nocoDb = loadSettings(NOCODB_SETTINGS, file);
     let target: Pick<Context, 'site' | 'journal'>;
     if (values['dry-run']) {
       target = { site: drySite(), journal: new Journal(null) };
     } else {
-      const settings = loadSettings(SITE_SETTINGS, file);
+      const settings = loadSettings(SITE_SETTINGS, siteFile);
       const site = new Site({ url: settings.SITE_URL, token: settings.SITE_TOKEN });
       await site.checkTarget(repositoryVersion());
       target = { site, journal: Journal.of('nocodb', settings.SITE_URL) };
