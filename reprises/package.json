@@ -1,5 +1,6 @@
 {
   "name": "alpe-reprises",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "ALPE Plaisance du Touch — one-off migration scripts, run by hand, never deployed",

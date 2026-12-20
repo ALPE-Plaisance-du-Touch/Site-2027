@@ -168,7 +168,14 @@ La conception n'est considérée comme terminée qu'après une étape de **maque
 
 ## État actuel
 
-Lot 5 « Gestion » terminé le 13 décembre 2026 (version 0.5.0), après le lot 4 du 12 décembre, le lot 3 du 11 décembre, le lot 2 du 9 décembre et le lot 1 du 8 décembre :
+Lot 6 « Reprises » terminé le 20 décembre 2026 (version 0.6.0), après le lot 5 du 13 décembre, le lot 4 du 12 décembre, le lot 3 du 11 décembre, le lot 2 du 9 décembre et le lot 1 du 8 décembre :
+
+- Redirections : chaque ancienne adresse du WordPress répond par une 301 vers sa nouvelle page. Le frontend garde la liste en mémoire ; l'écran « Redirections » (admins techniques) en ajoute ou en retire.
+- Portées des reprises : `media:write` ouvre l'envoi de fichiers à un programme ; `import:write`, sur le jeton d'un administrateur seulement, ouvre ce qu'une reprise seule peut écrire (historique des adhésions, mandats des années passées, événements internes et présences, paires « Ne pas fusionner », téléphone et métier d'une personne sans famille).
+- Scripts de reprise dans `reprises/`, jamais déployés ni importés par les applications : le WordPress, lu par ses pages publiques seulement, a été repris sur dev-j ; NocoDB, lu en `GET` seulement, a été répété sur une base locale à partir d'une base jumelle aux données inventées, jamais sur dev-j. Les deux reprises définitives font partie de la mise en ligne (lot 7), selon `deploiement.md`, « Reprises à la mise en ligne ».
+- Le code des reprises se retire après la mise en ligne, une fois NocoDB éteint, en suivant `reprises/RETRAIT.md`.
+
+Lot 5 « Gestion » :
 
 - Gestion : familles, parents et enfants ; adhésions de l'année avec la qualité d'adhérent et le parcours calculés à l'heure de Paris, règlements à recevoir et doubles adhésions ; relances ; notifications HelloAsso reçues à une adresse secrète, traitées par les règles des workflows 1 et 2, avec les modifications proposées ; rapprochement hebdomadaire avec l'API HelloAsso, sauté tant que ses identifiants manquent ; doublons détectés chaque jour et fusionnés en une transaction ; élections et têtes de liste, dont le droit se déduit de la liste de l'année ; présences aux réunions internes ; archive annuelle anonyme ; durées de conservation appliquées chaque jour. Le droit de la trésorerie vient du mandat de trésorier de l'année.
 - Tâches planifiées dans le backend, une exécution par période quels que soient les redémarrages (`job_run`) : conservation, doublons, rapprochement HelloAsso, archive annuelle.
