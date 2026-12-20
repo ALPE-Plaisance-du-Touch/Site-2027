@@ -28,6 +28,9 @@ Seul le frontend (et Mailpit sur dev-j) rejoint le réseau `coolify`, où se tro
 | `LOG_LEVEL` | Non | Facultative, `info` par défaut |
 | `RATE_LIMIT_MAX` | Non | Facultative : requêtes par minute et par adresse, 100 par défaut. Les lectures que le site fait pour afficher une page comptent pour son visiteur, sauf celles servies par le cache. Relevée le temps d'une reprise, puis remise |
 | `JOBS_ENABLED` | Non | Facultative, `true` par défaut. `false` le temps d'une reprise : aucune tâche planifiée (doublons, conservation, rapprochement) ne fusionne ni ne supprime derrière elle. Redémarrer le backend après l'avoir remise |
+| `UMAMI_DB_PASSWORD` | Non | `openssl rand -hex 24` : mot de passe de la base d'Umami, créée avec son rôle par le service `umami-db` |
+| `UMAMI_APP_SECRET` | Non | `openssl rand -hex 32` : signe les sessions du tableau de bord d'Umami |
+| `UMAMI_WEBSITE_ID` | Non | Facultative : l'identifiant du site dans le tableau de bord d'Umami. Sans elle, rien n'est mesuré |
 | `MAILPIT_USER`, `MAILPIT_PASSWORD` | Non | dev-j seulement. Sans espace |
 | `SMTP_HOST`, `MAIL_FROM` | Non | beta et production |
 | `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Non | beta et production, selon le fournisseur. Par défaut : port 587, sans compte |
@@ -46,6 +49,7 @@ Sur le Coolify personnel de Julien (serveur OVPS, processeur ARM) : projet « AL
 | --- | --- |
 | `https://dev-j.site.alpe-plaisance.org` | Le site et l'administration |
 | `https://mail.dev-j.site.alpe-plaisance.org` | Mailpit : tous les e-mails de dev-j, liens de connexion compris. Identifiants dans les variables `MAILPIT_USER` et `MAILPIT_PASSWORD` de l'application |
+| `https://stats.dev-j.site.alpe-plaisance.org` | Le tableau de bord d'Umami, réservé à son compte |
 
 Pour créer un environnement semblable :
 
@@ -57,7 +61,22 @@ Pour créer un environnement semblable :
 6. Aperçus de pull requests désactivés : le dépôt est public, et un aperçu exécuterait le code proposé sur le serveur.
 7. Déploiement à chaque push : le même secret dans l'application Coolify et dans un webhook du dépôt GitHub (événement « push », JSON, adresse donnée par Coolify).
 
-## Notifications HelloAsso
+## Mesure d'audience
+
+Umami compte les visites des pages publiques, sans cookie (`objectifs-techniques.md`, « Protection des données »). Il tourne dans chaque environnement à côté du site, avec sa propre base dans le PostgreSQL de l'environnement :
+
+- `umami-db` crée la base `umami` et son rôle s'ils manquent, puis efface chaque jour ce qu'Umami a mesuré il y a plus de 13 mois : Umami, lui, garde tout.
+- `umami` sert son tableau de bord sur une adresse à lui. Le frontend relaie seulement son script et sa collecte, sous `/mesure/` : le visiteur ne parle qu'au site.
+- La base d'Umami n'entre pas dans les sauvegardes : des statistiques perdues ne gênent personne, et une sauvegarde les garderait au-delà de 13 mois.
+
+Pour l'ouvrir dans un environnement :
+
+1. DNS : une entrée A pour l'adresse du tableau de bord, par exemple `stats.<site>`, vers le serveur.
+2. Coolify : cette adresse comme domaine du service `umami`, avec `:3000` à la fin ; `UMAMI_DB_PASSWORD` et `UMAMI_APP_SECRET`, non disponibles pendant le build ; redéployer.
+3. Se connecter au tableau de bord avec le compte créé par Umami (`admin`, mot de passe `umami`) et changer ce mot de passe aussitôt.
+4. Ajouter le site, son domaine sans `https://`, puis copier son identifiant dans `UMAMI_WEBSITE_ID` et redéployer.
+5. Ouvrir une page publique : la visite apparaît dans le tableau de bord ; une page de l'administration n'y apparaît pas.
+
 
 HelloAsso prévient le site de chaque commande et de chaque paiement à une adresse qui contient un secret : `https://<site>/api/helloasso/notifications/<secret>`.
 

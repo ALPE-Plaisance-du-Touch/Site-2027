@@ -31,6 +31,7 @@ const PUBLIC_PAGES = [
   '/adhesion',
   '/contact',
   '/contact?action=bourse-aux-vetements&envoye=1',
+  '/mesure-d-audience',
   '/connexion',
   '/connexion?envoye=1',
   '/connexion?error=INVALID_TOKEN',

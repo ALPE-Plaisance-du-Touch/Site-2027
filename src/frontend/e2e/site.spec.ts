@@ -38,6 +38,29 @@ test.describe('site chrome', () => {
     await expect(header(page).getByRole('link', { name: /retour à l’accueil/ })).toBeVisible();
     await expect(footer(page)).toBeVisible();
   });
+
+  test('measures no audience without a Umami website', async ({ page }) => {
+    // The tests run without UMAMI_WEBSITE_ID, as locally: no script, no request to /mesure/.
+    const measured: string[] = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/mesure/')) measured.push(request.url());
+    });
+    await page.goto('/');
+    await expect(page.locator('script[src^="/mesure/"]')).toHaveCount(0);
+    expect(measured).toEqual([]);
+  });
+
+  test('lets a visitor refuse the audience measurement, then accept it again', async ({ page }) => {
+    await page.goto('/mesure-d-audience');
+    await expect(page.getByRole('status')).toHaveText('Vos visites sont comptées, sans cookie.');
+    await page.getByRole('button', { name: 'Refuser la mesure d’audience' }).click();
+    await expect(page.getByRole('status')).toHaveText('Vos visites ne sont pas comptées sur ce navigateur.');
+    // What Umami's script reads before counting a visit.
+    expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBe('1');
+    await page.reload();
+    await page.getByRole('button', { name: 'Accepter la mesure d’audience' }).click();
+    expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBeNull();
+  });
 });
 
 test.describe('phone menu', () => {

@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
 const backendUrl = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
+// Umami, the audience measurement: absent locally and in the tests, which then measure nothing.
+const umamiUrl = process.env.UMAMI_URL;
 
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 
@@ -40,10 +42,19 @@ const nextConfig: NextConfig = {
   },
   images: { formats: ['image/avif', 'image/webp'] },
   async rewrites() {
-    return [
+    return {
+      // Before the pages: the catch-all page of the site would answer these addresses otherwise.
+      // Only the script and the collection of Umami are relayed, never its dashboard.
+      beforeFiles: umamiUrl
+        ? [
+            { source: '/mesure/script.js', destination: `${umamiUrl}/mesure.js` },
+            { source: '/mesure/envoi', destination: `${umamiUrl}/envoi` },
+          ]
+        : [],
       // The browser only ever talks to this origin; the API is relayed to the backend.
-      { source: '/api/:path*', destination: `${backendUrl}/api/:path*` },
-    ];
+      afterFiles: [{ source: '/api/:path*', destination: `${backendUrl}/api/:path*` }],
+      fallback: [],
+    };
   },
   async headers() {
     // The Content-Security-Policy is set per request, with a nonce, by src/proxy.ts.
