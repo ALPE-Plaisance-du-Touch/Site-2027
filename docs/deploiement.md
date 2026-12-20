@@ -76,6 +76,49 @@ Les workflows de messagerie (5 à 8) lisent et écrivent aujourd'hui dans NocoDB
 3. Le faire workflow par workflow, en lançant chacun une fois à la main et en lisant ses écritures dans le journal d'audit (« Canaux de messagerie »).
 4. Les workflows 1 et 2 (HelloAsso) ne sont pas basculés : ils s'éteignent quand l'adresse de notification du site est donnée à HelloAsso.
 
+## Reprises à la mise en ligne
+
+Le contenu du WordPress puis les données de NocoDB entrent dans la production par les scripts de `reprises/`, depuis l'ordinateur de la personne qui mène la reprise, au travers de l'API. Ils ont été répétés : le WordPress sur dev-j, NocoDB sur une base locale seulement (`pnpm --dir reprises rehearsal create`, puis `drop`). Les données réelles de NocoDB ne passent jamais par dev-j.
+
+**Préparer**, sur l'ordinateur :
+
+1. Le dépôt à la version déployée : un script refuse un site d'une autre version que celle de son dépôt (`/api/health`).
+2. `pnpm install` dans `reprises/`, puis `reprises/.env` copié de `reprises/.env.example`. Le remplir sans jamais le coller dans une conversation : `SITE_URL` (adresse de la production), puis `NOCODB_URL`, `NOCODB_TOKEN` (jeton d'un compte NocoDB en lecture seule) et `NOCODB_BASE` (la base réelle, telle que son adresse la montre).
+3. `reprises/state/` vide des journaux d'une autre base : un journal garde les identifiants d'un site, et une reprise s'arrête devant celui d'une autre base.
+
+**Avant la première écriture**, dans Coolify :
+
+1. `JOBS_ENABLED=false` : aucune tâche ne fusionne ni ne supprime derrière la reprise.
+2. `RATE_LIMIT_MAX=6000` : la reprise enchaîne les appels depuis une seule adresse ; elle attend d'elle-même sur un refus 429, mais une limite basse la ralentit beaucoup.
+3. Redéployer, puis les contrôles après un déploiement.
+
+**Jetons**, créés par un administrateur dans « Jetons d'API », avec la durée la plus courte, un par reprise, mis tour à tour dans `SITE_TOKEN` :
+
+| Reprise | Portées |
+| --- | --- |
+| WordPress | `content:read`, `content:write`, `media:write`, `reference:read`, `reference:write` |
+| NocoDB | `content:read`, `content:write`, `reference:read`, `reference:write`, `management:read`, `management:write`, `channels:read`, `channels:write`, `import:write` |
+
+**WordPress**, d'abord : il crée les établissements que NocoDB rattache.
+
+1. `pnpm --dir reprises wordpress --dry-run` : les comptes par nature, sans appeler le site.
+2. `pnpm --dir reprises wordpress`, puis une seconde fois : la seconde ne crée rien.
+3. Contrôles : le rapport (fichiers refusés par leur type, contenus laissés en brouillon faute de texte alternatif, coordonnées des établissements réunis à vérifier) ; des anciennes adresses prises au hasard (un article, une page, une catégorie, un établissement, un événement, un fichier) répondent par une 301 vers une page qui répond ; les actualités, événements et actions s'affichent avec leurs images.
+
+**NocoDB**, ensuite, avec le second jeton :
+
+1. `pnpm --dir reprises nocodb --dry-run` : le script vérifie qu'il lit chaque table et colonne utilisée, puis donne ses comptes, sans appeler le site.
+2. `pnpm --dir reprises nocodb`, puis une seconde fois : la seconde ne crée rien. Le rapport se termine par la comparaison des adhésions de chaque année et de leurs statuts, des deux côtés.
+3. Contrôles : les écrans « Adhésions de l'année », « Familles », « Équipe et mandats », « Élections », « Présences », « Doublons » et « Relances » lisent comme NocoDB ; ce que le rapport signale se traite à la main : téléphones illisibles, fonctions sans équivalent à saisir dans les commissions des actions, établissements au libellé HelloAsso déjà pris (correspondances dans `modele-donnees-existant.md`, « Correspondances de la reprise »).
+
+**Après les deux reprises** :
+
+1. Révoquer les deux jetons dans « Jetons d'API », puis retirer `SITE_TOKEN` et `NOCODB_TOKEN` de `reprises/.env`.
+2. Retirer `RATE_LIMIT_MAX` et `JOBS_ENABLED` dans Coolify, puis redéployer.
+3. Le lendemain : « Doublons » ne montre aucune paire marquée « Ne pas fusionner » dans NocoDB, et les responsables sont toujours là.
+4. Saisir à la main ce qu'aucune reprise n'apporte : les réglages (adresse de contact, adresses de fonction, chiffres clés, réseaux, organisation HelloAsso), les membres des commissions des actions, les accords d'affichage des noms à demander aux titulaires de mandat. Puis l'adresse de notification HelloAsso, les identifiants de son API et la bascule des workflows n8n, ci-dessus.
+5. `reprises/state/` garde les journaux de la production : les supprimer quand NocoDB est éteint, avec le code des reprises (`reprises/RETRAIT.md`).
+
 ## Tâches planifiées
 
 Le backend lance lui-même ses tâches, toutes les dix minutes, et note chaque exécution dans la table `job_run`. Une tâche s'exécute une fois par période, quels que soient les redémarrages ; une exécution en échec est reprise au passage suivant. Rien à régler dans Coolify.

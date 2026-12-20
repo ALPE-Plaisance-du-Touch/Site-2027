@@ -56,3 +56,5 @@
 - `src/testing/recording-site.ts` is an in-memory site that keeps its writes; it refuses nothing, so a change to what is sent is proved by a run on `alpe_reprise`, not by the tests.
 - `src/nocodb/fixtures/nocodb.ts` holds the invented extracts, dated from 17 December 2026 (`NOW`): `rehearsal()` gives them with an empty site, journal and report.
 - Assert what the report prints: counts and source ids, never a value.
+- Rehearse on `alpe_reprise`: `pnpm --dir reprises rehearsal create`, the backend on it with `JOBS_ENABLED=false` and `RATE_LIMIT_MAX=6000` on a port of its own, an administrator's token in a file of `reprises/state/`, then `pnpm --dir reprises nocodb --site-env-file=<that file>`: NocoDB stays read with `reprises/.env`. Drop the database and the journals of `127.0.0.1` after.
+- An agent rehearses NocoDB on a base with invented rows, a twin of the real one; a run on the real base is Julien's, and prints counts only.
