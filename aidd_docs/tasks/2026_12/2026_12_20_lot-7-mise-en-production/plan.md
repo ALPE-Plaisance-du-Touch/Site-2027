@@ -1,6 +1,6 @@
 ---
 objective: "alpe-plaisance.org serves the new site in production (1.0.0), after a beta, with its legal pages, its security contact, Umami audience measurement and passed audits; the WordPress content and the NocoDB data are brought over by the runbook, the WordPress stays read-only on another address until the migration is checked, NocoDB is switched off and the migration code removed."
-status: pending
+status: in-progress
 ---
 
 # Plan: Lot 7, go-live

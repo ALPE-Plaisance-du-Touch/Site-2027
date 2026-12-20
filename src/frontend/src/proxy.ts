@@ -51,7 +51,7 @@ export const config = {
     // Pages only. Static assets carry no markup to protect, and the API answers with the
     // backend's own, stricter policy.
     {
-      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|healthz$).*)',
+      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|\\.well-known/security.txt$|healthz$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

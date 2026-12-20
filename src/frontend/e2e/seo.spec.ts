@@ -110,4 +110,24 @@ test.describe('search engines and sharing', () => {
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/Disallow: \/\s*$/m);
   });
+
+  test('security.txt says where to report a flaw, as RFC 9116 asks', async ({ request, baseURL }) => {
+    const response = await request.get('/.well-known/security.txt', { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+    const fields = Object.fromEntries(
+      (await response.text())
+        .trim()
+        .split('\n')
+        .map((line) => line.split(/: (.*)/s, 2) as [string, string]),
+    );
+    const site = new URL(baseURL!).origin;
+    expect(fields.Contact).toBe(`${site}/contact`);
+    expect(fields.Canonical).toBe(`${site}/.well-known/security.txt`);
+    expect(fields.Policy).toBe(`${site}/mentions-legales`);
+    expect(fields['Preferred-Languages']).toContain('fr');
+    const expires = Date.parse(fields.Expires ?? '');
+    expect(expires).toBeGreaterThan(Date.now());
+    expect(expires).toBeLessThanOrEqual(Date.now() + 366 * 24 * 60 * 60 * 1000);
+  });
 });
