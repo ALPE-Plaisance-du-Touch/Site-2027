@@ -26,7 +26,7 @@ Référentiels : OWASP Top 10, OWASP ASVS niveau 2, recommandations de l'ANSSI.
 | Téléversements : type vérifié sur le contenu, taille bornée, images réencodées, métadonnées retirées | En place (médiathèque) : JPEG, PNG, WebP et PDF reconnus à leurs premiers octets, 10 Mo au plus ; images réencodées sans métadonnées. Un PDF garde ses propriétés |
 | `pnpm audit` et analyse des dépendances en intégration continue, mises à jour automatisées | En place : audit à chaque pull request, mises à jour proposées par Dependabot sur `dev-j` |
 | Conteneurs sans privilèges, base de données non exposée, sauvegardes chiffrées et restauration testée | En place, conteneurs vérifiés sur dev-j, restauration essayée en local ; copie des sauvegardes hors du serveur à faire avec la production |
-| Fichier `security.txt` et procédure de signalement | À faire, lot 7 |
+| Fichier `security.txt` et procédure de signalement | En place : `/.well-known/security.txt` renvoie au formulaire de contact, et la procédure est dans les mentions légales |
 
 ## Accessibilité
 
@@ -130,7 +130,7 @@ Accessibilité, bonnes pratiques et SEO : 100 partout.
 - **Droits des personnes** : accès, rectification, effacement et export prévus dans le modèle de données dès leur création, pas ajoutés ensuite.
 - **Sous-traitants** recensés : HelloAsso (adhésion), service d'envoi d'e-mails, Google pour la connexion des bénévoles qui la choisissent.
 - **Enfants** : aucune identité n'est stockée. Un enfant est un rang dans la famille (« enfant 1 », « enfant 2 »), un établissement et un niveau ; ni âge ni année de naissance ne sont collectés. Ces lignes restent des données personnelles, puisqu'elles sont rattachées à une famille identifiée : accès restreint et journalisé, même durée de conservation que la famille, et vérification de la nécessité d'une analyse d'impact avant tout développement.
-- Mentions légales, politique de confidentialité et registre des traitements rédigés au lot 7. Ces pages n'existent pas sur le site actuel.
+- Mentions légales, politique de confidentialité et déclaration d'accessibilité rédigées au lot 7 dans `docs/pages-legales/`, puis saisies comme pages dans l'administration de chaque environnement ; le registre des traitements est `docs/registre-traitements.md`. Ces pages n'existent pas sur le site actuel.
 
 ## Référencement
 

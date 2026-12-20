@@ -20,6 +20,7 @@ import type {
 import { createAction, publishAction, type NewAction } from '../content/actions.js';
 import { createEvent, parisDay, parisMidnight, publishEvent, type NewEvent } from '../content/events.js';
 import { markdownToRichContent } from '../content/markdown.js';
+import { LEGAL_PAGES } from './legal-pages.js';
 import { cleanFile, storeFile, updateTexts } from '../content/media.js';
 import { createNews, publishNews } from '../content/news.js';
 import { createPage, publishPage, type NewPage } from '../content/pages.js';
@@ -333,10 +334,10 @@ const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSl
     parentSlug: 'association',
     body: 'Texte de démonstration.\n\n[Le programme du forum](/api/media/demo-media-programme/file)',
   },
-  { title: 'Mentions légales', slug: 'mentions-legales', body: 'Texte de démonstration.' },
-  // Placeholders: their texts come with the compliance work of lot 7.
-  { title: 'Politique de confidentialité', slug: 'politique-de-confidentialite', body: 'Texte de démonstration.' },
-  { title: 'Accessibilité', slug: 'accessibilite', body: 'Texte de démonstration.' },
+  // The drafts of lot 7, to be completed with the association's details before the go-live.
+  { title: 'Mentions légales', slug: 'mentions-legales', body: LEGAL_PAGES['mentions-legales']! },
+  { title: 'Politique de confidentialité', slug: 'politique-de-confidentialite', body: LEGAL_PAGES['politique-de-confidentialite']! },
+  { title: 'Accessibilité', slug: 'accessibilite', body: LEGAL_PAGES['accessibilite']! },
 ];
 
 const DEMO_PLACES = [
