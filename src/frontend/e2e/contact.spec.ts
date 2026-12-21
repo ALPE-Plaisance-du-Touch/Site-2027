@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { messagesWith } from './support/mailpit';
-import { apiAs, expect, test, uniqueAddress } from './support/test';
+import { SESSIONS, apiAs, expect, test, uniqueAddress } from './support/test';
 
 // The API refuses what is sent sooner than this after the form is shown.
 const FILLING_MS = 3100;
@@ -146,5 +146,16 @@ test.describe('home page', () => {
     await expect(page.getByRole('region', { name: 'Présents de la maternelle au lycée' })).toContainText('Jules Verne');
     await page.getByRole('region', { name: /par famille/ }).getByRole('link', { name: 'Adhérer' }).click();
     await expect(title(page)).toHaveText('Adhésion');
+  });
+});
+
+test.describe('form sendings', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('stay under 1 MB, except the media library’s files', async ({ request }) => {
+    const body = 'x'.repeat(2 * 1024 * 1024);
+    expect((await request.post('/contact', { data: body })).status()).toBe(413);
+    expect((await request.post('/admin/familles', { data: body })).status()).toBe(413);
+    expect((await request.post('/admin/mediatheque', { data: body, maxRedirects: 0 })).status()).toBe(200);
   });
 });

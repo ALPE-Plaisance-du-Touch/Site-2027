@@ -9,6 +9,7 @@ const HSTS_MAX_AGE_SECONDS = 63_072_000;
 
 // Files sent to the media library go through a Server Action: several of 10 MB at most each, as
 // the API accepts them, and the boundaries of the form. Kept in step with mediatheque/limits.ts.
+// src/proxy.ts holds every other address to 1 MB.
 const UPLOAD_BODY_LIMIT = '50mb';
 
 // Browser features the site never uses are switched off for the page and any embedded frame.
