@@ -14,7 +14,7 @@ export type BadgeTone = keyof typeof TONES;
 export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {
   return (
     <span
-      className={`inline-block rounded-pill px-3 py-1 text-2xs leading-normal font-bold tracking-wide whitespace-nowrap uppercase ${TONES[tone]}`}
+      className={`inline-block rounded-pill px-3 py-1 text-2xs leading-normal font-bold tracking-wide wrap-break-word uppercase max-w-full ${TONES[tone]}`}
     >
       {children}
     </span>
