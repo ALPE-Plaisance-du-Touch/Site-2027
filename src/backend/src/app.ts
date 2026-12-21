@@ -1,4 +1,4 @@
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyError, type FastifyInstance, type FastifyRequest } from 'fastify';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
@@ -51,6 +51,8 @@ import { settingsRoutes } from './routes/settings.js';
 import { API_VERSION } from './version.js';
 
 const RATE_LIMIT_WINDOW = '1 minute';
+/** How many more calls a signed-in session makes than a visitor. */
+const SIGNED_IN_BUDGET_FACTOR = 10;
 const MAX_BODY_BYTES = 1024 * 1024;
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 const INTERNAL_ERROR_STATUS = 500;
@@ -118,8 +120,16 @@ export async function buildApp(
     crossOriginResourcePolicy: { policy: 'same-site' },
   });
 
+  // Per client address, except a signed-in session, counted on its own with a wider budget: each
+  // page of the administration makes several calls. The access hook, which runs first, has found
+  // its account; a token stays counted by address.
+  const sessionOf = (request: FastifyRequest) => (request.account && !request.apiToken ? request.account.id : null);
   await app.register(rateLimit, {
-    max: config.RATE_LIMIT_MAX,
+    max: (request) => (sessionOf(request) ? config.RATE_LIMIT_MAX * SIGNED_IN_BUDGET_FACTOR : config.RATE_LIMIT_MAX),
+    keyGenerator: (request) => {
+      const account = sessionOf(request);
+      return account ? `account:${account}` : request.ip;
+    },
     timeWindow: RATE_LIMIT_WINDOW,
   });
 

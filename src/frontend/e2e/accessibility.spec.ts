@@ -37,6 +37,7 @@ const PUBLIC_PAGES = [
   '/connexion?error=INVALID_TOKEN',
   '/connexion?error=invalid_email',
   '/connexion/confirmer?token=x',
+  '/trop-de-demandes',
 ];
 
 const ADMIN_PAGES = [
