@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
   title: 'Confirmer la connexion',
-  // The address of this page holds the single-use token.
-  referrer: 'no-referrer',
+  // The address of this page holds the single-use token: never told to another site. Not
+  // 'no-referrer', with which browsers send the form's origin as null, and the API refuses it.
+  referrer: 'same-origin',
 };
 
 /**
  * Where the e-mail link leads. The token is only used when the person presses the button:
- * mail scanners open links, and would otherwise use it up before anyone does.
+ * mail scanners open links, and would otherwise use it up before anyone does. The form posts it,
+ * so that another site cannot sign a visitor in to an account of its own.
  */
 export default async function ConfirmPage({ searchParams }: PageProps<'/connexion/confirmer'>) {
   const { token } = await searchParams;
@@ -24,7 +26,7 @@ export default async function ConfirmPage({ searchParams }: PageProps<'/connexio
           Une dernière étape : appuyez sur le bouton pour vous connecter sur cet appareil.
         </p>
       </div>
-      <form action="/api/auth/magic-link/verify" method="get">
+      <form action="/api/auth/magic-link/verify" method="post">
         <input type="hidden" name="token" value={token} />
         <Button type="submit" size="lg" fullWidth>
           Me connecter
