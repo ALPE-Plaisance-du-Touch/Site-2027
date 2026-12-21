@@ -22,6 +22,7 @@ test.describe('site chrome', () => {
       ['Mentions légales', '/mentions-legales'],
       ['Politique de confidentialité', '/politique-de-confidentialite'],
       ['Accessibilité', '/accessibilite'],
+      ['Plan du site', '/plan-du-site'],
       ['Connexion', '/connexion'],
     ] as const) {
       await expect(footer(page).getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
@@ -29,6 +30,21 @@ test.describe('site chrome', () => {
     // A network of the demonstration settings.
     const networks = footer(page).getByRole('navigation', { name: 'Nous suivre' });
     await expect(networks.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', /facebook\.com/);
+  });
+
+  test('has a site map: every menu entry, the schools, the actions and the legal pages', async ({ page }) => {
+    await page.goto('/plan-du-site');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan du site');
+    const site = page.getByRole('region', { name: 'Le site' });
+    for (const label of [...MENU, 'Accueil', 'Adhérer', 'Contact', 'L’équipe']) {
+      await expect(site.getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
+    await expect(site.getByRole('link', { name: /Jules Verne/ })).toHaveAttribute('href', '/etablissements/jules-verne');
+    await expect(site.getByRole('link', { name: 'Bourse aux vêtements' })).toHaveAttribute('href', '/actions/bourse-aux-vetements');
+    const information = page.getByRole('region', { name: 'Informations' });
+    for (const label of ['Mentions légales', 'Accessibilité', 'Mesure d’audience']) {
+      await expect(information.getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
   });
 
   test('shows an address no page answers as « Page introuvable », with a 404', async ({ page }) => {

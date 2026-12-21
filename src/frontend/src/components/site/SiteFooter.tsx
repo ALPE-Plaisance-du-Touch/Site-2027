@@ -11,7 +11,7 @@ const ABOUT: MenuLink[] = [
   ...(association ? [{ label: 'Présentation', href: association.href }, ...(association.children ?? [])] : []),
   CONTACT_LINK,
 ];
-const INFORMATION: MenuLink[] = [...LEGAL_LINKS, { label: 'Connexion', href: '/connexion' }];
+const INFORMATION: MenuLink[] = [...LEGAL_LINKS, { label: 'Plan du site', href: '/plan-du-site' }, { label: 'Connexion', href: '/connexion' }];
 
 const LINK = 'inline-block border-0 py-2 text-on-brand underline-offset-4 hover:text-on-brand hover:underline';
 
