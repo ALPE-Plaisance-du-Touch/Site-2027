@@ -109,6 +109,7 @@ export function CandidateForm({
   submitLabel,
   idPrefix,
   people,
+  mayAppointHead = false,
 }: {
   action: Action<CandidateFormState>;
   initial: CandidateFormState['values'];
@@ -117,19 +118,22 @@ export function CandidateForm({
   idPrefix: string;
   /** The people the candidate may be, for the bureau; absent, the link is left as it is. */
   people?: [string, string][];
+  /** The bureau only names a head of list: that right opens the school's messages. */
+  mayAppointHead?: boolean;
 }) {
   const [state, submit, isPending] = useActionState(action, null);
   const form = useFocusOnError(state);
   const values = state?.values ?? initial;
   const errors = state?.errors ?? {};
   const id = (name: string) => `${idPrefix}-${name}`;
+  const roles = mayAppointHead || initial.role === 'HEAD_OF_LIST' ? CANDIDATE_ROLES : [...CANDIDATE_ROLES].filter(([role]) => role !== 'HEAD_OF_LIST');
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
       <FormError message={errors.form} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Prénom" id={id('firstName')} name="firstName" defaultValue={values.firstName} error={errors.firstName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
         <Input label="Nom" id={id('lastName')} name="lastName" defaultValue={values.lastName} error={errors.lastName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
-        <Select label="Rôle" id={id('role')} name="role" options={CANDIDATE_ROLES} defaultValue={values.role} error={errors.role} />
+        <Select label="Rôle" id={id('role')} name="role" options={roles} defaultValue={values.role} error={errors.role} />
         <Select
           label="Résultat"
           id={id('result')}

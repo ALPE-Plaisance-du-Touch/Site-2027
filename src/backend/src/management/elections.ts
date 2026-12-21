@@ -64,27 +64,33 @@ export interface CandidateInput {
 
 /**
  * A write on a list, one at a time with the people it may link. The author is read again: the
- * bureau acts on any school, a head of list on its own only.
+ * bureau acts on any school, a head of list on its own only. `write` learns whether the author
+ * may appoint a head of list: the bureau only, since that right opens a school's messages.
  */
 function writeElections<Result>(
   db: Database,
   author: AuditAuthor,
   schoolOf: (tx: Transaction) => Promise<string>,
-  write: (tx: Transaction, audit: AuditRecorder) => Promise<Result>,
+  write: (tx: Transaction, audit: AuditRecorder, mayAppointHead: boolean) => Promise<Result>,
   bureauOnly = false,
 ): Promise<Result> {
   return writeWithAudit(db, author, async (tx, audit) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${PEOPLE_LOCK}::bigint)`;
     const schoolId = await schoolOf(tx);
+    let mayAppointHead = true;
     if (author.type !== 'SYSTEM') {
       const account = await stillActingAccount(tx, author);
-      const isAllowed =
-        account !== null &&
-        (canAccess(account, ALL_LISTS) || (!bureauOnly && account.headOfListSchoolIds.includes(schoolId)));
+      mayAppointHead = account !== null && canAccess(account, ALL_LISTS);
+      const isAllowed = mayAppointHead || (account !== null && !bureauOnly && account.headOfListSchoolIds.includes(schoolId));
       if (!isAllowed) throw new ApiError(403, 'forbidden', 'Not allowed for this account');
     }
-    return write(tx, audit);
+    return write(tx, audit, mayAppointHead);
   });
+}
+
+/** A head of list names the other candidates, never a head: the bureau does. */
+function refuseHeadAppointment(mayAppointHead: boolean, appoints: boolean): void {
+  if (!mayAppointHead && appoints) throw new ApiError(403, 'head_by_bureau', 'Only the bureau appoints a head of list');
 }
 
 async function schoolOfList(tx: Transaction, id: string): Promise<string> {
@@ -169,7 +175,8 @@ export function deleteList(db: Database, author: AuditAuthor, id: string): Promi
 // ---------------------------------------------------------------------------------------------
 
 export function addCandidate(db: Database, author: AuditAuthor, listId: string, input: CandidateInput) {
-  return writeElections(db, author, (tx) => schoolOfList(tx, listId), async (tx, audit) => {
+  return writeElections(db, author, (tx) => schoolOfList(tx, listId), async (tx, audit, mayAppointHead) => {
+    refuseHeadAppointment(mayAppointHead, input.role === 'HEAD_OF_LIST');
     await refuseUnknownGuardian(tx, input.guardianId);
     const position = (await tx.candidate.count({ where: { listId } })) + 1;
     const candidate = await tx.candidate.create({ data: { ...input, listId, position } });
@@ -185,8 +192,11 @@ async function findCandidate(tx: Transaction, listId: string, id: string) {
 }
 
 export function updateCandidate(db: Database, author: AuditAuthor, listId: string, id: string, input: Partial<CandidateInput>) {
-  return writeElections(db, author, (tx) => schoolOfList(tx, listId), async (tx, audit) => {
+  return writeElections(db, author, (tx) => schoolOfList(tx, listId), async (tx, audit, mayAppointHead) => {
     const before = await findCandidate(tx, listId, id);
+    const becomesHead = input.role === 'HEAD_OF_LIST' && before.role !== 'HEAD_OF_LIST';
+    const headChangesPerson = (input.role ?? before.role) === 'HEAD_OF_LIST' && input.guardianId !== undefined && input.guardianId !== before.guardianId;
+    refuseHeadAppointment(mayAppointHead, becomesHead || headChangesPerson);
     await refuseUnknownGuardian(tx, input.guardianId);
     const fields = changed(CANDIDATE_FIELDS, before, input);
     if (fields.length === 0) {
