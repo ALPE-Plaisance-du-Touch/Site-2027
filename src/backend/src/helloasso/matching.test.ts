@@ -32,6 +32,12 @@ describe('matching a family', () => {
     expect(matchFamily([parent({ email: 'camille@example.org', phone: '0698765432' })], guardians, lastJoined)).toBe('martin');
   });
 
+  it('not by an address another family typed for its parent 2, while it is held elsewhere', () => {
+    const typed = [known('x', 'martin', { email: 'jo@example.org', emailUnverified: true }), known('y', 'roux', { email: 'jo@example.org' })];
+    expect(matchFamily([parent({ email: 'jo@example.org' })], typed, lastJoined)).toBe('roux');
+    expect(matchFamily([parent({ email: 'jo@example.org' })], typed.slice(0, 1), lastJoined)).toBe('martin');
+  });
+
   it('then by a phone, whatever its writing', () => {
     expect(matchFamily([parent({ email: 'autre@example.org', phone: '+33698765432' })], guardians, lastJoined)).toBe('durand');
   });

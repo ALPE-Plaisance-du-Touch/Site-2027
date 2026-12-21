@@ -100,6 +100,9 @@ export function createAuth({ config, db, mailer, log }: AuthDependencies) {
             };
           },
           after: async (user) => {
+            // The parent signed in with it: the address is theirs.
+            const { guardianId } = user as { guardianId?: string | null };
+            if (guardianId) await db.guardian.update({ where: { id: guardianId }, data: { emailUnverified: false } });
             await recordAudit(db, { type: 'SYSTEM' }, {
               action: 'CREATE',
               objectType: 'ACCOUNT',
