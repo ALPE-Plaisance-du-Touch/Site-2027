@@ -11,16 +11,16 @@ Audit fait le 21 décembre 2026 sur `dev-j` (commit 804daff), avant la mise en p
 
 ## Résultat
 
-Aucun constat de gravité haute. Quatre de gravité moyenne, dont deux corrigés ; le reste est à décider par Julien ou planifié.
+Aucun constat de gravité haute. Cinq de gravité moyenne : quatre corrigés, et le mot de passe d'Umami changé sur dev-j. Parmi les constats de gravité basse, un est corrigé, quatre sont planifiés et un est accepté.
 
 | # | Gravité | Constat | État |
 | --- | --- | --- | --- |
-| M1 | Moyenne | « Ma famille » accepte pour le parent 2 l'adresse d'un parent d'une autre famille. Si cette adresse n'a pas encore de compte, sa première connexion et ses paiements HelloAsso peuvent être rattachés à la famille de l'auteur (`management/my-family.ts`, `helloasso/matching.ts`) | **À décider** : refuser une adresse déjà connue ailleurs (au risque de révéler qu'elle existe), ou la tenir pour « non vérifiée » jusqu'à la première connexion de son titulaire |
+| M1 | Moyenne | « Ma famille » accepte pour le parent 2 l'adresse d'un parent d'une autre famille. Si cette adresse n'a pas encore de compte, sa première connexion et ses paiements HelloAsso peuvent être rattachés à la famille de l'auteur (`management/my-family.ts`, `helloasso/matching.ts`) | **Corrigé** (PR #84) : l'adresse reste « non vérifiée » jusqu'à la première connexion de son titulaire, et cède la place à la même adresse tenue par une autre famille |
 | M2 | Moyenne | L'invitation du parent 2 envoyait un lien de connexion sans la limite par adresse (5 par quart d'heure) des autres demandes | **Corrigé** (PR #78) |
 | M3 | Moyenne | Le secret de l'adresse de notification HelloAsso figurait dans les journaux, au milieu du chemin de la requête : qui lit les journaux pouvait forger des notifications | **Corrigé** (PR #78) |
 | M4 | Moyenne | Le tableau de bord d'Umami démarre avec `admin` / `umami` | **Fait sur dev-j** ; à refaire au premier démarrage de chaque environnement (`deploiement.md`, « Mesure d'audience ») |
-| R1 | Moyenne | Un administrateur qui enchaîne vite les pages atteint la limite de 100 requêtes par minute et par adresse : chaque page de l'administration fait plusieurs appels à l'API. Constaté sur dev-j : 23 chargements de « Mandats » en une minute, puis « Page indisponible » au lieu d'un message qui dise d'attendre | **À décider** : compter à part les lectures d'une session connectée, ou relever la limite, et afficher « Trop de demandes, réessayez dans une minute » |
-| B1 | Basse | Une tête de liste peut nommer une autre personne tête de liste (`management/elections.ts`), qui reçoit alors les messages de l'établissement | **À décider** : voulu ou non |
+| R1 | Moyenne | Un administrateur qui enchaîne vite les pages atteint la limite de 100 requêtes par minute et par adresse : chaque page de l'administration fait plusieurs appels à l'API. Constaté sur dev-j : 23 chargements de « Mandats » en une minute, puis « Page indisponible » au lieu d'un message qui dise d'attendre | **Corrigé** (PR #83) : une session connectée a son propre compteur, dix fois plus large ; au-delà, la page « Trop de demandes » dit d'attendre |
+| B1 | Basse | Une tête de liste peut nommer une autre personne tête de liste (`management/elections.ts`), qui reçoit alors les messages de l'établissement | **Corrigé** (PR #81) : seul le bureau nomme une tête de liste |
 | B2 | Basse | L'application se connecte à PostgreSQL avec le rôle `alpe`, super-utilisateur de l'image officielle. Aucune injection n'existe (requêtes SQL brutes toutes paramétrées), mais une faille future atteindrait toute la base | Planifié : un rôle propriétaire sans droits de super-utilisateur pour l'application |
 | B3 | Basse | Le lien de connexion se consomme par un simple GET : un tiers peut faire ouvrir à quelqu'un un lien qui le connecte au compte du tiers | Planifié : confirmer par un POST depuis `/connexion/confirmer`, la page déjà envoyée par e-mail |
 | B4 | Basse | Toutes les Server Actions acceptent 50 Mo, celles des pages publiques comprises (formulaire de contact) | Planifié : une route dédiée aux envois de fichiers, la limite par défaut ailleurs |

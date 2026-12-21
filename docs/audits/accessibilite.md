@@ -16,15 +16,13 @@ Revue faite le 21 décembre 2026 sur `dev-j` (commit 804daff), au regard du RGAA
 
 ## Résultat
 
-Sur les 71 critères applicables, 60 sont conformes, 1 n'est pas conforme et 10 attendent l'écoute ou la relecture des contenus : **taux provisoire de 98 %** sur les critères évalués (60 sur 61). 35 critères ne s'appliquent pas : pas de cadre, de vidéo, de son, de CAPTCHA ni de moteur de recherche.
+Sur les 73 critères applicables, 63 sont conformes, aucun n'est non conforme et 10 attendent l'écoute ou la relecture des contenus : **taux provisoire de 100 %** sur les critères évalués (63 sur 63). 33 critères ne s'appliquent pas : pas de cadre, de vidéo, de son, de CAPTCHA ni de moteur de recherche.
 
 Corrigé pendant l'audit :
 
 - **10.12** : avec l'espacement du texte élargi, les étiquettes des cartes d'actualité (« Représentation des parents ») débordaient de 3 pixels à 320 pixels de large. Elles passent désormais à la ligne ; le test de chaque page vérifie aussi cet espacement (PR à part).
 
-Non conforme :
-
-- **12.1** : le site n'a qu'un système de navigation, le menu. Le RGAA en demande deux parmi le menu, un plan du site et un moteur de recherche. Correction proposée : une page « Plan du site », liée depuis le pied de page, qui reprend les pages que liste déjà `sitemap.xml`.
+- **12.1** : le site n'avait qu'un système de navigation, le menu, quand le RGAA en demande deux. Une page « Plan du site », liée depuis le pied de page, reprend désormais le menu, les autres pages et les pages d'information (PR #82) ; 12.3 et 12.4 s'appliquent depuis.
 
 Non vérifié à ce jour :
 
@@ -91,9 +89,11 @@ C : conforme. NC : non conforme. NA : non applicable. Attente : écoute au lecte
 | 11.10, 11.11 | C | Champs obligatoires annoncés, erreurs expliquées avec la correction attendue |
 | 11.12 | NA | Ni engagement juridique ni transaction financière sur le site |
 | 11.13 | C | `autocomplete` sur les champs qui concernent le visiteur |
-| 12.1 | **NC** | Un seul système de navigation |
+| 12.1 | C | Menu et plan du site (PR #82) |
 | 12.2 | C | Menu au même endroit sur chaque page |
-| 12.3 à 12.5 | NA | Ni plan du site ni moteur de recherche (voir 12.1) |
+| 12.3 | C | Le plan du site reprend le menu, les établissements, les actions et les autres pages, lus à chaque affichage |
+| 12.4 | C | Plan du site lié au même endroit, le pied de page, sur chaque page publique |
+| 12.5 | NA | Pas de moteur de recherche |
 | 12.6 | C | Zones nommées |
 | 12.7 | C | « Aller au contenu », premier arrêt de chaque page, mène au contenu |
 | 12.8 | C | Ordre de tabulation logique : menu, puis contenu |
