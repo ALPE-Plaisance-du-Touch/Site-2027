@@ -28,8 +28,8 @@ Seul le frontend (et Mailpit sur dev-j) rejoint le réseau `coolify`, où se tro
 | `LOG_LEVEL` | Non | Facultative, `info` par défaut |
 | `RATE_LIMIT_MAX` | Non | Facultative : requêtes par minute et par adresse, 100 par défaut. Les lectures que le site fait pour afficher une page comptent pour son visiteur, sauf celles servies par le cache. Relevée le temps d'une reprise, puis remise |
 | `JOBS_ENABLED` | Non | Facultative, `true` par défaut. `false` le temps d'une reprise : aucune tâche planifiée (doublons, conservation, rapprochement) ne fusionne ni ne supprime derrière elle. Redémarrer le backend après l'avoir remise |
-| `UMAMI_DB_PASSWORD` | Non | `openssl rand -hex 24` : mot de passe de la base d'Umami, créée avec son rôle par le service `umami-db` |
-| `UMAMI_APP_SECRET` | Non | `openssl rand -hex 32` : signe les sessions du tableau de bord d'Umami |
+| `UMAMI_DB_PASSWORD` | Non | `openssl rand -hex 24` : mot de passe de la base d'Umami, créée avec son rôle par le service `umami-db`. Lettres et chiffres seulement : il entre tel quel dans l'adresse de connexion d'Umami, qu'un `@`, `/`, `:`, `#` ou `?` casse, et Umami redémarre alors en boucle |
+| `UMAMI_APP_SECRET` | Non | `openssl rand -hex 32` : signe les sessions du tableau de bord d'Umami. Lettres et chiffres seulement : Coolify interprète un `$` dans une variable non littérale |
 | `UMAMI_WEBSITE_ID` | Non | Facultative : l'identifiant du site dans le tableau de bord d'Umami. Sans elle, rien n'est mesuré |
 | `MAILPIT_USER`, `MAILPIT_PASSWORD` | Non | dev-j seulement. Sans espace |
 | `SMTP_HOST`, `MAIL_FROM` | Non | beta et production |
