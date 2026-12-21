@@ -121,6 +121,7 @@ export default async function ElectoralListPage({ params }: Props) {
                 submitLabel={`Enregistrer le candidat ${candidate.position}`}
                 idPrefix={`candidat-${candidate.position}`}
                 {...(isBureau && { people: people[index] ?? [] })}
+                mayAppointHead={isBureau}
               />
               <form action={removeCandidate.bind(null, list.id, candidate.id)}>
                 <Button type="submit" variant="ghost" size="lg">
@@ -136,6 +137,7 @@ export default async function ElectoralListPage({ params }: Props) {
           initial={{ firstName: '', lastName: '', role: 'CANDIDATE', result: '', guardianId: '', notes: '' }}
           submitLabel="Ajouter le candidat"
           idPrefix="candidat-nouveau"
+          mayAppointHead={isBureau}
         />
       </Panel>
     </>

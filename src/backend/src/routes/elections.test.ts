@@ -145,6 +145,26 @@ describe('elections', () => {
       expect((await as(head).get('/api/memberships')).statusCode).toBe(403);
     });
 
+    it('names the other candidates, but never a head: the bureau does', async () => {
+      const head = await headOf('daudet');
+      const [own] = (await as(head).get(URL)).json<{ items: { id: string }[] }>().items;
+      await context.app.db.guardian.create({ data: { id: 'autre', firstName: 'Sacha', lastName: 'Autre' } });
+      const candidates = `${URL}/${own?.id}/candidates`;
+
+      const asHead = await as(head).post(candidates, { firstName: 'Sacha', lastName: 'Autre', role: 'HEAD_OF_LIST', guardianId: 'autre' });
+      expect(asHead.statusCode).toBe(403);
+      expect(asHead.json()).toMatchObject({ error: 'head_by_bureau' });
+
+      const colistier = (await as(head).post(candidates, { firstName: 'Sacha', lastName: 'Autre', guardianId: 'autre' })).json<{ candidates: { id: string; firstName: string; role: string }[] }>();
+      const sacha = colistier.candidates.find(({ firstName }) => firstName === 'Sacha');
+      expect(sacha?.role).not.toBe('HEAD_OF_LIST');
+      expect((await as(head).patch(`${candidates}/${sacha?.id}`, { role: 'HEAD_OF_LIST' })).statusCode).toBe(403);
+      const alix = colistier.candidates.find(({ firstName }) => firstName === 'Alix');
+      expect((await as(head).patch(`${candidates}/${alix?.id}`, { guardianId: 'autre' })).statusCode).toBe(403);
+
+      expect((await as(bureau).patch(`${candidates}/${sacha?.id}`, { role: 'HEAD_OF_LIST' })).statusCode).toBe(200);
+    });
+
     it('keeps no right from a list of last year', async () => {
       const head = await headOf('daudet', year - 1);
       expect((await as(head).get('/api/session')).json()).toMatchObject({ headOfListSchoolIds: [] });

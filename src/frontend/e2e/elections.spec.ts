@@ -102,6 +102,8 @@ test.describe('a head of list', () => {
     await page.getByRole('link', { name: 'Alphonse Daudet' }).click();
     await expect(title(page)).toContainText('Alphonse Daudet');
     await expect(page.getByLabel('Personne de la gestion')).toHaveCount(0);
+    // Only the bureau names a head of list.
+    await expect(page.locator('#candidat-nouveau-role option')).toHaveText(['Candidat']);
 
     await page.goto('/admin/elections/demo-liste-verne');
     await expect(title(page)).not.toContainText('Jules Verne');
