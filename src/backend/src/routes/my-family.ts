@@ -18,6 +18,9 @@ import { errorResponseSchema } from './errors.js';
 // A parent of the family, by session only: no token, no scope.
 const PARENTS = { access: 'FAMILY' } as const;
 
+/** Per invited address, as for a sign-in link asked for: nobody's mailbox can be flooded. */
+const INVITE_LIMIT = { max: 5, timeWindow: '15 minutes' };
+
 const MAX_ID_LENGTH = 64;
 const MAX_NAME_LENGTH = 80;
 const MAX_TEXT_LENGTH = 120;
@@ -90,6 +93,10 @@ export async function myFamilyRoutes(app: FastifyInstance): Promise<void> {
     if (!familyId) throw new ApiError(403, 'forbidden', 'Not allowed for this account');
     return familyId;
   };
+  const checkInviteLimit = app.createRateLimit({
+    ...INVITE_LIMIT,
+    keyGenerator: (request) => `invite:${(request as { invited?: string }).invited ?? ''}`,
+  });
   const tags = ['my-family'];
 
   app.get('/', {
@@ -128,12 +135,19 @@ export async function myFamilyRoutes(app: FastifyInstance): Promise<void> {
       summary: 'Send the other parent a sign-in link to « Ma famille »',
       tags,
       params: idParams,
-      response: { 202: objectOf({ status: { type: 'string' } }), ...onWrite },
+      response: { 202: objectOf({ status: { type: 'string' } }), ...onWrite, 429: errorResponseSchema },
     },
   }, async (request, reply) => {
     const familyId = familyOf(request);
     if (callerOf(request).guardianId === request.params.id) throw new ApiError(409, 'self', 'Invite the other parent');
     const email = await parentToInvite(app.db, familyId, request.params.id);
+    const limit = await checkInviteLimit(Object.assign(request, { invited: email }));
+    if (!limit.isAllowed && limit.isExceeded) {
+      return reply
+        .code(429)
+        .header('retry-after', limit.ttlInSeconds)
+        .send({ error: 'too_many_requests', message: 'Too many requests, retry later' });
+    }
     await app.auth.api.signInMagicLink({ body: { email }, headers: fromNodeHeaders(request.headers) });
     return reply.code(202).send({ status: 'accepted' });
   });

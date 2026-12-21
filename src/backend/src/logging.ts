@@ -4,9 +4,12 @@ export interface LogStream {
   write(line: string): void;
 }
 
-/** URL without its query: queries carry sign-in tokens and searched names. */
+/** The HelloAsso notification address holds its secret in the path. */
+const SECRET_PATHS = /^(\/api\/helloasso\/notifications\/)[^/]+/;
+
+/** URL without its query nor secret: queries carry sign-in tokens and searched names. */
 function pathOf(url: string): string {
-  return url.split('?', 1)[0] ?? '';
+  return (url.split('?', 1)[0] ?? '').replace(SECRET_PATHS, '$1:secret');
 }
 
 /** Request logs say what happened, never who: no address, no query, no header. */
