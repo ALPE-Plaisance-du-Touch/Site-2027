@@ -56,7 +56,8 @@ services:
       HOST: 0.0.0.0
       PORT: "4000"
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      DATABASE_URL: postgresql://alpe:${POSTGRES_PASSWORD:-}@db:5432/alpe
+      # The application's role, without the rights of a superuser (service app-db).
+      DATABASE_URL: postgresql://alpe_app:${APP_DB_PASSWORD:-}@db:5432/alpe
       PUBLIC_SITE_URL: ${BASE_URL:?}
       # The proxy of the server writes the visitor's address, the frontend passes it on.
       TRUST_PROXY_HOPS: "1"
@@ -78,7 +79,7 @@ services:
       FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
       DEMO_DATA: "false"
     depends_on:
-      db:
+      app-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/api/ready"]
@@ -113,6 +114,69 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 60s
+      start_interval: 2s
+
+  # Gives the application a role of its own: owner of its database, without the rights of a
+  # superuser, which `alpe` keeps for backups, restores and Umami's setup. Runs again at each start,
+  # and from restore-db.sh, so that every table, the migrations' included, belongs to it.
+  app-db:
+    <<: *hardening
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    user: postgres
+    environment:
+      PGHOST: db
+      PGUSER: alpe
+      PGPASSWORD: ${POSTGRES_PASSWORD:-}
+      PGDATABASE: alpe
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        rm -f /tmp/ready
+        if [ -z "$$APP_DB_PASSWORD" ]; then
+          echo "APP_DB_PASSWORD is required." >&2
+          exit 1
+        fi
+        echo "SELECT 'CREATE ROLE alpe_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'alpe_app') \\gexec
+        ALTER ROLE alpe_app PASSWORD :'password';
+        ALTER DATABASE alpe OWNER TO alpe_app;
+        ALTER SCHEMA public OWNER TO alpe_app;
+        DO \$$do\$$
+        DECLARE item record;
+        BEGIN
+          -- Tables, views and the sequences no column owns: a table takes its own sequences along.
+          FOR item IN SELECT c.oid::regclass AS name FROM pg_class c
+            WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'S')
+              AND c.relowner <> 'alpe_app'::regrole
+              AND NOT EXISTS (SELECT FROM pg_depend d WHERE d.objid = c.oid AND d.classid = 'pg_class'::regclass AND d.deptype IN ('a', 'i'))
+          LOOP
+            EXECUTE format('ALTER TABLE %s OWNER TO alpe_app', item.name);
+          END LOOP;
+          FOR item IN SELECT t.oid::regtype AS name FROM pg_type t
+            WHERE t.typnamespace = 'public'::regnamespace AND t.typtype IN ('e', 'd') AND t.typowner <> 'alpe_app'::regrole
+          LOOP
+            EXECUTE format('ALTER TYPE %s OWNER TO alpe_app', item.name);
+          END LOOP;
+          FOR item IN SELECT p.oid::regprocedure AS name FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace AND p.proowner <> 'alpe_app'::regrole
+          LOOP
+            EXECUTE format('ALTER ROUTINE %s OWNER TO alpe_app', item.name);
+          END LOOP;
+        END
+        \$$do\$$;" |
+          psql -q -v ON_ERROR_STOP=1 -v password="$$APP_DB_PASSWORD"
+        touch /tmp/ready
+        while true; do sleep 86400; done
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
       start_period: 60s
       start_interval: 2s
 

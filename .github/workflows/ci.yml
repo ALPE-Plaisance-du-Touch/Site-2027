@@ -135,6 +135,7 @@ jobs:
       MAILPIT_USER: ci
       MAILPIT_PASSWORD: ci-only
       UMAMI_DB_PASSWORD: ci-only
+      APP_DB_PASSWORD: ci-only-app
       UMAMI_APP_SECRET: ci-only-ci-only-ci-only-ci-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
