@@ -96,6 +96,16 @@ describe('« Ma famille »', () => {
     expect((await call(context, parent, { method: 'POST', url: `${URL}/guardians/camille/invite` })).json()).toMatchObject({ error: 'self' });
   });
 
+  it('invites the same address five times a quarter of an hour, no more', async () => {
+    const invite = () => call(context, parent, { method: 'POST', url: `${URL}/guardians/dominique/invite` });
+    for (let i = 0; i < 5; i++) expect((await invite()).statusCode).toBe(202);
+    const before = context.mailer.sent.length;
+    const refused = await invite();
+    expect(refused.statusCode).toBe(429);
+    expect(refused.json()).toMatchObject({ error: 'too_many_requests' });
+    expect(context.mailer.sent.length).toBe(before);
+  });
+
   it('hides the members’ group from a family that is not a member', async () => {
     await context.app.db.membership.deleteMany();
     expect(await read()).toMatchObject({ membership: { quality: 'NON_MEMBER', state: 'NONE' }, membersChannelUrl: null });

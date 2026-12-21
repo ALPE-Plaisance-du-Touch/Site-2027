@@ -61,6 +61,15 @@ describe('logs', () => {
     }
   });
 
+  it('hold the HelloAsso notification path without its secret', async () => {
+    const secret = 'a-webhook-secret-nobody-reads';
+    await app.inject({ method: 'POST', url: `/api/helloasso/notifications/${secret}`, payload: {} });
+
+    const output = lines.join('');
+    expect(output).toContain('/api/helloasso/notifications/:secret');
+    expect(output).not.toContain(secret);
+  });
+
   it('report a delivery failure without its recipient', async () => {
     vi.spyOn(mailer, 'send').mockRejectedValue(
       Object.assign(new Error(`550 unknown user ${EMAIL}`), { code: 'EENVELOPE', responseCode: 550 }),
