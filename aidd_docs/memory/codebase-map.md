@@ -21,6 +21,7 @@
 - `src/frontend/src/lib/content-actions.ts`: save, publish, move and delete, shared by the Server Actions of every content screen.
 - `src/frontend/src/app/(site)/`: the public pages; `[...chemin]` answers every background page, `/introuvable` is the 404 that `proxy.ts` gives its status.
 - `src/frontend/src/components/site/`: the chrome of the public site (header, phone menu, footer, breadcrumb, page hero), its cards and JSON-LD, server components except the menu links.
+- `src/frontend/src/components/site/Audience.tsx`: Umami's script on the public pages only, when `UMAMI_WEBSITE_ID` is set; `next.config.ts` relays `/mesure/` to Umami, `/mesure-d-audience` lets a visitor refuse it.
 - `src/frontend/src/lib/seo.ts`: title, description, canonical address and share card of every public page.
 - `src/frontend/src/lib/public-api.ts`: public reads through the cache, tagged by what they show; `callAsAccount` refreshes the tags of every write it makes.
 - `src/frontend/src/components/ui/`: design system components, reimplemented for the site and the back-office.

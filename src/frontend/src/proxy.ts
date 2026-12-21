@@ -48,10 +48,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Pages only. Static assets carry no markup to protect, and the API answers with the
-    // backend's own, stricter policy.
+    // Pages only. Static assets carry no markup to protect, the API answers with the backend's
+    // own, stricter policy, and /mesure/ is Umami's script and collection, relayed as they are.
     {
-      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|\\.well-known/security.txt$|healthz$).*)',
+      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|\\.well-known/security.txt$|mesure/|healthz$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

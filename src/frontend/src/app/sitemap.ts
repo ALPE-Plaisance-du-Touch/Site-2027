@@ -6,7 +6,7 @@ import { absolute } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 
 /** The lists, whose content changes with what they list. */
-const LISTS = ['/', '/actions', '/etablissements', '/actualites', '/agenda', '/association/equipe', '/adhesion', '/contact'];
+const LISTS = ['/', '/actions', '/etablissements', '/actualites', '/agenda', '/association/equipe', '/adhesion', '/contact', '/mesure-d-audience'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { entries } = await readPublic<{ entries: { path: string; updatedAt: string }[] }>('/api/public/sitemap');

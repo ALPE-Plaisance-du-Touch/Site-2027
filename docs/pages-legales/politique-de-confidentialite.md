@@ -43,7 +43,7 @@ Chaque année, l'association garde aussi un bilan chiffré de ses adhésions, sa
 
 Nous comptons les visites avec Umami, installé sur notre propre serveur. Il ne dépose aucun cookie, ne garde aucun identifiant d'une visite à l'autre et ne transmet rien à un autre service. Les pages de l'administration ne sont pas mesurées.
 
-Pour refuser cette mesure, activez dans votre navigateur le réglage « Ne pas me suivre » (Do Not Track) : vos visites ne seront plus comptées.
+Vous pouvez la refuser, ou l'accepter de nouveau, depuis la page [Mesure d'audience](/mesure-d-audience) : votre choix vaut pour le navigateur utilisé. Le réglage « Ne pas me suivre » de votre navigateur, quand il existe, est aussi respecté. Les données mesurées sont effacées après 13 mois.
 
 ## Vos droits
 
