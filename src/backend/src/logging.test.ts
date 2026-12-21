@@ -48,8 +48,10 @@ describe('logs', () => {
     const token = /token=(\w+)/.exec(mailer.sent[0]?.text ?? '')?.[1] ?? '';
     expect(token).not.toBe('');
     await app.inject({
+      method: 'POST',
       url: '/api/auth/magic-link/verify',
-      query: { token },
+      headers: { origin: SITE_ORIGIN, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: `token=${token}`,
       remoteAddress: CLIENT_ADDRESS,
     });
     await app.inject({ url: '/api/nowhere?search=Dupont', remoteAddress: CLIENT_ADDRESS });

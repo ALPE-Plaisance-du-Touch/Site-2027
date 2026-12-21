@@ -142,14 +142,21 @@ export async function authRoutes(
     },
   );
 
-  app.get<{ Querystring: { token: string } }>(
+  // The confirmation page posts its form here, as a browser does without JavaScript.
+  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_request, body, done) => {
+    done(null, Object.fromEntries(new URLSearchParams(body as string)));
+  });
+
+  // A POST, from the site's own page only: another site cannot sign a visitor in to its own account.
+  app.post<{ Body: { token: string } }>(
     '/magic-link/verify',
     {
       config: { access: 'public', rateLimit: CLIENT_LIMIT },
       schema: {
         summary: 'Use a sign-in link',
         tags: ['auth'],
-        querystring: { type: 'object', required: ['token'], properties: { token: parameter } },
+        consumes: ['application/x-www-form-urlencoded', 'application/json'],
+        body: { type: 'object', required: ['token'], properties: { token: parameter } },
         response: { 302: redirectResponseSchema, 400: errorResponseSchema },
       },
     },
@@ -158,7 +165,7 @@ export async function authRoutes(
         method: 'GET',
         path: '/magic-link/verify',
         query: {
-          token: request.query.token,
+          token: request.body.token,
           callbackURL: SIGNED_IN_PATH,
           errorCallbackURL: SIGN_IN_PATH,
         },

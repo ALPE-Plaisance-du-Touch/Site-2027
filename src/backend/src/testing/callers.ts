@@ -88,7 +88,12 @@ export async function signIn({ app, mailer }: TestContext, email: string): Promi
     payload: { email },
   });
   const token = /token=(\w+)/.exec(mailer.sent.at(-1)?.text ?? '')?.[1] ?? '';
-  const opened = await app.inject({ url: '/api/auth/magic-link/verify', query: { token } });
+  const opened = await app.inject({
+    method: 'POST',
+    url: '/api/auth/magic-link/verify',
+    headers: { origin: SITE_ORIGIN },
+    payload: { token },
+  });
   return opened.cookies
     .map(({ name, value }) => `${name}=${encodeURIComponent(value)}`)
     .join('; ');
