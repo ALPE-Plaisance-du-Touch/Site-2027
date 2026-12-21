@@ -79,4 +79,16 @@ describe('logs', () => {
 
     expect(lines.join('')).not.toContain(EMAIL);
   });
+
+  it('report an unexpected error by its name and code, never its message', async () => {
+    vi.spyOn(app.db, '$queryRaw').mockRejectedValue(
+      Object.assign(new Error(`Unique constraint failed on ${EMAIL}`), { name: 'PrismaClientKnownRequestError', code: 'P2002', meta: { target: EMAIL } }),
+    );
+    expect((await app.inject({ url: '/api/ready' })).statusCode).toBe(503);
+
+    const output = lines.join('');
+    expect(output).toContain('PrismaClientKnownRequestError');
+    expect(output).toContain('P2002');
+    expect(output).not.toContain(EMAIL);
+  });
 });
