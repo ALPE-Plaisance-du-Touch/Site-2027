@@ -252,7 +252,11 @@ export function updateParent(
     }
     // A person linked to an account keeps their identity unless an administrator changes it.
     if (!isAdmin && changed.some((field) => IDENTITY.has(field))) await refuseIfLinked(tx, guardianId);
-    const guardian = await tx.guardian.update({ where: { id: guardianId }, data });
+    // An address set by the association is no longer one a family typed for its parent 2.
+    const guardian = await tx.guardian.update({
+      where: { id: guardianId },
+      data: { ...data, ...(changed.includes('email') && { emailUnverified: false }) },
+    });
     await audit.record({
       action: 'UPDATE',
       objectType: 'GUARDIAN',

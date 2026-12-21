@@ -206,6 +206,9 @@ model Guardian {
   lastName         String
   /// Not unique: two parents may share one.
   email            String?
+  /// Typed in « Ma famille » for a parent who has not signed in yet: it yields to the same address
+  /// held by another family until its owner signs in.
+  emailUnverified  Boolean             @default(false)
   /// Stored as +33612345678 whatever was typed, so that one comparison finds it.
   phone            String?
   /// For the careers forum.

@@ -89,6 +89,27 @@ describe('« Ma famille »', () => {
     expect((await call(context, parent, { method: 'POST', url: `${URL}/guardians`, payload: { firstName: 'Alex', lastName: 'Martin' } })).json()).toMatchObject({ error: 'family_full' });
   });
 
+  it('never lets an address typed for parent 2 take another family’s parent', async () => {
+    const { db } = context.app;
+    await db.guardian.update({ where: { id: 'jo' }, data: { email: 'jo.roux@example.org' } });
+    expect((await patch(`${URL}/guardians/dominique`, { email: 'Jo.Roux@example.org' })).statusCode).toBe(200);
+
+    await signIn(context, 'jo.roux@example.org');
+    const account = await db.user.findUnique({ where: { email: 'jo.roux@example.org' }, select: { guardianId: true } });
+    expect(account?.guardianId).toBe('jo');
+  });
+
+  it('links an address typed for parent 2 at its owner’s first sign-in, which confirms it', async () => {
+    const { db } = context.app;
+    expect((await patch(`${URL}/guardians/dominique`, { email: 'dominique.nouvelle@example.org' })).statusCode).toBe(200);
+    expect(await db.guardian.findUnique({ where: { id: 'dominique' }, select: { emailUnverified: true } })).toEqual({ emailUnverified: true });
+
+    await signIn(context, 'dominique.nouvelle@example.org');
+    const account = await db.user.findUnique({ where: { email: 'dominique.nouvelle@example.org' }, select: { guardianId: true } });
+    expect(account?.guardianId).toBe('dominique');
+    expect(await db.guardian.findUnique({ where: { id: 'dominique' }, select: { emailUnverified: true } })).toEqual({ emailUnverified: false });
+  });
+
   it('invites the other parent by a sign-in link', async () => {
     const before = context.mailer.sent.length;
     expect((await call(context, parent, { method: 'POST', url: `${URL}/guardians/dominique/invite` })).statusCode).toBe(202);
