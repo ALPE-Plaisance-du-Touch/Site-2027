@@ -11,7 +11,7 @@ Audit fait le 21 décembre 2026 sur `dev-j` (commit 804daff), avant la mise en p
 
 ## Résultat
 
-Aucun constat de gravité haute. Cinq de gravité moyenne : quatre corrigés, et le mot de passe d'Umami changé sur dev-j. Parmi les constats de gravité basse, un est corrigé, quatre sont planifiés et un est accepté.
+Aucun constat de gravité haute. Cinq de gravité moyenne : quatre corrigés, et le mot de passe d'Umami changé sur dev-j. Parmi les constats de gravité basse, cinq sont corrigés et un est accepté.
 
 | # | Gravité | Constat | État |
 | --- | --- | --- | --- |
@@ -21,10 +21,10 @@ Aucun constat de gravité haute. Cinq de gravité moyenne : quatre corrigés, et
 | M4 | Moyenne | Le tableau de bord d'Umami démarre avec `admin` / `umami` | **Fait sur dev-j** ; à refaire au premier démarrage de chaque environnement (`deploiement.md`, « Mesure d'audience ») |
 | R1 | Moyenne | Un administrateur qui enchaîne vite les pages atteint la limite de 100 requêtes par minute et par adresse : chaque page de l'administration fait plusieurs appels à l'API. Constaté sur dev-j : 23 chargements de « Mandats » en une minute, puis « Page indisponible » au lieu d'un message qui dise d'attendre | **Corrigé** (PR #83) : une session connectée a son propre compteur, dix fois plus large ; au-delà, la page « Trop de demandes » dit d'attendre |
 | B1 | Basse | Une tête de liste peut nommer une autre personne tête de liste (`management/elections.ts`), qui reçoit alors les messages de l'établissement | **Corrigé** (PR #81) : seul le bureau nomme une tête de liste |
-| B2 | Basse | L'application se connecte à PostgreSQL avec le rôle `alpe`, super-utilisateur de l'image officielle. Aucune injection n'existe (requêtes SQL brutes toutes paramétrées), mais une faille future atteindrait toute la base | Planifié : un rôle propriétaire sans droits de super-utilisateur pour l'application |
-| B3 | Basse | Le lien de connexion se consomme par un simple GET : un tiers peut faire ouvrir à quelqu'un un lien qui le connecte au compte du tiers | Planifié : confirmer par un POST depuis `/connexion/confirmer`, la page déjà envoyée par e-mail |
-| B4 | Basse | Toutes les Server Actions acceptent 50 Mo, celles des pages publiques comprises (formulaire de contact) | Planifié : une route dédiée aux envois de fichiers, la limite par défaut ailleurs |
-| B5 | Basse | Une erreur imprévue est journalisée en entier ; un message d'erreur de Prisma peut citer les valeurs de la requête, adresses comprises | Planifié : ne journaliser que le nom, le code et la pile |
+| B2 | Basse | L'application se connecte à PostgreSQL avec le rôle `alpe`, super-utilisateur de l'image officielle. Aucune injection n'existe (requêtes SQL brutes toutes paramétrées), mais une faille future atteindrait toute la base | **Corrigé** (PR #89) : le backend se connecte avec `alpe_app`, propriétaire de sa base sans les droits d'un super-utilisateur |
+| B3 | Basse | Le lien de connexion se consomme par un simple GET : un tiers peut faire ouvrir à quelqu'un un lien qui le connecte au compte du tiers | **Corrigé** (PR #88) : le lien ne se consomme que par un POST envoyé depuis `/connexion/confirmer`, la page du site |
+| B4 | Basse | Toutes les Server Actions acceptent 50 Mo, celles des pages publiques comprises (formulaire de contact) | **Corrigé** (PR #87) : 1 Mo au plus par envoi, sauf dans la médiathèque de l'administration (50 Mo) |
+| B5 | Basse | Une erreur imprévue est journalisée en entier ; un message d'erreur de Prisma peut citer les valeurs de la requête, adresses comprises | **Corrigé** (PR #86) : seuls le type, le code et la pile sont journalisés, jamais le message |
 | B6 | Basse | Le tableau de bord d'Umami n'envoie ni HSTS ni `nosniff`, et sa politique de contenu autorise les scripts en ligne : c'est l'application d'Umami, que le site ne contrôle pas | Accepté : adresse à part, mot de passe fort, aucune donnée personnelle ; un accès par mot de passe du proxy est possible si besoin |
 | D1 | Info | `pnpm audit` : backend et `reprises/` sans alerte ; frontend, une alerte modérée sur `glob`, tiré par `@lhci/cli`, un outil de test jamais déployé | Accepté |
 
