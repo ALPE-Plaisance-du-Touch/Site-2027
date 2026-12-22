@@ -40,6 +40,11 @@ backend=$(docker ps -aq --filter "label=com.docker.compose.project=$project" \
   --filter "label=com.docker.compose.service=backend")
 [ "$(wc -w <<<"$backend")" -eq 1 ] || fail "expected one backend beside the database"
 
+# Gives the restored tables to the application's role: they come back owned by `alpe`.
+app_db=$(docker ps -aq --filter "label=com.docker.compose.project=$project" \
+  --filter "label=com.docker.compose.service=app-db")
+[ "$(wc -w <<<"$app_db")" -eq 1 ] || fail "expected one app-db service beside the database"
+
 # Stops at the first error: by default psql carries on and reports a success.
 sql() {
   docker exec -i "$database" psql -U alpe -v ON_ERROR_STOP=1 -q -X "$@"
@@ -64,6 +69,13 @@ SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'alpe' \g
 ALTER DATABASE alpe RENAME TO $previous;
 ALTER DATABASE $RESTORED RENAME TO alpe;
 SQL
+docker restart "$app_db" >/dev/null
+for _ in $(seq 1 30); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' "$app_db")" = healthy ] && break
+  sleep 2
+done
+[ "$(docker inspect -f '{{.State.Health.Status}}' "$app_db")" = healthy ] ||
+  fail "the restored database was not given to the application's role: see docker logs $app_db"
 
 echo "Restored. The backend restarts and applies the migrations that the backup does not have."
 echo "The replaced database is kept as $previous. Once the site is checked, delete it:"

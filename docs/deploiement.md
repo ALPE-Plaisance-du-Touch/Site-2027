@@ -19,7 +19,8 @@ Seul le frontend (et Mailpit sur dev-j) rejoint le réseau `coolify`, où se tro
 | `BASE_URL` | Oui | Adresse publique, par exemple `https://dev-j.site.alpe-plaisance.org` |
 | `ALLOW_INDEXING` | Oui | `true` en production seulement. Absente de dev-j, jamais indexé |
 | `SOURCE_COMMIT` | Oui | Fournie par Coolify : régler « Source commit availability » sur « Available during build » |
-| `POSTGRES_PASSWORD` | Non | `openssl rand -hex 24`. En hexadécimal, car elle entre dans une URL. Ne compte qu'au premier démarrage : la changer ensuite demande aussi un `ALTER USER` dans la base |
+| `POSTGRES_PASSWORD` | Non | `openssl rand -hex 24`. En hexadécimal, car elle entre dans une URL. Ne compte qu'au premier démarrage : la changer ensuite demande aussi un `ALTER USER` dans la base. C'est le mot de passe de `alpe`, super-utilisateur de la base : seuls les sauvegardes, les restaurations et les services `app-db` et `umami-db` s'en servent, jamais le backend |
+| `APP_DB_PASSWORD` | Non | `openssl rand -hex 24` : mot de passe de `alpe_app`, le rôle du backend, propriétaire de sa base sans les droits d'un super-utilisateur. Le service `app-db` crée ce rôle, lui donne la base et ses tables, et lui remet ce mot de passe à chaque démarrage : le changer ne demande qu'un redéploiement. Lettres et chiffres seulement, car il entre dans une URL |
 | `AUTH_SECRET` | Non | `openssl rand -hex 32`. La changer déconnecte tout le monde |
 | `FIRST_ADMIN_EMAIL` | Non | Administrateur créé quand il n'en existe aucun |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Non | Facultatives, les deux ou aucune |
@@ -172,6 +173,7 @@ cat > .env.essai <<FIN
 ENV_NAME=essai
 BASE_URL=http://localhost:3200
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
+APP_DB_PASSWORD=$(openssl rand -hex 24)
 AUTH_SECRET=$(openssl rand -hex 32)
 FIRST_ADMIN_EMAIL=admin@example.org
 SMTP_HOST=host.docker.internal
@@ -230,7 +232,7 @@ Le script rend 1 quand il n'y a pas de sauvegarde, et 2 quand seule la copie hor
 sudo restore-db.sh prod /var/backups/alpe/prod-20270105-030000.sql.age alpe-sauvegardes.txt
 ```
 
-Le script demande le nom de l'environnement, puis restaure à côté de la base actuelle. Il ne la remplace qu'une fois la sauvegarde entièrement relue : une mauvaise clé ou un fichier abîmé ne change rien. Le site n'est coupé que pendant l'échange et le redémarrage du backend.
+Le script demande le nom de l'environnement, puis restaure à côté de la base actuelle. Il ne la remplace qu'une fois la sauvegarde entièrement relue : une mauvaise clé ou un fichier abîmé ne change rien. Après l'échange, il relance le service `app-db`, qui rend la base restaurée au rôle du backend. Le site n'est coupé que pendant l'échange et le redémarrage du backend.
 
 Ensuite :
 
