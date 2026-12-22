@@ -20,11 +20,11 @@
     "db:demo": "prisma generate && tsx --env-file-if-exists=.env src/seed/demo.ts"
   },
   "dependencies": {
-    "@fastify/helmet": "^13.2.0",
-    "@fastify/multipart": "^10.1.9",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/swagger": "^9.9.5",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@fastify/swagger": "^9.10.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@tiptap/core": "^3.35.2",
@@ -33,18 +33,18 @@
     "@tiptap/markdown": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
-    "better-auth": "1.7.29",
-    "fastify": "^5.12.8",
-    "nodemailer": "10.6.2",
+    "better-auth": "1.7.30",
+    "fastify": "^5.12.9",
+    "nodemailer": "10.6.7",
     "prisma": "7.10.1",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.5.0",
     "@types/node": "^24.19.4",
     "@types/nodemailer": "^8.0.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
