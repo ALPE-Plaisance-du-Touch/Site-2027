@@ -23,7 +23,7 @@ Quatre entrées, comme aujourd'hui, plus un accès direct à l'agenda et aux act
 | ↳ Événement | `/agenda/<titre>` | Avec export iCalendar |
 | Adhésion | `/adhesion` | Bouton mis en avant dans l'en-tête |
 
-Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique de confidentialité, Accessibilité, Connexion.
+Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique de confidentialité, Accessibilité, Plan du site (`/plan-du-site`, depuis le lot 7 : le second système de navigation que demande le RGAA), Connexion.
 
 ### Contenu des pages à gabarit
 

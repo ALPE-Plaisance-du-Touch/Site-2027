@@ -48,8 +48,10 @@ describe('logs', () => {
     const token = /token=(\w+)/.exec(mailer.sent[0]?.text ?? '')?.[1] ?? '';
     expect(token).not.toBe('');
     await app.inject({
+      method: 'POST',
       url: '/api/auth/magic-link/verify',
-      query: { token },
+      headers: { origin: SITE_ORIGIN, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: `token=${token}`,
       remoteAddress: CLIENT_ADDRESS,
     });
     await app.inject({ url: '/api/nowhere?search=Dupont', remoteAddress: CLIENT_ADDRESS });
@@ -61,6 +63,15 @@ describe('logs', () => {
     }
   });
 
+  it('hold the HelloAsso notification path without its secret', async () => {
+    const secret = 'a-webhook-secret-nobody-reads';
+    await app.inject({ method: 'POST', url: `/api/helloasso/notifications/${secret}`, payload: {} });
+
+    const output = lines.join('');
+    expect(output).toContain('/api/helloasso/notifications/:secret');
+    expect(output).not.toContain(secret);
+  });
+
   it('report a delivery failure without its recipient', async () => {
     vi.spyOn(mailer, 'send').mockRejectedValue(
       Object.assign(new Error(`550 unknown user ${EMAIL}`), { code: 'EENVELOPE', responseCode: 550 }),
@@ -69,5 +80,17 @@ describe('logs', () => {
     await vi.waitFor(() => expect(lines.join('')).toContain('EENVELOPE'));
 
     expect(lines.join('')).not.toContain(EMAIL);
+  });
+
+  it('report an unexpected error by its name and code, never its message', async () => {
+    vi.spyOn(app.db, '$queryRaw').mockRejectedValue(
+      Object.assign(new Error(`Unique constraint failed on ${EMAIL}`), { name: 'PrismaClientKnownRequestError', code: 'P2002', meta: { target: EMAIL } }),
+    );
+    expect((await app.inject({ url: '/api/ready' })).statusCode).toBe(503);
+
+    const output = lines.join('');
+    expect(output).toContain('PrismaClientKnownRequestError');
+    expect(output).toContain('P2002');
+    expect(output).not.toContain(EMAIL);
   });
 });

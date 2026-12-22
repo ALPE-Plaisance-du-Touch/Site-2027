@@ -41,13 +41,20 @@ export async function keptParentOf(db: Pick<Database, 'guardian'>, email: string
       firstName: true,
       lastName: true,
       rank: true,
+      emailUnverified: true,
       account: { select: { id: true } },
       family: { select: { memberships: { select: { joinedAt: true } } } },
     },
   });
   const lastJoined = (parent: (typeof parents)[number]) =>
     Math.max(0, ...(parent.family?.memberships.map(({ joinedAt }) => joinedAt.getTime()) ?? []));
-  parents.sort((a, b) => lastJoined(b) - lastJoined(a) || (a.rank ?? '').localeCompare(b.rank ?? ''));
+  // An address typed by another family's parent yields to the same address held elsewhere.
+  parents.sort(
+    (a, b) =>
+      Number(a.emailUnverified) - Number(b.emailUnverified) ||
+      lastJoined(b) - lastJoined(a) ||
+      (a.rank ?? '').localeCompare(b.rank ?? ''),
+  );
   return parents[0] ?? null;
 }
 
@@ -162,6 +169,7 @@ export function updateMyParent(db: Database, author: AuditAuthor, familyId: stri
       ...(input.email !== undefined && { email: input.email ? input.email.toLowerCase() : null }),
       ...(phone !== undefined && { phone }),
     };
+    const newAddress = data.email !== undefined && data.email !== parent.email;
     const changed = (Object.keys(PERSON_FIELDS) as (keyof typeof PERSON_FIELDS)[]).filter(
       (field) => field in data && data[field as keyof typeof data] !== undefined && data[field as keyof typeof data] !== parent[field],
     );
@@ -169,7 +177,8 @@ export function updateMyParent(db: Database, author: AuditAuthor, familyId: stri
       audit.nothingToRecord();
       return;
     }
-    await tx.guardian.update({ where: { id: guardianId }, data });
+    // Its owner has not shown they hold a new address yet.
+    await tx.guardian.update({ where: { id: guardianId }, data: { ...data, ...(newAddress && { emailUnverified: Boolean(data.email) }) } });
     await audit.record({
       action: 'UPDATE',
       objectType: 'GUARDIAN',
@@ -189,7 +198,7 @@ export function addMyParent(db: Database, author: AuditAuthor, familyId: string,
     const phone = input.phone ? storedPhone(input.phone) : null;
     if (input.phone && !phone) throw new ApiError(400, 'invalid_phone', 'This is not a phone number');
     const created = await tx.guardian.create({
-      data: { ...input, email: input.email ? input.email.toLowerCase() : null, phone, familyId, rank },
+      data: { ...input, email: input.email ? input.email.toLowerCase() : null, emailUnverified: Boolean(input.email), phone, familyId, rank },
     });
     await audit.record({ action: 'CREATE', objectType: 'GUARDIAN', objectId: created.id, summary: 'Parent ajouté depuis « Ma famille »' });
   });

@@ -112,6 +112,8 @@ Mesures du 12 décembre 2026, sur les données de démonstration (exécution rep
 
 Accessibilité, bonnes pratiques et SEO : 100 partout.
 
+Mesures du 21 décembre 2026 sur dev-j, à travers le réseau et avec Umami : notes de 93 à 96 sur téléphone, 99 à 100 sur ordinateur ; LCP de 1,9 à 2,2 s sur téléphone, sauf la page d'un établissement à 2,55 s à cause de sa photo. Détail et constats dans `docs/audits/performance.md` ; sécurité et accessibilité dans `docs/audits/`.
+
 ## Mobile
 
 - Conception en mobile d'abord : la mise en page de base est celle du téléphone, les écrans larges l'enrichissent.
@@ -123,7 +125,7 @@ Accessibilité, bonnes pratiques et SEO : 100 partout.
 
 - **Minimisation** : on ne collecte que ce qui sert une finalité déclarée. Dès sa mise en ligne, le site traite les comptes des bénévoles, les messages de contact et les données de gestion reprises de NocoDB (familles, responsables, adhésions, mandats, canaux).
 - **Aucun traceur** : ni cookie publicitaire ni mesure d'audience tierce. Le seul cookie est celui de session du back-office.
-- **Mesure d'audience** par Umami auto-hébergé : sans cookie, sans identifiant persistant, script et collecte servis depuis le domaine du site, conservation limitée à 13 mois, mention dans la politique de confidentialité avec possibilité de refus. La conformité aux conditions d'exemption de consentement de la CNIL est à vérifier avant la mise en production ; sans elle, un bandeau devient nécessaire.
+- **Mesure d'audience** par Umami auto-hébergé : sans cookie, sans identifiant persistant, script et collecte servis depuis le domaine du site, conservation limitée à 13 mois, mention dans la politique de confidentialité avec possibilité de refus. Vérifié le 20 décembre 2026 contre les conditions d'exemption de consentement de la CNIL ([fiche « Cookies : solutions pour les outils de mesure d'audience »](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience)) : finalité limitée à la mesure d'audience pour le seul compte de l'association, statistiques anonymes (l'adresse IP sert au calcul d'un identifiant de session renouvelé chaque mois, sans être enregistrée), aucun recoupement ni suivi d'un site à l'autre, données effacées après 13 mois (la CNIL admet 25), information dans la politique de confidentialité, et refus possible dans tout navigateur depuis la page « Mesure d'audience ». Exemptée : pas de bandeau.
 - **Aucun transfert implicite** : pas de police, de script, de carte ni de vidéo chargés depuis un tiers. Un contenu externe s'affiche derrière un clic explicite.
 - **Hébergement** en Union européenne, sauvegardes comprises.
 - **Durées de conservation** définies par type de donnée et appliquées par une tâche de purge.

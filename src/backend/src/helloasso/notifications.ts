@@ -219,7 +219,7 @@ async function findFamily(tx: Transaction, parents: OrderParent[]): Promise<stri
         ...(phones.length > 0 ? [{ phone: { in: phones } }] : []),
       ],
     },
-    select: { id: true, familyId: true, firstName: true, email: true, phone: true },
+    select: { id: true, familyId: true, firstName: true, email: true, emailUnverified: true, phone: true },
   });
   if (known.length === 0) return null;
   const families = [...new Set(known.map(({ familyId }) => familyId as string))];
@@ -275,7 +275,8 @@ async function updateParent(
   if (!guardian.email && parent.email) direct.email = parent.email;
 
   if (Object.keys(direct).length > 0) {
-    await tx.guardian.update({ where: { id: guardian.id }, data: direct });
+    // An address given to HelloAsso is no longer one another family typed for this parent.
+    await tx.guardian.update({ where: { id: guardian.id }, data: { ...direct, ...(direct.email && { emailUnverified: false }) } });
     const changed = Object.keys(direct) as (keyof typeof PERSON_FIELDS)[];
     await audit.record({
       action: 'UPDATE',

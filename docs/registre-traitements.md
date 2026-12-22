@@ -106,11 +106,11 @@ Aucun transfert hors de l'Union européenne du fait du site. Google ne reçoit q
 ### 11. Mesure d'audience
 
 - **Finalité** : connaître la fréquentation des pages publiques.
-- **Base légale** : intérêt légitime, mesure exemptée de consentement si elle respecte les conditions de la CNIL (vérification au lot 7, phase 2).
+- **Base légale** : intérêt légitime, mesure exemptée de consentement : elle remplit les conditions de la CNIL (`objectifs-techniques.md`, « Protection des données »).
 - **Personnes** : visiteurs des pages publiques.
 - **Données** : page, site d'origine, appareil, navigateur, pays ; ni cookie ni identifiant persistant.
 - **Destinataires** : admins techniques ; Umami tourne sur le serveur du site.
-- **Durée** : 13 mois. Refus par le réglage « Ne pas me suivre » du navigateur.
+- **Durée** : 13 mois, effacés chaque jour par le service `umami-db` (`deploiement.md`). Refus depuis la page « Mesure d'audience » du site, ou par le réglage « Ne pas me suivre » du navigateur.
 
 ## Hors registre
 

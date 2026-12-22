@@ -7,6 +7,21 @@ const CSP_HEADER = 'Content-Security-Policy';
 const NONCE_HEADER = 'x-nonce';
 const MISSING_PATH = '/introuvable';
 
+// Server Actions accept the media library's sendings (next.config.ts): every other form keeps
+// Next.js's own limit, refused here before its body is read.
+const UPLOAD_PATH = '/admin/mediatheque';
+const UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+const FORM_MAX_BYTES = 1024 * 1024;
+
+/** A sending the page cannot take: its size unsaid, or above the limit of its address. */
+function refusedBody(request: NextRequest): NextResponse | null {
+  if (request.method !== 'POST') return null;
+  const length = Number(request.headers.get('content-length'));
+  if (!request.headers.has('content-length') || !Number.isFinite(length)) return new NextResponse(null, { status: 411 });
+  const limit = request.nextUrl.pathname === UPLOAD_PATH ? UPLOAD_MAX_BYTES : FORM_MAX_BYTES;
+  return length > limit ? new NextResponse(null, { status: 413 }) : null;
+}
+
 /**
  * Answers a former address of the site with its redirect, before any rendering: a redirect wins
  * over a page of the same address. The query string is dropped. Then removes a final slash, and
@@ -18,6 +33,8 @@ const MISSING_PATH = '/introuvable';
  * request (see the root layout), a nonce cannot live in a cached page.
  */
 export async function proxy(request: NextRequest) {
+  const refused = refusedBody(request);
+  if (refused) return refused;
   const redirect = await redirectOf(request.nextUrl.pathname);
   if (redirect) {
     return NextResponse.redirect(new URL(redirect.target, BASE_URL), redirect.permanent ? 301 : 302);
@@ -48,10 +65,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Pages only. Static assets carry no markup to protect, and the API answers with the
-    // backend's own, stricter policy.
+    // Pages only. Static assets carry no markup to protect, the API answers with the backend's
+    // own, stricter policy, and /mesure/ is Umami's script and collection, relayed as they are.
     {
-      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|\\.well-known/security.txt$|healthz$).*)',
+      source: '/((?!api/|_next/static|_next/image|favicon.png|robots.txt|\\.well-known/security.txt$|mesure/|healthz$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

@@ -7,6 +7,8 @@ export interface KnownGuardian {
   familyId: string;
   firstName: string;
   email: string | null;
+  /** Typed in « Ma famille » and not yet confirmed by a sign-in. */
+  emailUnverified?: boolean;
   phone: string | null;
 }
 
@@ -15,7 +17,8 @@ export type LastJoined = ReadonlyMap<string, number>;
 
 /**
  * Rule 8: the family of an address of the order's parents, then of a phone. When a key belongs to
- * several families, the one that joined last wins; the others are left to duplicate detection.
+ * several families, an address no family typed for someone else wins, then the family that joined
+ * last; the others are left to duplicate detection.
  * Null when nobody is known: the family is to create.
  */
 export function matchFamily(parents: OrderParent[], known: KnownGuardian[], lastJoined: LastJoined): string | null {
@@ -24,7 +27,9 @@ export function matchFamily(parents: OrderParent[], known: KnownGuardian[], last
 
   const emails = new Set(parents.map(({ email }) => email).filter(Boolean));
   const byEmail = known.filter(({ email }) => email && emails.has(email.toLowerCase()));
-  if (byEmail.length > 0) return latest(byEmail.map(({ familyId }) => familyId));
+  // An address another family typed for its parent 2 yields to the same address held elsewhere.
+  const verified = byEmail.filter(({ emailUnverified }) => !emailUnverified);
+  if (byEmail.length > 0) return latest((verified.length > 0 ? verified : byEmail).map(({ familyId }) => familyId));
 
   const phones = new Set(parents.map(({ phone }) => phoneKey(phone)).filter(Boolean));
   const byPhone = known.filter(({ phone }) => phones.has(phoneKey(phone)));

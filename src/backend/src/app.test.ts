@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { loadConfig } from './config.js';
+import { call, insertAccount, signIn, startEmpty } from './testing/callers.js';
 import { buildTestApp } from './testing/test-app.js';
 import { API_VERSION } from './version.js';
 
@@ -78,6 +79,29 @@ describe('API foundations', () => {
     await limited.close();
 
     expect(statuses).toEqual([200, 200, 429]);
+  });
+
+  it('counts a signed-in session on its own, with a wider budget', async () => {
+    const context = await startEmpty({ RATE_LIMIT_MAX: '4' });
+    await insertAccount(context, 'admin', 'ADMIN');
+    const admin = await signIn(context, 'admin@example.org');
+    const reads: number[] = [];
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      reads.push((await call(context, admin, { method: 'GET', url: '/api/accounts' })).statusCode);
+    }
+    // Ten times the budget of an address, then refused like anyone.
+    for (let attempt = 12; attempt < 40; attempt += 1) await call(context, admin, { method: 'GET', url: '/api/accounts' });
+    const beyond = (await call(context, admin, { method: 'GET', url: '/api/accounts' })).statusCode;
+    const anonymous: number[] = [];
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      anonymous.push((await context.app.inject({ method: 'GET', url: '/api/health' })).statusCode);
+    }
+    await context.app.close();
+
+    // Twelve reads went beyond the budget of an address, and left that budget whole.
+    expect(reads.every((status) => status === 200)).toBe(true);
+    expect(beyond).toBe(429);
+    expect(anonymous).toEqual([200, 200, 200, 200, 429]);
   });
 });
 

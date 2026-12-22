@@ -31,11 +31,14 @@ const PUBLIC_PAGES = [
   '/adhesion',
   '/contact',
   '/contact?action=bourse-aux-vetements&envoye=1',
+  '/mesure-d-audience',
+  '/plan-du-site',
   '/connexion',
   '/connexion?envoye=1',
   '/connexion?error=INVALID_TOKEN',
   '/connexion?error=invalid_email',
   '/connexion/confirmer?token=x',
+  '/trop-de-demandes',
 ];
 
 const ADMIN_PAGES = [
@@ -135,6 +138,23 @@ async function expectLabels(page: Page): Promise<void> {
   expect(unlabelled, 'fields without a visible label').toEqual([]);
 }
 
+/**
+ * RGAA 10.12: the spacing a visitor may set (line 1.5, paragraphs 2, letters 0.12, words 0.16)
+ * makes nothing scroll sideways. Set through the CSSOM, which the security policy allows.
+ */
+async function overflowWithTextSpacing(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }',
+    );
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    const overflow = document.documentElement.scrollWidth - window.innerWidth;
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet);
+    return overflow;
+  });
+}
+
 async function expectAccessible(page: Page): Promise<void> {
   // After a link, Next.js sets the title once the page is shown: axe must not run before.
   await expect(page).not.toHaveTitle('');
@@ -145,6 +165,9 @@ async function expectAccessible(page: Page): Promise<void> {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow, `sideways scroll at ${width} px`).toBeLessThanOrEqual(0);
+    if (width === WIDTHS[0]) {
+      expect(await overflowWithTextSpacing(page), `sideways scroll at ${width} px with wider text spacing`).toBeLessThanOrEqual(0);
+    }
 
     const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
     const faults = violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`));

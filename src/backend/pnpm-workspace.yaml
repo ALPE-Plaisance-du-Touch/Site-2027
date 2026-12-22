@@ -5,3 +5,5 @@ allowBuilds:
 overrides:
   # Prisma 7 pins a vulnerable version (GHSA-7589-6fvf-x4pw). Remove once it ships the fix.
   effect@3: ^3.22.1
+  # Prisma 7 pins a vulnerable version (GHSA-f763-mv98-7rv9). Remove once it ships the fix.
+  mysql2@3: ^3.25.0

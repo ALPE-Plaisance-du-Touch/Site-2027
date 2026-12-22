@@ -239,7 +239,7 @@ const PUBLIC_ROUTES = [
   'GET /api/openapi.json',
   'GET /api/auth/methods',
   'POST /api/auth/sign-in/magic-link',
-  'GET /api/auth/magic-link/verify',
+  'POST /api/auth/magic-link/verify',
   'POST /api/auth/sign-out',
   // Files are fetched by their identifier, which only a content that shows them gives away.
   'GET /api/media/{id}/file',

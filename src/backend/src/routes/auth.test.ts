@@ -45,8 +45,8 @@ function lastToken(): string {
   return new URL(link ?? '').searchParams.get('token') ?? '';
 }
 
-function openLink(token: string) {
-  return app.inject({ url: '/api/auth/magic-link/verify', query: { token } });
+function openLink(token: string, origin = SITE_ORIGIN) {
+  return app.inject({ method: 'POST', url: '/api/auth/magic-link/verify', headers: { origin }, payload: { token } });
 }
 
 /** Cookies as the browser would send them back. */
@@ -152,6 +152,31 @@ describe('sign-in by e-mail', () => {
 
   it('refuses something that is not an address', async () => {
     expect((await askForLink('camille')).statusCode).toBe(400);
+  });
+
+  it('uses a link only when the site’s own page posts it, as its form does without JavaScript', async () => {
+    await askForLink(KNOWN);
+    const token = lastToken();
+
+    const opened = await app.inject({ url: '/api/auth/magic-link/verify', query: { token } });
+    expect(opened.statusCode).toBe(404);
+    const elsewhere = await app.inject({
+      method: 'POST',
+      url: '/api/auth/magic-link/verify',
+      headers: { origin: 'https://autre-site.example', 'content-type': 'application/x-www-form-urlencoded' },
+      payload: `token=${token}`,
+    });
+    expect(elsewhere.statusCode).toBe(403);
+    expect(elsewhere.cookies).toEqual([]);
+
+    const posted = await app.inject({
+      method: 'POST',
+      url: '/api/auth/magic-link/verify',
+      headers: { origin: SITE_ORIGIN, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: `token=${token}`,
+    });
+    expect(posted.headers.location).toBe(`${SITE_ORIGIN}/admin`);
+    expect((await readSession(cookiesOf(posted))).statusCode).toBe(200);
   });
 
   it('refuses a link used twice', async () => {
@@ -341,7 +366,7 @@ describe('protection', () => {
       headers: { origin: 'https://site.example.org' },
       payload: { email: KNOWN },
     });
-    const opened = await openLink(lastToken());
+    const opened = await openLink(lastToken(), 'https://site.example.org');
 
     expect(opened.headers.location).toBe('https://site.example.org/admin');
     expect(opened.cookies.every(({ secure }) => secure)).toBe(true);

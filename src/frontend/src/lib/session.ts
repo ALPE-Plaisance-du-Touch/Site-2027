@@ -8,11 +8,14 @@ import { refreshPublicReads } from './public-api';
 
 const REFUSED_PATH = '/admin/acces-refuse';
 const MISSING_PATH = '/admin/introuvable';
+const TOO_MANY_PATH = '/trop-de-demandes';
 
 /** The signed-in account; anyone else is sent to the sign-in page. Read once per request. */
 export const requireAccount = cache(async (): Promise<SignedInAccount> => {
   const response = await callApi('/api/session');
   if (response.status === 401) redirect('/connexion');
+  // Too many calls in a minute: say to wait, rather than « Page indisponible ».
+  if (response.status === 429) redirect(TOO_MANY_PATH);
   if (!response.ok) throw new Error(`Session not read: status ${response.status}`);
   return (await response.json()) as SignedInAccount;
 });
