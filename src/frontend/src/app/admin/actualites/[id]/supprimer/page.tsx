@@ -9,7 +9,7 @@ export default async function DeleteNewsPage({ params }: PageProps<'/admin/actua
   const { id, title } = await readNews((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer l’actualité « ${title} » ?`}
+      title={`Supprimer l’actualité «\u00a0${title}\u00a0»\u00a0?`}
       action={deleteNews.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${SCREEN}/${encodeURIComponent(id)}`}

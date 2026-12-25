@@ -28,7 +28,7 @@ export default async function EditNewsPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title={news.title} back={{ href: SCREEN, label: 'Actualités' }} summary={`Adresse : /actualites/${news.slug}`} />
+      <PageHeader title={news.title} back={{ href: SCREEN, label: 'Actualités' }} summary={`Adresse\u00a0: /actualites/${news.slug}`} />
       <NewsForm
         // A new form after each change by hand, so that it starts from what is stored.
         key={news.updatedAt}

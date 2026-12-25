@@ -57,7 +57,7 @@ function columns(back: string): Column<Membership>[] {
         return (
           <form action={markReceived.bind(null, membership.id, back)}>
             <Button type="submit" variant="outline">
-              Reçu<span className="sr-only"> : {labelOf(PAYMENT_MEANS, membership.paymentMeans).toLowerCase()} de la famille {membership.family.name}</span>
+              Reçu<span className="sr-only">&nbsp;: {labelOf(PAYMENT_MEANS, membership.paymentMeans).toLowerCase()} de la famille {membership.family.name}</span>
             </Button>
           </form>
         );
@@ -115,11 +115,11 @@ export default async function MembershipsPage({ searchParams }: PageProps<'/admi
         </p>
       ) : null}
       <DataTable
-        caption={`Adhésions ${label} : ${FILTERS.get(tab)?.label.toLowerCase()}`}
+        caption={`Adhésions ${label}\u00a0: ${FILTERS.get(tab)?.label.toLowerCase()}`}
         columns={columns(back)}
         rows={list.items}
         rowKey={({ id }) => id}
-        empty={summary.exists ? 'Aucune adhésion dans cette vue.' : `L’année ${label} n’existe pas encore : créez-la dans « Années scolaires ».`}
+        empty={summary.exists ? 'Aucune adhésion dans cette vue.' : `L’année ${label} n’existe pas encore\u00a0: créez-la dans «\u00a0Années scolaires\u00a0».`}
       />
       <Pagination list={list} path={PATH} filters={filters} unit="Adhésions" />
     </>

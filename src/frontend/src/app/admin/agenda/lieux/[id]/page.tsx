@@ -27,7 +27,7 @@ export default async function PlacePage({ params }: Props) {
       <Panel title="Supprimer">
         {place.events > 0 ? (
           <p className="m-0">
-            Un lieu où se tient un événement, même passé, ne se supprime pas : changez d’abord le lieu de ces événements.
+            Un lieu où se tient un événement, même passé, ne se supprime pas&nbsp;: changez d’abord le lieu de ces événements.
           </p>
         ) : (
           <Link href={`${PLACES}/${key}/supprimer`} className={`${buttonClasses({ variant: 'outline', size: 'lg' })} self-start`}>

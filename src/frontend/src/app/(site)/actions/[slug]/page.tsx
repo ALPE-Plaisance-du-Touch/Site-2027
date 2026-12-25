@@ -31,27 +31,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ActionPage({ params }: Props) {
   const action = await readAction((await params).slug);
   const contact = `/contact?action=${encodeURIComponent(action.slug)}`;
+  const hasBody = !isEmptyContent(action.body);
   return (
     <>
       <PageHero title={action.name} trail={[{ label: 'Nos actions', href: '/actions' }]} lead={action.summary} />
       <KeyFigures figures={action.keyFigures} label={`${action.name} en chiffres`} />
 
       <div className="mx-auto flex w-full max-w-page flex-col gap-12 px-gutter py-12 lg:flex-row lg:items-start">
-        {isEmptyContent(action.body) ? null : (
+        {hasBody ? (
           <article className="min-w-0 flex-1">
             <RichContent content={action.body} files={action.files} />
           </article>
-        )}
+        ) : null}
         <aside
           aria-labelledby="contacter"
-          className={`${cardClasses()} flex flex-col items-start gap-4 p-6 lg:w-sidebar lg:shrink-0`}
+          className={`${cardClasses()} flex flex-col items-start gap-4 p-6 ${hasBody ? 'lg:w-sidebar lg:shrink-0' : 'w-full'}`}
         >
           <h2 id="contacter" className="text-xl">
-            Une question ?
+            Une question&nbsp;?
           </h2>
-          <p className="m-0 leading-normal">Écrivez aux parents qui organisent cette action : votre message leur parvient directement.</p>
-          <Link href={contact} className={buttonClasses({ size: 'lg' })}>
-            Contacter la commission
+          <p className="m-0 leading-normal">Écrivez aux parents qui organisent cette action&nbsp;: votre message leur parvient directement.</p>
+          <Link href={contact} className={buttonClasses({ size: 'lg', fullWidth: hasBody })}>
+            Écrire à l’équipe
           </Link>
         </aside>
       </div>
@@ -64,7 +65,7 @@ export default async function ActionPage({ params }: Props) {
             </h2>
             <EventCards items={action.nextEvents} />
             <Link href={`/agenda?action=${encodeURIComponent(action.slug)}`} className="self-start py-2 font-bold">
-              Tout l’agenda de l’action →
+              Tout l’agenda de l’action&nbsp;→
             </Link>
           </div>
         </section>
@@ -76,9 +77,9 @@ export default async function ActionPage({ params }: Props) {
             <h2 id="actualites" className="text-2xl sm:text-3xl">
               Dernières actualités
             </h2>
-            <NewsCards items={action.latestNews} files={action.files} />
+            <NewsCards about={action.slug} items={action.latestNews} files={action.files} />
             <Link href={`/actualites?action=${encodeURIComponent(action.slug)}`} className="self-start py-2 font-bold">
-              Toutes les actualités de l’action →
+              Toutes les actualités de l’action&nbsp;→
             </Link>
           </div>
         </section>

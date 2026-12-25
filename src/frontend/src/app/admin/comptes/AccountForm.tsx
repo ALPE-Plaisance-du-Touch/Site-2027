@@ -57,7 +57,7 @@ export function AccountForm({ action, initial, submitLabel }: AccountFormProps) 
         options={ROLES}
         defaultValue={values?.role ?? ''}
         error={errors.role}
-        hint="Lecteur : aucun accès à l’administration. Éditeur : le contenu du site. Admin technique : tout, dont les comptes."
+        hint="Lecteur&nbsp;: aucun accès à l’administration. Éditeur&nbsp;: le contenu du site. Admin technique&nbsp;: tout, dont les comptes."
         required
       />
       <Button type="submit" size="lg" disabled={isPending} className="self-start">

@@ -20,7 +20,7 @@ export function CopyButton({ text }: { text: string }) {
       await navigator.clipboard.writeText(text);
       setMessage('Jeton copié');
     } catch {
-      setMessage('Copie impossible : sélectionnez le texte');
+      setMessage('Copie impossible\u00a0: sélectionnez le texte');
     }
   };
   return (

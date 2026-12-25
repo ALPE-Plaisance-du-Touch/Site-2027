@@ -72,7 +72,7 @@ export function PageForm(props: PageFormProps) {
             label="Page parente"
             name="parentId"
             form={CONTENT_FORM_ID}
-            placeholder="Aucune : page principale"
+            placeholder="Aucune&nbsp;: page principale"
             options={props.parents}
             defaultValue={values.parentId}
             error={errors.parentId}

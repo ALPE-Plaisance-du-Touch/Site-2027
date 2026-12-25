@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Main } from '@/components/Main';
 import { readPublic } from '@/lib/public-api';
 import type { PublicSettings } from '@/lib/public-types';
-import type { MenuLink } from './menu';
+import { MAIN_MENU, menuFor, type MenuEntry, type MenuLink } from './menu';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
@@ -29,16 +29,26 @@ async function socialLinks(): Promise<MenuLink[]> {
   }
 }
 
+/** Without the API, the whole menu: a link too many rather than a page nobody finds. */
+async function menuEntries(): Promise<MenuEntry[]> {
+  try {
+    const { items } = await readPublic<{ items: { path: string }[] }>('/api/public/pages/tree');
+    return menuFor(new Set(items.map(({ path }) => path)));
+  } catch {
+    return MAIN_MENU;
+  }
+}
+
 /** Header, main area and footer of every public page. */
 export async function SiteChrome({ children }: { children: ReactNode }) {
-  const social = await socialLinks();
+  const [social, menu] = await Promise.all([socialLinks(), menuEntries()]);
   // The cookie alone, never a call: « Ma famille » says who is who when it opens.
   const isSignedIn = (await cookies()).getAll().some(({ name }) => name.endsWith('better-auth.session_token'));
   return (
     <div className="flex min-h-dvh flex-col">
-      <SiteHeader social={social} isSignedIn={isSignedIn} />
+      <SiteHeader menu={menu} social={social} isSignedIn={isSignedIn} />
       <Main className="flex flex-1 flex-col">{children}</Main>
-      <SiteFooter social={social} />
+      <SiteFooter menu={menu} social={social} />
     </div>
   );
 }

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const school = await readSchool((await params).slug);
   return publicMetadata({
     title: school.fullName,
-    description: `${school.fullName}, ${school.town} : coordonnées, informations et actualités.`,
+    description: `${school.fullName}, ${school.town}\u00a0: coordonnées, informations et actualités.`,
     path: `/etablissements/${school.slug}`,
     image: shareImageOf(school.photoId ? school.files[school.photoId] : null),
   });
@@ -62,7 +62,7 @@ export default async function SchoolPage({ params }: Props) {
 
           <section aria-labelledby="ecrire" className="flex flex-col items-start gap-4">
             <h2 id="ecrire" className="text-2xl sm:text-3xl">
-              Une question sur l’établissement ?
+              Une question sur l’établissement&nbsp;?
             </h2>
             <p className="m-0 max-w-narrow text-md">
               Les parents de l’association présents dans l’établissement portent vos questions et vous rendent compte
@@ -106,9 +106,9 @@ export default async function SchoolPage({ params }: Props) {
               <h2 id="actualites" className="text-2xl sm:text-3xl">
                 Dernières actualités
               </h2>
-              <NewsCards items={school.latestNews} files={school.files} />
+              <NewsCards about={school.slug} items={school.latestNews} files={school.files} />
               <Link href={`/actualites?etablissement=${encodeURIComponent(school.slug)}`} className="self-start py-2 font-bold">
-                Toutes les actualités de l’établissement →
+                Toutes les actualités de l’établissement&nbsp;→
               </Link>
             </section>
           ) : null}
@@ -151,7 +151,7 @@ export default async function SchoolPage({ params }: Props) {
             </dl>
             {school.website ? (
               <a href={school.website} className="inline-block py-2 font-bold">
-                Site web de l’établissement →
+                Site web de l’établissement&nbsp;→
               </a>
             ) : null}
           </aside>

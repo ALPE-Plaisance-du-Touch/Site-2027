@@ -34,7 +34,7 @@ export function NewsCard({ title, href, dateTime, dateLabel, lead, category, ima
       <Heading className="text-xl wrap-anywhere">{title}</Heading>
       {lead ? <p className="m-0 line-clamp-2 leading-normal">{lead}</p> : null}
       <Link href={href} className="mt-auto inline-block py-2 font-bold">
-        Lire l’article<span className="sr-only"> : {title}</span> →
+        Lire l’article<span className="sr-only">&nbsp;: {title}</span>&nbsp;→
       </Link>
     </article>
   );

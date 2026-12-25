@@ -48,11 +48,11 @@ export async function createMembership(
   if (!values.familyId) errors.form = 'Choisissez d’abord la famille.';
   if (values.joinedOn && !joinedAt) errors.joinedOn = 'Choisissez une date, par exemple 15/09/2026.';
   if (!PAYMENT_MEANS.has(values.paymentMeans)) errors.paymentMeans = 'Choisissez le mode de règlement.';
-  if (fee === null) errors.fee = 'Saisissez la cotisation en euros. Exemple : 15';
-  if (donation === null) errors.donation = 'Saisissez un montant en euros, ou laissez vide. Exemple : 5';
+  if (fee === null) errors.fee = 'Saisissez la cotisation en euros. Exemple\u00a0: 15';
+  if (donation === null) errors.donation = 'Saisissez un montant en euros, ou laissez vide. Exemple\u00a0: 5';
   if (values.rate.length > MAX_TEXT_LENGTH) errors.rate = `${MAX_TEXT_LENGTH} caractères au plus.`;
   if (values.payerEmail && (values.payerEmail.length > MAX_EMAIL_LENGTH || !EMAIL.test(values.payerEmail))) {
-    errors.payerEmail = 'Cette adresse n’est pas valide. Exemple : camille.martin@exemple.fr';
+    errors.payerEmail = 'Cette adresse n’est pas valide. Exemple\u00a0: camille.martin@exemple.fr';
   }
   if (values.comment.length > MAX_COMMENT_LENGTH) errors.comment = `${MAX_COMMENT_LENGTH} caractères au plus.`;
   if (Object.keys(errors).length > 0) return { values, errors };
@@ -74,7 +74,7 @@ export async function createMembership(
   });
   if (result.ok) redirect(`${recordOf(result.data.id)}?fait=adhesion-creee`);
   if (result.error === 'unknown_year') {
-    return { values, errors: { form: 'Cette année scolaire n’existe pas encore : créez-la dans « Années scolaires ».' } };
+    return { values, errors: { form: 'Cette année scolaire n’existe pas encore\u00a0: créez-la dans «\u00a0Années scolaires\u00a0».' } };
   }
   return { values, errors: { form: REFUSED } };
 }
@@ -97,7 +97,7 @@ export async function updateMembership(
   });
   if (result.ok) redirect(`${recordOf(id)}?fait=adhesion-modifiee`);
   if (result.error === 'payment_not_received') {
-    return { values, errors: { status: 'Marquez d’abord le règlement comme reçu : c’est ce qui valide l’adhésion.' } };
+    return { values, errors: { status: 'Marquez d’abord le règlement comme reçu\u00a0: c’est ce qui valide l’adhésion.' } };
   }
   return { values, errors: { form: REFUSED } };
 }

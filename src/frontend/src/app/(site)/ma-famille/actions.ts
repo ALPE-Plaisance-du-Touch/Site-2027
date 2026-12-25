@@ -28,8 +28,8 @@ function checkParent(values: ParentFormState['values']): ParentFormState['errors
   const errors: ParentFormState['errors'] = {};
   if (!values.firstName || values.firstName.length > MAX_NAME_LENGTH) errors.firstName = `Saisissez le prénom, en ${MAX_NAME_LENGTH} caractères au plus.`;
   if (!values.lastName || values.lastName.length > MAX_NAME_LENGTH) errors.lastName = `Saisissez le nom de famille, en ${MAX_NAME_LENGTH} caractères au plus.`;
-  if (values.email && (values.email.length > MAX_EMAIL_LENGTH || !EMAIL.test(values.email))) errors.email = 'Cette adresse n’est pas valide. Exemple : camille.martin@exemple.fr';
-  if (values.phone.length > MAX_PHONE_LENGTH) errors.phone = 'Ce numéro n’est pas valide. Exemple : 06 12 34 56 78';
+  if (values.email && (values.email.length > MAX_EMAIL_LENGTH || !EMAIL.test(values.email))) errors.email = 'Cette adresse n’est pas valide. Exemple\u00a0: camille.martin@exemple.fr';
+  if (values.phone.length > MAX_PHONE_LENGTH) errors.phone = 'Ce numéro n’est pas valide. Exemple\u00a0: 06 12 34 56 78';
   if (values.occupation.length > MAX_TEXT_LENGTH) errors.occupation = `${MAX_TEXT_LENGTH} caractères au plus.`;
   if (values.careersForum && !CAREERS_FORUM.has(values.careersForum)) errors.careersForum = 'Choisissez une valeur de la liste.';
   return errors;
@@ -45,8 +45,8 @@ const parentBody = (values: ParentFormState['values']) => ({
 });
 
 function parentRefusal(error: string): ParentFormState['errors'] {
-  if (error === 'invalid_phone') return { phone: 'Ce numéro n’est pas valide. Exemple : 06 12 34 56 78' };
-  if (error === 'signs_in') return { email: 'Cette adresse sert à vous connecter : écrivez à l’association pour la changer.' };
+  if (error === 'invalid_phone') return { phone: 'Ce numéro n’est pas valide. Exemple\u00a0: 06 12 34 56 78' };
+  if (error === 'signs_in') return { email: 'Cette adresse sert à vous connecter\u00a0: écrivez à l’association pour la changer.' };
   return { form: REFUSED };
 }
 
@@ -80,7 +80,7 @@ function readChild(form: FormData): ChildFormState['values'] {
 
 function checkChild(values: ChildFormState['values']): ChildFormState['errors'] {
   const errors: ChildFormState['errors'] = {};
-  if (!values.school) errors.school = 'Choisissez l’établissement, ou « Autre établissement ».';
+  if (!values.school) errors.school = 'Choisissez l’établissement, ou «\u00a0Autre établissement\u00a0».';
   if (values.school === OTHER_SCHOOL && !values.otherSchool) errors.otherSchool = 'Saisissez le nom de l’établissement.';
   if (values.otherSchool.length > MAX_TEXT_LENGTH) errors.otherSchool = `${MAX_TEXT_LENGTH} caractères au plus.`;
   if (values.level && !SCHOOL_LEVELS.has(values.level)) errors.level = 'Choisissez un niveau de la liste.';

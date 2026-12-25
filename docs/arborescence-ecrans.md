@@ -31,7 +31,7 @@ Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique 
 
 **Fiche établissement.** Nom complet, type, commune ; photo ; direction, adresse, téléphone, e-mail, site web, horaires, effectifs ; informations complémentaires ; les représentants ALPE de l'année, selon ce que la liste a choisi de publier (rien, la tête de liste, ou la liste complète ; noms complets ou prénom et initiale) ; bouton « Contacter la liste ALPE », qui ouvre le formulaire de contact prérempli ; dernières actualités de l'établissement.
 
-**Fiche action.** Résumé et page descriptive ; chiffres clés ; prochains rendez-vous de l'action ; dernières actualités de l'action ; bouton « Contacter la commission », qui ouvre le formulaire de contact prérempli.
+**Fiche action.** Résumé et page descriptive ; chiffres clés ; prochains rendez-vous de l'action ; dernières actualités de l'action ; bouton « Écrire à l'équipe », qui ouvre le formulaire de contact prérempli.
 
 **Adhésion.** Pourquoi adhérer ; montant de la cotisation de l'année ; bouton vers le formulaire HelloAsso de la bonne année ; règlement par chèque ou espèces. Le texte et le bouton suivent le calendrier : jusqu'au 30 juin, adhésion à l'année en cours ; à partir du 1er juillet, adhésion à l'année suivante.
 

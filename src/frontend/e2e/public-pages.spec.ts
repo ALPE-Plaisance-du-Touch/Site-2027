@@ -73,7 +73,7 @@ test.describe('actions', () => {
 
     await expect(title(page)).toHaveText('Bourse aux vêtements');
     await expect(page.getByRole('region', { name: 'Bourse aux vêtements en chiffres' })).toContainText('éditions par an');
-    await expect(page.getByRole('link', { name: 'Contacter la commission' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Écrire à l’équipe' })).toHaveAttribute(
       'href',
       '/contact?action=bourse-aux-vetements',
     );
@@ -175,7 +175,7 @@ test.describe('agenda', () => {
     await expect(title(page)).toHaveText('Bourse aux vêtements de printemps');
     await expect(main(page)).toContainText('Dépôts complets');
     await expect(main(page)).toContainText('Espace Monestié');
-    await expect(page.getByRole('link', { name: 'Ajouter à mon agenda' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Ajouter à l’agenda' })).toHaveAttribute(
       'href',
       '/api/public/events/bourse-printemps/ics',
     );

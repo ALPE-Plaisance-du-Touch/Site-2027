@@ -46,7 +46,7 @@ test.describe('contact form', () => {
 
   test('sends a message about an action to its team, the general address in copy', async ({ page }) => {
     await page.goto('/actions/bourse-aux-vetements');
-    await page.getByRole('link', { name: 'Contacter la commission' }).click();
+    await page.getByRole('link', { name: 'Écrire à l’équipe' }).click();
     await expect(title(page)).toHaveText('Écrivez-nous');
     await expect(page.getByLabel('À qui souhaitez-vous écrire ?')).toHaveValue('action:bourse-aux-vetements');
 

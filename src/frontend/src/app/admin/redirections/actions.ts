@@ -15,13 +15,13 @@ export interface RedirectFormState {
 
 /** What the API refuses, said on the field it concerns. */
 const REFUSALS: Record<string, [field: 'source' | 'target', text: string]> = {
-  invalid_source: ['source', 'Saisissez le chemin de l’ancienne adresse. Exemple : /lassociation/lequipe-alpe/'],
+  invalid_source: ['source', 'Saisissez le chemin de l’ancienne adresse. Exemple\u00a0: /lassociation/lequipe-alpe/'],
   reserved_source: ['source', 'L’accueil et les adresses sous /admin, /api et /_next ne se redirigent pas.'],
-  source_taken: ['source', 'Cette ancienne adresse est déjà redirigée : modifiez plutôt sa redirection.'],
-  source_is_target: ['source', 'Une redirection mène déjà à cette adresse : modifiez plutôt celle-là.'],
+  source_taken: ['source', 'Cette ancienne adresse est déjà redirigée\u00a0: modifiez plutôt sa redirection.'],
+  source_is_target: ['source', 'Une redirection mène déjà à cette adresse\u00a0: modifiez plutôt celle-là.'],
   invalid_target: ['target', 'Saisissez un chemin du site, comme /association, ou une adresse en https://.'],
   insecure_target: ['target', 'Une adresse d’un autre site doit commencer par https://.'],
-  target_is_source: ['target', 'Cette destination est elle-même redirigée : indiquez sa destination finale.'],
+  target_is_source: ['target', 'Cette destination est elle-même redirigée\u00a0: indiquez sa destination finale.'],
 };
 
 function readForm(form: FormData): RedirectFormState {
@@ -31,10 +31,10 @@ function readForm(form: FormData): RedirectFormState {
     values,
     errors: {
       ...((!values.source || values.source.length > MAX_ADDRESS_LENGTH) && {
-        source: 'Saisissez l’ancienne adresse. Exemple : /lassociation/lequipe-alpe/',
+        source: 'Saisissez l’ancienne adresse. Exemple\u00a0: /lassociation/lequipe-alpe/',
       }),
       ...((!values.target || values.target.length > MAX_ADDRESS_LENGTH) && {
-        target: 'Saisissez la destination. Exemple : /association/equipe',
+        target: 'Saisissez la destination. Exemple\u00a0: /association/equipe',
       }),
     },
   };

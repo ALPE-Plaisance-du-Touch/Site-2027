@@ -69,7 +69,7 @@ export function ActionForm(props: ActionFormProps) {
                   <Input
                     label="Valeur"
                     name={`figure${n}Value`}
-                    hint="Exemple : 1 200"
+                    hint="Exemple&nbsp;: 1 200"
                     defaultValue={values[`figure${n}Value`]}
                     error={errors[`figure${n}Value`]}
                     maxLength={20}
@@ -79,7 +79,7 @@ export function ActionForm(props: ActionFormProps) {
                   <Input
                     label="Libellé"
                     name={`figure${n}Label`}
-                    hint="Exemple : articles vendus"
+                    hint="Exemple&nbsp;: articles vendus"
                     defaultValue={values[`figure${n}Label`]}
                     error={errors[`figure${n}Label`]}
                     maxLength={60}
@@ -90,7 +90,7 @@ export function ActionForm(props: ActionFormProps) {
                 <Input
                   label="Sous-libellé"
                   name={`figure${n}SubLabel`}
-                  hint="Exemple : à la dernière édition"
+                  hint="Exemple&nbsp;: à la dernière édition"
                   defaultValue={values[`figure${n}SubLabel`]}
                   error={errors[`figure${n}SubLabel`]}
                   maxLength={80}

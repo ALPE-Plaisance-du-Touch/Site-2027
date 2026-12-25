@@ -8,14 +8,17 @@ const MOMENT = new Intl.DateTimeFormat('fr-FR', {
 });
 const OFFSET = new Intl.DateTimeFormat('en', { timeZone: TIME_ZONE, timeZoneName: 'longOffset' });
 
+/** French writes the first of a month « 1er », which Intl does not. */
+const withOrdinal = (date: string) => date.replace(/^1(?=\s)/, '1er');
+
 const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
 export function formatDay(date: string): string {
-  return DAY.format(new Date(date));
+  return withOrdinal(DAY.format(new Date(date)));
 }
 
 export function formatMoment(date: string): string {
-  return MOMENT.format(new Date(date));
+  return withOrdinal(MOMENT.format(new Date(date)));
 }
 
 /**
@@ -106,7 +109,7 @@ export function eventTile({ allDay, startsAt }: { allDay: boolean; startsAt: str
 
 /** « 14 mars 2027 », as a visitor reads a date of publication. */
 export function formatLongDay(date: string): string {
-  return LONG_DAY.format(new Date(date));
+  return withOrdinal(LONG_DAY.format(new Date(date)));
 }
 
 const MONTH_OF_YEAR = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: TIME_ZONE });

@@ -81,6 +81,18 @@ describe('API foundations', () => {
     expect(statuses).toEqual([200, 200, 429]);
   });
 
+  it('counts files apart from calls, with a wider budget', async () => {
+    const limited = await buildTestApp({ RATE_LIMIT_MAX: '2' });
+    const read = async (url: string) => (await limited.inject({ method: 'GET', url })).statusCode;
+    const files: number[] = [];
+    for (let attempt = 0; attempt < 21; attempt += 1) files.push(await read('/api/media/missing/file'));
+    const calls = [await read('/api/health'), await read('/api/health'), await read('/api/health')];
+    await limited.close();
+
+    expect(files).toEqual([...Array<number>(20).fill(404), 429]);
+    expect(calls).toEqual([200, 200, 429]);
+  });
+
   it('counts a signed-in session on its own, with a wider budget', async () => {
     const context = await startEmpty({ RATE_LIMIT_MAX: '4' });
     await insertAccount(context, 'admin', 'ADMIN');

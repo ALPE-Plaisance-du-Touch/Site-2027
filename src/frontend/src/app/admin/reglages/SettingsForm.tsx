@@ -48,7 +48,7 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
         <legend className={LEGEND}>Adresses de fonction</legend>
         <p className="m-0 text-sm text-muted">
           L’adresse de l’association pour chaque fonction, valable d’une année sur l’autre. La page
-          « L’équipe » l’affiche quand le mandat n’en a pas une à lui.
+          «&nbsp;L’équipe&nbsp;» l’affiche quand le mandat n’en a pas une à lui.
         </p>
         <div className="grid gap-5 lg:grid-cols-2">
           {ROLE_FUNCTIONS.map((held) => (
@@ -74,10 +74,10 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
           <fieldset key={n} className={`${SECTION} rounded-md border border-line-subtle p-4`}>
             <legend className="px-1 text-sm font-bold text-strong">Chiffre {n}</legend>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Valeur" hint="Exemple : 650" {...field(`figure${n}Value`)} maxLength={20} optional />
+              <Input label="Valeur" hint="Exemple&nbsp;: 650" {...field(`figure${n}Value`)} maxLength={20} optional />
               <Input
                 label="Libellé"
-                hint="Exemple : familles adhérentes"
+                hint="Exemple&nbsp;: familles adhérentes"
                 {...field(`figure${n}Label`)}
                 maxLength={60}
                 optional
@@ -85,7 +85,7 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
             </div>
             <Input
               label="Sous-libellé"
-              hint="Exemple : en 2025-2026"
+              hint="Exemple&nbsp;: en 2025-2026"
               {...field(`figure${n}SubLabel`)}
               maxLength={80}
               optional
@@ -101,7 +101,7 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
         <Input label="Page LinkedIn" type="url" {...field('linkedinUrl')} maxLength={300} optional />
         <Input
           label="Association sur HelloAsso"
-          hint="L’adresse de sa page sur HelloAsso, ou son nom tel qu’il y apparaît. Exemple : alpe-plaisance"
+          hint="L’adresse de sa page sur HelloAsso, ou son nom tel qu’il y apparaît. Exemple&nbsp;: alpe-plaisance"
           {...field('helloAssoOrganization')}
           maxLength={300}
           optional
@@ -109,7 +109,7 @@ export function SettingsForm({ action, initial }: SettingsFormProps) {
         <Input
           label="Groupe WhatsApp des adhérents"
           type="url"
-          hint="Le lien d’invitation, montré dans « Ma famille » aux familles adhérentes seulement."
+          hint="Le lien d’invitation, montré dans «&nbsp;Ma famille&nbsp;» aux familles adhérentes seulement."
           {...field('membersChannelUrl')}
           maxLength={300}
           optional

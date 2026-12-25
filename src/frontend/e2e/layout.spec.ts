@@ -1,0 +1,80 @@
+import { randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
+import { SESSIONS, apiAs, expect, test } from './support/test';
+
+const LONG_ADDRESS = `https://www.example.org/${'une-adresse-sans-la-moindre-coupure-'.repeat(4)}fin.html`;
+
+/** The fields of a same row whose controls do not start at the same height, in pixels. */
+function misaligned(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const faults: string[] = [];
+    for (const grid of document.querySelectorAll('form .grid')) {
+      const fields = [...grid.children].flatMap((field) => {
+        const label = field.querySelector(':scope > label');
+        const control = field.querySelector('input, select, textarea');
+        if (!label || !control) return [];
+        return [{ name: label.textContent, row: field.getBoundingClientRect().top, top: control.getBoundingClientRect().top }];
+      });
+      for (const field of fields) {
+        const first = fields.find(({ row }) => Math.abs(row - field.row) < 1);
+        if (first && Math.abs(first.top - field.top) > 1) faults.push(`${first.name} / ${field.name}: ${field.top - first.top}`);
+      }
+    }
+    return faults;
+  });
+}
+
+test.describe('fields side by side', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  for (const path of ['/contact', '/admin/agenda/nouveau', '/admin/familles/nouvelle', '/admin/actions/nouvelle', '/admin/reglages']) {
+    test(`start at the same height on ${path}`, async ({ page }) => {
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await expect(page.locator('form .grid label').first()).toBeVisible();
+        expect(await misaligned(page), `${width} px`).toEqual([]);
+      }
+    });
+  }
+
+  test('stay aligned when one of them is refused', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByLabel('Votre nom').fill('Camille');
+    await page.getByLabel('Votre adresse e-mail').fill('pas-une-adresse');
+    await page.getByRole('button', { name: 'Envoyer le message' }).click();
+    await expect(page.getByLabel('Votre adresse e-mail')).toHaveAttribute('aria-invalid', 'true');
+    expect(await misaligned(page)).toEqual([]);
+  });
+});
+
+test('a news item with a long address fits a phone', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const api = await apiAs(playwright, baseURL, 'admin');
+  const slug = `essai-${randomUUID()}`;
+  const body = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: LONG_ADDRESS }] }] };
+  const created = await api.post('/api/news', { data: { title: `Essai ${slug}`, slug, lead: 'Un essai.', body } });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: string };
+  try {
+    expect((await api.post(`/api/news/${id}/publish`, { data: {} })).ok()).toBe(true);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(`/actualites/${slug}`);
+    await expect(page.getByText(LONG_ADDRESS)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await api.delete(`/api/news/${id}`);
+    await api.dispose();
+  }
+});
+
+test('tells a visitor beyond the limit to wait, with a 429 and a way back to the site', async ({ page }) => {
+  const response = await page.goto('/trop-de-demandes');
+  expect(response?.status()).toBe(429);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trop de demandes');
+  await expect(page.getByRole('link', { name: 'Accueil du site' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: 'Accueil de l’administration' })).toHaveCount(0);
+});

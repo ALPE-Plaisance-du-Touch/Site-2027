@@ -136,7 +136,7 @@ function renderNode(node: RichNode, key: number, files: Record<string, PublicFil
     case 'table': {
       const rows = node.content ?? [];
       return (
-        <div key={key} className="my-6 overflow-x-auto">
+        <div key={key} className="my-6 overflow-x-auto wrap-normal">
           <table className="w-full border-collapse text-sm">
             <tbody>
               {rows.map((row, rowIndex) => {
@@ -211,7 +211,7 @@ export function RichContent({ content, files }: RichContentProps) {
   // Among the first blocks only: an image further down is not what the visitor sees first.
   const firstImage = content.content.slice(0, FIRST_BLOCKS).find(({ type }) => type === 'image');
   return (
-    <div className="max-w-narrow text-md">
+    <div className="max-w-narrow text-md wrap-break-word">
       {content.content.map((node, index) => renderNode(node, index, files, firstImage))}
     </div>
   );

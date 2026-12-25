@@ -18,7 +18,7 @@ export default async function SettingsPage() {
     <>
       <PageHeader
         title="Réglages"
-        summary="Ce que tout le site utilise : où vont les messages, les chiffres de l’accueil, les réseaux sociaux."
+        summary="Ce que tout le site utilise&nbsp;: où vont les messages, les chiffres de l’accueil, les réseaux sociaux."
       />
       <Panel>
         <SettingsForm

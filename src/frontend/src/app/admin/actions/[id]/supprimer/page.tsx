@@ -9,14 +9,14 @@ export default async function DeleteActionPage({ params }: PageProps<'/admin/act
   const { id, name } = await readAction((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer l’action « ${name} » ?`}
+      title={`Supprimer l’action «\u00a0${name}\u00a0»\u00a0?`}
       action={deleteAction.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${SCREEN}/${encodeURIComponent(id)}`}
     >
       <p className="m-0">
         L’action sera effacée, sans retour possible, et sa page ne mènera plus nulle part. Ses
-        actualités et ses événements restent, sans cette catégorie ; ses fichiers restent dans la
+        actualités et ses événements restent, sans cette catégorie&nbsp;; ses fichiers restent dans la
         médiathèque.
       </p>
     </ConfirmStep>

@@ -10,7 +10,7 @@ export interface AccountFormState {
   errors: { name?: string; email?: string; role?: string };
 }
 
-const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple : prenom.nom@exemple.fr';
+const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple\u00a0: prenom.nom@exemple.fr';
 
 function readForm(form: FormData): AccountFormState {
   const read = (name: string) => String(form.get(name) ?? '').trim();
@@ -45,7 +45,7 @@ async function save(
     return {
       values,
       errors: {
-        role: 'C’est le dernier admin technique actif : donnez d’abord ce rôle à un autre compte.',
+        role: 'C’est le dernier admin technique actif\u00a0: donnez d’abord ce rôle à un autre compte.',
       },
     };
   }

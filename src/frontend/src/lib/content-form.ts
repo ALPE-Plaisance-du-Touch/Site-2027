@@ -51,11 +51,11 @@ export function contentRefusal(error: string, message: string): [string, string]
       // The event form gives its dates as a day and a time.
       return message.startsWith('endsAt')
         ? ['endDate', 'La fin vient après le début.']
-        : ['startDate', 'Ce début n’est pas valide : un jour, et une heure sauf pour une journée entière.'];
+        : ['startDate', 'Ce début n’est pas valide\u00a0: un jour, et une heure sauf pour une journée entière.'];
     case 'invalid_link': {
       // « actionIds: unknown action », « placeId: unknown place »…
       const field = message.split(':')[0] ?? 'form';
-      return [field, 'Ce choix n’existe plus : il a peut-être été supprimé entre-temps. Choisissez-en un autre.'];
+      return [field, 'Ce choix n’existe plus\u00a0: il a peut-être été supprimé entre-temps. Choisissez-en un autre.'];
     }
     case 'invalid_image': {
       const field = message.split(':')[0] ?? 'form';
@@ -64,13 +64,13 @@ export function contentRefusal(error: string, message: string): [string, string]
     case 'missing_alt_text':
       return [
         'form',
-        `Ce contenu est publié : il ne peut pas montrer une image sans texte alternatif (${filesOf(message).join(', ')}). Écrivez-le dans la médiathèque, ou marquez l’image décorative.`,
+        `Ce contenu est publié\u00a0: il ne peut pas montrer une image sans texte alternatif (${filesOf(message).join(', ')}). Écrivez-le dans la médiathèque, ou marquez l’image décorative.`,
       ];
     case 'invalid_content':
       if (message.includes('.href')) {
         return [
           'body',
-          'Une adresse de lien ou de bouton n’est pas acceptée : utilisez https://, mailto: ou une page du site qui commence par /.',
+          'Une adresse de lien ou de bouton n’est pas acceptée\u00a0: utilisez https://, mailto: ou une page du site qui commence par /.',
         ];
       }
       if (message.includes('media library') || message.includes('is a document') || message.includes('is an image')) {

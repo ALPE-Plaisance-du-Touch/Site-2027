@@ -5,7 +5,7 @@ import { Panel } from '@/components/admin/Panel';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { formatMoment } from '@/lib/dates';
-import { NOTIFICATION_RESULTS, labelOf } from '@/lib/labels';
+import { NOTIFICATION_RESULTS, NOTIFICATION_TYPES, labelOf } from '@/lib/labels';
 import { replayNotification } from '../actions';
 import { PATH, RESULT_TONES, readNotification } from '../read';
 
@@ -23,7 +23,7 @@ export default async function NotificationPage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={`Notification ${notification.eventType ?? 'de type inconnu'}`}
+        title={`Notification HelloAsso\u00a0: ${notification.eventType ? labelOf(NOTIFICATION_TYPES, notification.eventType).toLowerCase() : 'type inconnu'}`}
         back={{ href: PATH, label: 'Notifications HelloAsso' }}
         summary={`Reçue le ${formatMoment(notification.receivedAt)}${
           notification.processedAt ? `, traitée le ${formatMoment(notification.processedAt)}` : ''
@@ -44,7 +44,7 @@ export default async function NotificationPage({ params }: Props) {
           </ul>
         ) : null}
         <p className="m-0">
-          La rejouer refait le traitement : les familles, adhésions et statuts restent les mêmes si elle a déjà été traitée.
+          La rejouer refait le traitement&nbsp;: les familles, adhésions et statuts restent les mêmes si elle a déjà été traitée.
         </p>
         <form action={replayNotification.bind(null, id)}>
           <Button type="submit" variant={result === 'ERROR' ? 'primary' : 'outline'} size="lg">
@@ -53,7 +53,7 @@ export default async function NotificationPage({ params }: Props) {
         </form>
       </Panel>
       <Panel title="Contenu reçu">
-        <p className="m-0">Tel que HelloAsso l’a envoyé. Il contient des données personnelles : ne le recopiez pas ailleurs.</p>
+        <p className="m-0">Tel que HelloAsso l’a envoyé. Il contient des données personnelles&nbsp;: ne le recopiez pas ailleurs.</p>
         <pre className="m-0 rounded-lg bg-page-muted p-4 text-sm whitespace-pre-wrap wrap-anywhere">
           {JSON.stringify(notification.body, null, 2)}
         </pre>

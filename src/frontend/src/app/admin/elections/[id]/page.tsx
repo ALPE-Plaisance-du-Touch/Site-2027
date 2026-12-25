@@ -66,7 +66,7 @@ export default async function ElectoralListPage({ params }: Props) {
 
       <Panel title="Résultats">
         <p className="m-0">
-          Exprimés : {shown(list.expressed)} · participation : {shown(list.turnout, ' %')} · titulaires manquants :{' '}
+          Exprimés&nbsp;: {shown(list.expressed)} · participation&nbsp;: {shown(list.turnout, '\u00a0%')} · titulaires manquants&nbsp;:{' '}
           {shown(list.missingTitulars)}.
         </p>
         <ResultsForm
@@ -92,7 +92,7 @@ export default async function ElectoralListPage({ params }: Props) {
         {list.toRemind > 0 ? (
           <p className="m-0">
             {list.toRemind} {list.toRemind > 1 ? 'candidats dont la famille n’a pas cotisé' : 'candidat dont la famille n’a pas cotisé'} cette
-            année : à relancer.
+            année&nbsp;: à relancer.
           </p>
         ) : null}
         {list.candidates.length === 0 ? <p className="m-0">Aucun candidat pour l’instant.</p> : null}
@@ -107,7 +107,7 @@ export default async function ElectoralListPage({ params }: Props) {
                 </span>
               </h3>
               <p className="m-0 flex flex-wrap items-center gap-2">
-                Cotisation : <Badge tone={FEE_TONES[candidate.feeStatus]}>{labelOf(FEE_STATUSES, candidate.feeStatus)}</Badge>
+                Cotisation&nbsp;: <Badge tone={FEE_TONES[candidate.feeStatus]}>{labelOf(FEE_STATUSES, candidate.feeStatus)}</Badge>
                 {candidate.guardian?.family && isBureau ? (
                   <Link href={`/admin/familles/${encodeURIComponent(candidate.guardian.family.id)}`} className="underline">
                     Famille {candidate.guardian.family.name}

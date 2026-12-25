@@ -11,10 +11,12 @@ const VARIANTS = {
 
 // Only `lg` reaches the 44 px a main action needs.
 const SIZES = {
-  sm: 'min-h-control-sm px-4 text-xs',
-  md: 'min-h-control-md px-6 text-sm',
-  lg: 'min-h-control-lg px-8 text-base',
+  sm: 'min-h-control-sm text-xs',
+  md: 'min-h-control-md text-sm',
+  lg: 'min-h-control-lg text-base',
 } as const;
+
+const PADDINGS = { sm: 'px-4', md: 'px-6', lg: 'px-8' } as const;
 
 interface ButtonStyle {
   variant?: keyof typeof VARIANTS;
@@ -33,7 +35,8 @@ export function buttonClasses({
     'transition active:scale-98 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none',
     VARIANTS[variant],
     SIZES[size],
-    fullWidth ? 'w-full' : '',
+    // Its width comes from its container: narrow sides keep a label on one line in a narrow card.
+    fullWidth ? 'w-full px-4' : PADDINGS[size],
   ].join(' ');
 }
 

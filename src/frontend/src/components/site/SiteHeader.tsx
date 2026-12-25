@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@/assets/logo-alpe.png';
 import { buttonClasses } from '@/components/ui/Button';
-import { MAIN_MENU, MEMBERSHIP_LINK, MY_FAMILY_LINK, type MenuLink } from './menu';
+import { MEMBERSHIP_LINK, MY_FAMILY_LINK, type MenuEntry, type MenuLink } from './menu';
 import { NavLink } from './NavLink';
 import { PhoneMenu } from './PhoneMenu';
 
@@ -13,7 +13,7 @@ const LOGO_WIDTH = Math.round((LOGO_HEIGHT * logo.width) / logo.height);
  * Logo, main menu and the « Adhérer » button, and « Ma famille » once signed in; on a phone, the
  * menu unfolds below.
  */
-export function SiteHeader({ social, isSignedIn }: { social: MenuLink[]; isSignedIn: boolean }) {
+export function SiteHeader({ menu, social, isSignedIn }: { menu: MenuEntry[]; social: MenuLink[]; isSignedIn: boolean }) {
   return (
     <header className="relative border-b border-line-subtle bg-page shadow-sm">
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-gutter py-4">
@@ -27,7 +27,7 @@ export function SiteHeader({ social, isSignedIn }: { social: MenuLink[]; isSigne
           />
         </Link>
         <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
-          {MAIN_MENU.map(({ label, href }) => (
+          {menu.map(({ label, href }) => (
             <NavLink
               key={href}
               href={href}
@@ -61,7 +61,7 @@ export function SiteHeader({ social, isSignedIn }: { social: MenuLink[]; isSigne
               {MEMBERSHIP_LINK.label}
             </Link>
           </div>
-          <PhoneMenu social={social} isSignedIn={isSignedIn} />
+          <PhoneMenu menu={menu} social={social} isSignedIn={isSignedIn} />
         </div>
       </div>
     </header>

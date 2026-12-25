@@ -81,17 +81,17 @@ function readForm(form: FormData): SchoolFormState {
   check(
     'shortName',
     !values.shortName || tooLong(values.shortName, MAX_NAME_LENGTH),
-    `Saisissez le nom court, en ${MAX_NAME_LENGTH} caractères au plus. Exemple : Jacques Prévert`,
+    `Saisissez le nom court, en ${MAX_NAME_LENGTH} caractères au plus. Exemple\u00a0: Jacques Prévert`,
   );
   check(
     'fullName',
     !values.fullName || tooLong(values.fullName, MAX_NAME_LENGTH),
-    `Saisissez le nom complet, en ${MAX_NAME_LENGTH} caractères au plus. Exemple : École élémentaire Jacques Prévert`,
+    `Saisissez le nom complet, en ${MAX_NAME_LENGTH} caractères au plus. Exemple\u00a0: École élémentaire Jacques Prévert`,
   );
   check(
     'slug',
     !SLUG.test(values.slug) || tooLong(values.slug, MAX_NAME_LENGTH),
-    'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple : jacques-prevert',
+    'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple\u00a0: jacques-prevert',
   );
   check('type', !SCHOOL_TYPES.has(values.type), 'Choisissez un type.');
   check(
@@ -110,18 +110,18 @@ function readForm(form: FormData): SchoolFormState {
   check(
     'phone',
     Boolean(values.phone) && (!PHONE.test(values.phone) || tooLong(values.phone, MAX_PHONE_LENGTH)),
-    'Saisissez des chiffres, avec des espaces ou des points si vous voulez. Exemple : 05 61 00 00 00',
+    'Saisissez des chiffres, avec des espaces ou des points si vous voulez. Exemple\u00a0: 05 61 00 00 00',
   );
   check(
     'email',
     Boolean(values.email) && (!EMAIL.test(values.email) || tooLong(values.email, MAX_EMAIL_LENGTH)),
-    'Cette adresse n’est pas valide. Exemple : ce.0310000a@ac-toulouse.fr',
+    'Cette adresse n’est pas valide. Exemple\u00a0: ce.0310000a@ac-toulouse.fr',
   );
   check(
     'website',
     Boolean(values.website) &&
       (!isWebsite(values.website) || tooLong(values.website, MAX_LINE_LENGTH)),
-    'Saisissez l’adresse complète, qui commence par https://. Exemple : https://www.exemple.fr',
+    'Saisissez l’adresse complète, qui commence par https://. Exemple\u00a0: https://www.exemple.fr',
   );
   return { values, errors };
 }
@@ -143,7 +143,7 @@ const REFUSALS: Record<string, [Field, string]> = {
   ],
   has_attached_schools: [
     'type',
-    'Des établissements y sont rattachés : rattachez-les ailleurs avant de changer son type.',
+    'Des établissements y sont rattachés\u00a0: rattachez-les ailleurs avant de changer son type.',
   ],
   unknown_reference: ['attachedToId', 'Cet établissement n’existe plus. Choisissez-en un autre.'],
 };

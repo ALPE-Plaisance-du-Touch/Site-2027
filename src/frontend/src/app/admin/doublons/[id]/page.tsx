@@ -43,7 +43,7 @@ function RecordCard({ record, isProposed, isOpen }: { record: DuplicateRecord; i
       </dl>
       {record.family ? (
         <Link href={`/admin/familles/${encodeURIComponent(record.family.id)}`} className="self-start py-2 font-bold">
-          Famille {record.family.name} →
+          Famille {record.family.name}&nbsp;→
         </Link>
       ) : null}
       {isOpen ? (

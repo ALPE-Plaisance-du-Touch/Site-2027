@@ -43,7 +43,7 @@ export function ContentForm<Field extends string>(props: ContentFormProps<Field>
     : state?.savedAt
       ? `Enregistré automatiquement à ${TIME.format(new Date(state.savedAt))}`
       : wasAutosave
-        ? 'Enregistrement automatique impossible : vérifiez les champs signalés.'
+        ? 'Enregistrement automatique impossible\u00a0: vérifiez les champs signalés.'
         : '';
 
   return (

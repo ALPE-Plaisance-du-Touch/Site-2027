@@ -16,7 +16,7 @@ import { choiceParam, pageParam, withQuery } from '@/lib/query';
 
 const PATH = '/agenda';
 const PAGE_SIZE = 10;
-const LEAD = 'Les rendez-vous de l’association : bourses, forum, réunions et assemblée générale.';
+const LEAD = 'Les rendez-vous de l’association\u00a0: bourses, forum, réunions et assemblée générale.';
 /** The feed, on our own origin through the relay of /api. */
 const FEED_PATH = '/api/public/agenda.ics';
 
@@ -94,17 +94,17 @@ export default async function AgendaPage({ searchParams }: PageProps<'/agenda'>)
             Ne manquez rien
           </h2>
           <p className="m-0 leading-normal">
-            Abonnez votre agenda à celui de l’association : les nouveaux rendez-vous s’y ajoutent tout seuls, sur votre
+            Abonnez votre agenda à celui de l’association&nbsp;: les nouveaux rendez-vous s’y ajoutent tout seuls, sur votre
             téléphone comme sur votre ordinateur.
           </p>
-          <a href={FEED_PATH} className={buttonClasses({ size: 'lg' })}>
+          <a href={FEED_PATH} className={buttonClasses({ size: 'lg', fullWidth: true })}>
             S’abonner à l’agenda
           </a>
           <p className="m-0 text-sm leading-normal text-muted">
             Format iCalendar, compatible avec les agendas Google, Apple et Outlook. Aucune inscription n’est nécessaire.
           </p>
           <Link href="/actualites" className="py-2 text-sm font-bold">
-            Voir aussi les actualités →
+            Voir aussi les actualités&nbsp;→
           </Link>
         </aside>
       </div>

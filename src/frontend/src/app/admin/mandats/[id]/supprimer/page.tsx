@@ -13,13 +13,13 @@ export default async function DeleteMandatePage({
   const { id, schoolYear, guardian } = mandate;
   return (
     <ConfirmStep
-      title={`Supprimer le mandat de ${nameOf(guardian)} ?`}
+      title={`Supprimer le mandat de ${nameOf(guardian)}\u00a0?`}
       action={deleteMandate.bind(null, { id, schoolYearId: schoolYear.id })}
       actionLabel="Supprimer définitivement"
       cancelHref={`/admin/mandats/${encodeURIComponent(id)}`}
     >
       <p className="m-0">
-        {labelOf(FUNCTIONS, mandate.function)}, {schoolYear.label} : le mandat sera effacé, comme
+        {labelOf(FUNCTIONS, mandate.function)}, {schoolYear.label}&nbsp;: le mandat sera effacé, comme
         s’il n’avait jamais existé. Si la personne a vraiment exercé la fonction, mettez plutôt fin
         au mandat.
       </p>

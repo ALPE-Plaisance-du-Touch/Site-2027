@@ -33,7 +33,7 @@ export default async function DuplicatesPage({ searchParams }: PageProps<'/admin
     <>
       <PageHeader
         title="Doublons"
-        summary="Des fiches qui désignent probablement la même personne. Le site cherche chaque jour, et fusionne seul les cas sûrs : même adresse ou même téléphone, un seul prénom. Les autres attendent votre décision."
+        summary="Des fiches qui désignent probablement la même personne. Le site cherche chaque jour, et fusionne seul les cas sûrs&nbsp;: même adresse ou même téléphone, un seul prénom. Les autres attendent votre décision."
         action={
           <form action={detectDuplicates}>
             <Button type="submit" variant="outline" size="lg">
@@ -53,7 +53,7 @@ export default async function DuplicatesPage({ searchParams }: PageProps<'/admin
         </p>
       ) : (
         <ul
-          aria-label={`Doublons : ${VIEWS.get(tab)?.label.toLowerCase()}`}
+          aria-label={`Doublons\u00a0: ${VIEWS.get(tab)?.label.toLowerCase()}`}
           className="m-0 flex list-none flex-col overflow-hidden rounded-lg border border-line-subtle bg-card p-0 shadow-sm"
         >
           {list.items.map((group) => (

@@ -66,7 +66,7 @@ export function NewMembershipForm({
         id="paymentReceived"
         name="paymentReceived"
         label="Le chèque ou les espèces sont déjà reçus"
-        hint="L’adhésion est alors validée tout de suite. Sinon elle attend dans « Règlements à recevoir »."
+        hint="L’adhésion est alors validée tout de suite. Sinon elle attend dans «&nbsp;Règlements à recevoir&nbsp;»."
         defaultChecked={values.paymentReceived === 'on'}
       />
       <div className="grid gap-5 sm:grid-cols-2">

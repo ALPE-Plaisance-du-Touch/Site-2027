@@ -380,7 +380,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
   app.get<WithId>(
     '/:id/file',
     {
-      config: EVERYONE,
+      config: { ...EVERYONE, isFile: true },
       schema: {
         summary: 'Download a file as stored',
         description: 'Images are served as they are shown; documents as an attachment.',
@@ -402,7 +402,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Params: { id: string; width: number } }>(
     '/:id/:width',
     {
-      config: EVERYONE,
+      config: { ...EVERYONE, isFile: true },
       schema: {
         summary: 'Download a smaller WebP copy of an image',
         tags: ['media'],

@@ -31,7 +31,7 @@ export default async function MyFamilyPage() {
     return (
       <>
         <PageHero title="Ma famille" trail={[]} />
-        <div className="mx-auto w-full max-w-narrow px-gutter py-12">
+        <div className="mx-auto w-full max-w-page px-gutter py-12 [&>*]:max-w-narrow">
           <Callout tone="info" title="Votre compte n’est lié à aucune famille">
             Écrivez à l’association depuis la page <Link href="/contact" className="underline">Contact</Link> si vous pensez qu’il devrait
             l’être.
@@ -57,7 +57,7 @@ export default async function MyFamilyPage() {
           </h2>
           <p className="m-0 text-md">
             {membership.state === 'NONE' && membership.quality === 'TO_RENEW'
-              ? `Votre adhésion de l’an dernier vous donne accès jusqu’au 30 septembre : renouvelez-la pour ${membership.schoolYear}.`
+              ? `Votre adhésion de l’an dernier vous donne accès jusqu’au 30 septembre\u00a0: renouvelez-la pour ${membership.schoolYear}.`
               : `Votre adhésion pour ${membership.schoolYear} est ${STATES[membership.state]}.`}
           </p>
           {membership.state === 'NONE' ? (
@@ -90,7 +90,7 @@ export default async function MyFamilyPage() {
               return (
                 <section key={parent.id} aria-labelledby={`parent-${parent.rank}`} className={SECTION}>
                   <h2 id={`parent-${parent.rank}`} className="text-xl">
-                    {rank} : {parent.firstName} {parent.lastName}
+                    {rank}&nbsp;: {parent.firstName} {parent.lastName}
                     {isMe ? ' (vous)' : ''}
                   </h2>
                   <ParentForm
@@ -103,7 +103,7 @@ export default async function MyFamilyPage() {
                   {!isMe && !parent.isLinkedToAccount && parent.email ? (
                     <form action={inviteParent.bind(null, parent.id)} className="flex flex-col gap-2">
                       <p className="m-0 text-sm text-muted">
-                        {parent.firstName} recevra un lien pour se connecter à « Ma famille » avec son adresse.
+                        {parent.firstName} recevra un lien pour se connecter à «&nbsp;Ma famille&nbsp;» avec son adresse.
                       </p>
                       <Button type="submit" variant="outline" size="lg" className="self-start">
                         Inviter {parent.firstName}
@@ -127,7 +127,7 @@ export default async function MyFamilyPage() {
             <h2 id="enfants" className="text-xl">
               Enfants
             </h2>
-            <p className="m-0 text-sm text-muted">Leur établissement et leur niveau seulement : jamais leur nom.</p>
+            <p className="m-0 text-sm text-muted">Leur établissement et leur niveau seulement&nbsp;: jamais leur nom.</p>
             {family.children.length > 0 ? (
               <ul className="m-0 flex list-none flex-col gap-6 p-0">
                 {family.children.map((child) => {
@@ -139,7 +139,7 @@ export default async function MyFamilyPage() {
                   return (
                     <li key={child.id} className="flex flex-col gap-4 border-b border-line-subtle pb-6">
                       <h3 className="text-lg">
-                        Enfant {child.rank} : {child.school?.shortName ?? child.otherSchool ?? 'établissement non précisé'}
+                        Enfant {child.rank}&nbsp;: {child.school?.shortName ?? child.otherSchool ?? 'établissement non précisé'}
                         {child.level ? `, ${labelOf(SCHOOL_LEVELS, child.level)}` : ''}
                       </h3>
                       <ChildForm

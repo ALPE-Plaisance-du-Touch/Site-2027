@@ -157,8 +157,8 @@ export const REPRESENTATIVES_SHOWN = new Map([
 ]);
 
 export const NAME_FORMATS = new Map([
-  ['INITIAL', 'Prénom et initiale : Camille M.'],
-  ['FULL', 'Prénom et nom : Camille MARTIN'],
+  ['INITIAL', 'Prénom et initiale\u00a0: Camille M.'],
+  ['FULL', 'Prénom et nom\u00a0: Camille MARTIN'],
 ]);
 
 export const CANDIDATE_ROLES = new Map([
@@ -196,7 +196,7 @@ export const SCOPES = new Map([
   ['channels:write', 'Enregistrer les canaux, écarts, demandes et invitations'],
   ['content:read', 'Lire les contenus du site'],
   ['content:write', 'Modifier les contenus du site'],
-  ['import:write', 'Reprendre l’historique : adhésions, mandats, événements internes, décisions (migration seulement)'],
+  ['import:write', 'Reprendre l’historique\u00a0: adhésions, mandats, événements internes, décisions (migration seulement)'],
   ['management:read', 'Lire les familles et la gestion'],
   ['management:write', 'Modifier les familles et la gestion'],
   ['media:write', 'Envoyer et décrire des fichiers de la médiathèque'],
@@ -245,6 +245,13 @@ export const AUDIT_OBJECTS = new Map([
   ['CONTACT_MESSAGE', 'Message de contact'],
 ]);
 
+/** The types HelloAsso gives its notifications. */
+export const NOTIFICATION_TYPES = new Map([
+  ['Order', 'Commande'],
+  ['Payment', 'Paiement'],
+  ['Form', 'Formulaire'],
+]);
+
 export const CONTENT_KINDS = new Map([
   ['PAGE', 'Page'],
   ['ACTION', 'Action'],
@@ -263,8 +270,8 @@ export const EVENT_TYPES = new Map([
 ]);
 
 export const VISIBILITIES = new Map([
-  ['PUBLIC', 'Public : dans l’agenda du site'],
-  ['INTERNAL', 'Interne : dans l’administration seulement'],
+  ['PUBLIC', 'Public\u00a0: dans l’agenda du site'],
+  ['INTERNAL', 'Interne\u00a0: dans l’administration seulement'],
 ]);
 
 export const AUDIT_AUTHORS = new Map([

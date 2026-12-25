@@ -15,7 +15,7 @@ export default async function RevokeTokenPage({
 
   return (
     <ConfirmStep
-      title={`Révoquer le jeton « ${token.label} » ?`}
+      title={`Révoquer le jeton «\u00a0${token.label}\u00a0»\u00a0?`}
       action={revokeToken.bind(null, token.id)}
       actionLabel="Révoquer définitivement"
       cancelHref="/admin/jetons"

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `Archive ${year}-${year + 1}` };
 }
 
-const asLines = (counts: ArchiveCount[], codes?: Map<string, string>) => counts.map(({ key, count }) => `${labelOfKey(key, codes)} : ${count}`).join('\n');
+const asLines = (counts: ArchiveCount[], codes?: Map<string, string>) => counts.map(({ key, count }) => `${labelOfKey(key, codes)}\u00a0: ${count}`).join('\n');
 
 export default async function ArchivePage({ params }: Props) {
   await requireAccess('BUREAU');
@@ -37,10 +37,10 @@ export default async function ArchivePage({ params }: Props) {
         back={{ href: PATH, label: 'Archive annuelle' }}
         summary={
           archive
-            ? `${archive.origin === 'GENERATED' ? 'Générée' : 'Saisie'} le ${formatDay(archive.generatedAt)}. Des décomptes seulement : moins de 5, ils sont regroupés dans « Autres ».`
+            ? `${archive.origin === 'GENERATED' ? 'Générée' : 'Saisie'} le ${formatDay(archive.generatedAt)}. Des décomptes seulement\u00a0: moins de 5, ils sont regroupés dans «\u00a0Autres\u00a0».`
             : isPast
-              ? 'Aucune archive pour cette année : saisissez-la à partir des chiffres de l’association.'
-              : 'Cette année n’est pas terminée : le site générera son archive le 25 juin.'
+              ? 'Aucune archive pour cette année\u00a0: saisissez-la à partir des chiffres de l’association.'
+              : 'Cette année n’est pas terminée\u00a0: le site générera son archive le 25 juin.'
         }
       />
       {counts ? (

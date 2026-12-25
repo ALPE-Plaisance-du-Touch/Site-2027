@@ -4,11 +4,10 @@ import { cache } from 'react';
 import { canOpen, type Access } from './access';
 import { callApi, type ApiRequest } from './api';
 import type { Role, SignedInAccount } from './api-types';
-import { refreshPublicReads } from './public-api';
+import { TOO_MANY_PATH, refreshPublicReads } from './public-api';
 
 const REFUSED_PATH = '/admin/acces-refuse';
 const MISSING_PATH = '/admin/introuvable';
-const TOO_MANY_PATH = '/trop-de-demandes';
 
 /** The signed-in account; anyone else is sent to the sign-in page. Read once per request. */
 export const requireAccount = cache(async (): Promise<SignedInAccount> => {

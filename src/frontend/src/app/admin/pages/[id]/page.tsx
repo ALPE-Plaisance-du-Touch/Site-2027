@@ -27,7 +27,7 @@ export default async function EditPagePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title={page.title} back={{ href: SCREEN, label: 'Pages' }} summary={`Adresse : ${page.path}`} />
+      <PageHeader title={page.title} back={{ href: SCREEN, label: 'Pages' }} summary={`Adresse\u00a0: ${page.path}`} />
       <PageForm
         // A new form after each change by hand, so that it starts from what is stored.
         key={page.updatedAt}
@@ -55,7 +55,7 @@ export default async function EditPagePage({ params, searchParams }: Props) {
         <h2 id="delete-title" className="text-xl">
           Supprimer
         </h2>
-        <p className="m-0">Une page qui a des sous-pages ne peut pas être supprimée : déplacez-les ou supprimez-les d’abord.</p>
+        <p className="m-0">Une page qui a des sous-pages ne peut pas être supprimée&nbsp;: déplacez-les ou supprimez-les d’abord.</p>
         <Link href={`${SCREEN}/${key}/supprimer`} className={`${buttonClasses({ variant: 'outline', size: 'lg' })} self-start`}>
           Supprimer la page
         </Link>

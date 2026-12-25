@@ -80,7 +80,7 @@ export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
 
       {isImage ? null : (
         <p className="m-0 text-sm">
-          Un PDF est gardé tel quel : ses propriétés, comme son auteur ou le logiciel qui l’a fait,
+          Un PDF est gardé tel quel&nbsp;: ses propriétés, comme son auteur ou le logiciel qui l’a fait,
           restent lisibles par qui le télécharge.
         </p>
       )}
@@ -109,7 +109,7 @@ export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
               const title = use.title ?? 'contenu supprimé';
               return (
                 <li key={`${use.kind}:${use.id}`}>
-                  {labelOf(CONTENT_KINDS, use.kind)} :{' '}
+                  {labelOf(CONTENT_KINDS, use.kind)}&nbsp;:{' '}
                   {record && use.title ? (
                     <Link href={`${record}/${encodeURIComponent(use.id)}`}>{title}</Link>
                   ) : (
@@ -140,7 +140,7 @@ export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
             Supprimer le fichier
           </button>
           <p id="media-in-use" className="m-0 text-sm text-muted">
-            Un fichier utilisé dans un contenu ne peut pas être supprimé : retirez-le d’abord de ce
+            Un fichier utilisé dans un contenu ne peut pas être supprimé&nbsp;: retirez-le d’abord de ce
             contenu.
           </p>
         </div>

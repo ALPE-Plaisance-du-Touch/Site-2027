@@ -13,7 +13,7 @@ import { SCREEN, bodyOf, readEvent } from '../../read';
 type Props = PageProps<'/admin/agenda/[id]/apercu'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Aperçu : ${(await readEvent((await params).id)).title}` };
+  return { title: `Aperçu\u00a0: ${(await readEvent((await params).id)).title}` };
 }
 
 /** The event as it was last saved, rendered by the components of the public site. */

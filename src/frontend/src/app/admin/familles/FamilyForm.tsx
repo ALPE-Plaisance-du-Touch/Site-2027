@@ -78,7 +78,7 @@ function ParentFields({ values, errors, idPrefix }: Pick<ParentFormState, 'value
         label="Téléphone"
         id={id('phone')} name="phone"
         type="tel"
-        hint="Sert aux groupes WhatsApp de l’association. Exemple : 06 12 34 56 78"
+        hint="Sert aux groupes WhatsApp de l’association. Exemple&nbsp;: 06 12 34 56 78"
         defaultValue={values.phone}
         error={errors.phone}
         autoComplete="off"
@@ -220,7 +220,7 @@ export function ChildForm({
         id={`${idPrefix}-other`}
         label="Autre établissement"
         name="otherSchool"
-        hint="Seulement s’il n’est pas dans la liste : son nom et sa commune."
+        hint="Seulement s’il n’est pas dans la liste&nbsp;: son nom et sa commune."
         defaultValue={values.otherSchool}
         error={errors.otherSchool}
         autoComplete="off"

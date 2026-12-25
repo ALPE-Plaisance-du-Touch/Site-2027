@@ -12,7 +12,7 @@ export default async function DeletePersonPage({
   const { id, firstName, lastName, mandates, isLinkedToAccount } = person;
   return (
     <ConfirmStep
-      title={`Supprimer ${firstName} ${lastName} ?`}
+      title={`Supprimer ${firstName} ${lastName}\u00a0?`}
       action={deletePerson.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`/admin/mandats/personnes/${encodeURIComponent(id)}`}
@@ -23,7 +23,7 @@ export default async function DeletePersonPage({
       </p>
       {isLinkedToAccount ? (
         <p className="m-0 font-bold">
-          Son compte restera, mais ne sera plus lié à personne : il perdra les droits du bureau.
+          Son compte restera, mais ne sera plus lié à personne&nbsp;: il perdra les droits du bureau.
         </p>
       ) : null}
     </ConfirmStep>

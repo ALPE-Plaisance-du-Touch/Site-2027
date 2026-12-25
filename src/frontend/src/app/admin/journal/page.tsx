@@ -37,7 +37,7 @@ function Author({ author }: Pick<AuditLine, 'author'>) {
     <>
       <Link href={withQuery(PATH, { auteur: author.id })}>
         {name}
-        <span className="sr-only"> : voir toutes ses actions</span>
+        <span className="sr-only">&nbsp;: voir toutes ses actions</span>
       </Link>
       {author.type === 'TOKEN' ? (
         <span className="block text-sm text-muted">Jeton d’API</span>
@@ -93,10 +93,10 @@ function Changes({ changes }: Pick<AuditLine, 'changes'>) {
       <ul className="m-0 list-disc pl-5 text-sm">
         {changes.map(({ field, from, to }) => (
           <li key={field}>
-            {labelOf(FIELDS, field)} :{' '}
+            {labelOf(FIELDS, field)}&nbsp;:{' '}
             {from === undefined && to === undefined
               ? 'valeurs non conservées'
-              : `de « ${valueOf(field, from)} » à « ${valueOf(field, to)} »`}
+              : `de «\u00a0${valueOf(field, from)}\u00a0» à «\u00a0${valueOf(field, to)}\u00a0»`}
           </li>
         ))}
       </ul>

@@ -45,11 +45,11 @@ function readForm(form: FormData): Pick<ActionFormState, 'values' | 'errors'> {
     slug:
       SLUG.test(values.slug) && values.slug.length <= MAX_SLUG_LENGTH
         ? undefined
-        : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple : bourse-aux-vetements',
+        : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple\u00a0: bourse-aux-vetements',
   };
   const emails = emailsOf(values.contactEmails);
   if (emails.some((email) => !EMAIL.test(email) || email.length > 254)) {
-    errors.contactEmails = 'Une adresse n’est pas valide. Séparez-les par des points-virgules. Exemple : bourse@exemple.fr';
+    errors.contactEmails = 'Une adresse n’est pas valide. Séparez-les par des points-virgules. Exemple\u00a0: bourse@exemple.fr';
   } else if (emails.length > MAX_CONTACTS) {
     errors.contactEmails = `${MAX_CONTACTS} adresses au plus.`;
   }
@@ -58,8 +58,8 @@ function readForm(form: FormData): Pick<ActionFormState, 'values' | 'errors'> {
     const label = values[`figure${n}Label`];
     const subLabel = values[`figure${n}SubLabel`];
     if (!value && !label && !subLabel) continue;
-    errors[`figure${n}Value`] = checkText(value, { maxLength: 20, required: true, label: 'la valeur, comme « 1 200 »' });
-    errors[`figure${n}Label`] = checkText(label, { maxLength: 60, required: true, label: 'le libellé, comme « articles vendus »' });
+    errors[`figure${n}Value`] = checkText(value, { maxLength: 20, required: true, label: 'la valeur, comme «\u00a01 200\u00a0»' });
+    errors[`figure${n}Label`] = checkText(label, { maxLength: 60, required: true, label: 'le libellé, comme «\u00a0articles vendus\u00a0»' });
     errors[`figure${n}SubLabel`] = checkText(subLabel, { maxLength: 80, label: 'le sous-libellé' });
   }
   return { values, errors: Object.fromEntries(Object.entries(errors).filter(([, text]) => text)) };

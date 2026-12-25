@@ -55,7 +55,7 @@ export function ResultsForm({ action, initial }: { action: Action<ResultsFormSta
         label="Participation, en pourcentage"
         name="turnoutPercent"
         inputMode="decimal"
-        hint="Seulement si les inscrits et les votants ne sont pas connus : sinon le site la calcule."
+        hint="Seulement si les inscrits et les votants ne sont pas connus&nbsp;: sinon le site la calcule."
         defaultValue={values.turnoutPercent}
         error={errors.turnoutPercent}
         autoComplete="off"
@@ -84,7 +84,7 @@ export function PublicationForm({ action, initial }: { action: Action<Publicatio
         options={REPRESENTATIVES_SHOWN}
         defaultValue={values.shown}
         error={errors.shown}
-        hint="Les résultats ne sont pas publiés sur la page : annoncez-les par une actualité."
+        hint="Les résultats ne sont pas publiés sur la page&nbsp;: annoncez-les par une actualité."
       />
       <Select label="Format des noms" name="nameFormat" options={NAME_FORMATS} defaultValue={values.nameFormat} error={errors.nameFormat} />
       <Textarea
@@ -151,7 +151,7 @@ export function CandidateForm({
           id={id('guardianId')}
           name="guardianId"
           placeholder="Aucune"
-          hint="Les fiches de même nom. Liée, la cotisation de sa famille se lit ici ; tête de liste, elle ouvre cette liste à son compte."
+          hint="Les fiches de même nom. Liée, la cotisation de sa famille se lit ici&nbsp;; tête de liste, elle ouvre cette liste à son compte."
           options={people}
           defaultValue={values.guardianId}
           error={errors.guardianId}

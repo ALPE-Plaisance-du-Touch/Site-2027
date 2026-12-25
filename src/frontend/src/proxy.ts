@@ -5,7 +5,14 @@ import { BASE_URL } from '@/lib/site';
 
 const CSP_HEADER = 'Content-Security-Policy';
 const NONCE_HEADER = 'x-nonce';
-const MISSING_PATH = '/introuvable';
+/**
+ * The pages every missing content and every visitor beyond the limit lead to: browsers and search
+ * engines get their status, so that no content is dropped from an index for a busy minute.
+ */
+const STATUS_OF_PAGE = new Map([
+  ['/introuvable', 404],
+  ['/trop-de-demandes', 429],
+]);
 
 // Server Actions accept the media library's sendings (next.config.ts): every other form keeps
 // Next.js's own limit, refused here before its body is read.
@@ -54,10 +61,10 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set(NONCE_HEADER, nonce);
   requestHeaders.set(CSP_HEADER, policy);
 
-  // The page every missing content leads to: a 404 for browsers and search engines alike.
+  const status = STATUS_OF_PAGE.get(request.nextUrl.pathname);
   const response =
-    request.nextUrl.pathname === MISSING_PATH
-      ? NextResponse.rewrite(request.nextUrl, { status: 404, request: { headers: requestHeaders } })
+    status !== undefined
+      ? NextResponse.rewrite(request.nextUrl, { status, request: { headers: requestHeaders } })
       : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(CSP_HEADER, policy);
   return response;

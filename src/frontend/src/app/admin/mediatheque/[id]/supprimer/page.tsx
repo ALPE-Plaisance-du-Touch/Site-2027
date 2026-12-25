@@ -9,7 +9,7 @@ export default async function DeleteMediaPage({ params }: PageProps<'/admin/medi
   const { id, fileName } = await readMedia((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer ${fileName} ?`}
+      title={`Supprimer ${fileName}\u00a0?`}
       action={deleteMedia.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${PATH}/${encodeURIComponent(id)}`}

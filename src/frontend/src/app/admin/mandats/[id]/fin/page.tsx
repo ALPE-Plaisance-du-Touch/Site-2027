@@ -20,19 +20,19 @@ export default async function EndMandatePage({ params }: PageProps<'/admin/manda
 
   return (
     <ConfirmStep
-      title={`Mettre fin au mandat de ${nameOf(guardian)} ?`}
+      title={`Mettre fin au mandat de ${nameOf(guardian)}\u00a0?`}
       action={endMandate.bind(null, { id, schoolYearId: schoolYear.id })}
       actionLabel="Mettre fin maintenant"
       cancelHref={`/admin/mandats/${encodeURIComponent(id)}`}
     >
       <p className="m-0">
-        {labelOf(FUNCTIONS, mandate.function)}, {schoolYear.label} : le mandat s’arrête dès
-        maintenant et reste dans l’archive. Cela ne peut pas être annulé : il faudrait ajouter un
+        {labelOf(FUNCTIONS, mandate.function)}, {schoolYear.label}&nbsp;: le mandat s’arrête dès
+        maintenant et reste dans l’archive. Cela ne peut pas être annulé&nbsp;: il faudrait ajouter un
         nouveau mandat.
       </p>
       {losesAccess ? (
         <p className="m-0 font-bold">
-          C’est votre propre mandat : sauf autre mandat du bureau, vous perdrez aussitôt l’accès
+          C’est votre propre mandat&nbsp;: sauf autre mandat du bureau, vous perdrez aussitôt l’accès
           aux écrans de gestion.
         </p>
       ) : null}

@@ -17,7 +17,7 @@ const FUNCTIONS_OF_A_SCHOOL = new Set([
   'VICE_PRESIDENT_PRIMARY',
 ]);
 
-const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple : prenom.nom@exemple.fr';
+const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple\u00a0: prenom.nom@exemple.fr';
 const REFUSED = 'Le site n’a pas accepté ces valeurs. Vérifiez chaque champ.';
 
 const PERSON_FIELDS = ['guardianId', 'firstName', 'lastName', 'email'] as const;
@@ -73,7 +73,7 @@ function readMandateForm(form: FormData, isNew: boolean): MandateFormState {
   if (!FUNCTIONS.has(values.function)) errors.function = 'Choisissez une fonction.';
   if (!BODIES.has(values.body)) errors.body = 'Choisissez une instance.';
   if (values.schoolId && !FUNCTIONS_OF_A_SCHOOL.has(values.function)) {
-    errors.schoolId = 'Seule une vice-présidence concerne un établissement : laissez « Aucun ».';
+    errors.schoolId = 'Seule une vice-présidence concerne un établissement\u00a0: laissez «\u00a0Aucun\u00a0».';
   }
   if (
     values.functionEmail &&
@@ -104,7 +104,7 @@ const MANDATE_REFUSALS: Record<string, [Field | 'form', string]> = {
   mandate_exists: ['function', 'Cette personne a déjà cette fonction cette année.'],
   school_not_allowed: ['schoolId', 'Seule une vice-présidence concerne un établissement.'],
   unknown_reference: ['form', 'La personne ou l’établissement n’existe plus. Rechargez la page.'],
-  mandate_ended: ['form', 'Ce mandat a pris fin : il ne peut plus être modifié.'],
+  mandate_ended: ['form', 'Ce mandat a pris fin\u00a0: il ne peut plus être modifié.'],
   invalid_image: ['photoId', 'Cette image n’est plus dans la médiathèque. Choisissez-en une autre.'],
 };
 
@@ -217,7 +217,7 @@ export async function updatePerson(
   });
   if (result.ok) redirect(`/admin/mandats/personnes/${key}?fait=personne-modifiee`);
   if (result.error === 'linked_to_account') {
-    const form = 'Cette personne est liée à un compte : seul un admin technique peut la modifier.';
+    const form = 'Cette personne est liée à un compte\u00a0: seul un admin technique peut la modifier.';
     return { values, errors: { form } };
   }
   return { values, errors: { email: INVALID_EMAIL } };

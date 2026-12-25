@@ -32,7 +32,7 @@ export function ArchiveForm({ action, initial, breakdowns }: { action: Action; i
           key={name}
           label={title}
           name={name}
-          hint="Une ligne par valeur : « Libellé : nombre ». Moins de 5 : regroupé dans « Autres »."
+          hint="Une ligne par valeur&nbsp;: «&nbsp;Libellé&nbsp;: nombre&nbsp;». Moins de 5&nbsp;: regroupé dans «&nbsp;Autres&nbsp;»."
           defaultValue={values[name]}
           error={errors[name]}
           rows={4}

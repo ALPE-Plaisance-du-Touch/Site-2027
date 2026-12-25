@@ -125,7 +125,7 @@ export function MandateForm({ action, initial, people, schools, images, submitLa
           id="displayConsent"
           name="displayConsent"
           label="La personne accepte que son nom apparaisse sur le site"
-          hint="Sans cet accord, elle garde ses droits, mais la page « L’équipe » ne la nomme pas. Il est demandé chaque année."
+          hint="Sans cet accord, elle garde ses droits, mais la page «&nbsp;L’équipe&nbsp;» ne la nomme pas. Il est demandé chaque année."
           defaultChecked={values?.displayConsent === 'on'}
         />
         {images ? (
@@ -134,7 +134,7 @@ export function MandateForm({ action, initial, people, schools, images, submitLa
             label="Photo"
             name="photoId"
             placeholder="Aucune"
-            hint="Une image de la médiathèque. La page « L’équipe » ne la montre qu’avec l’accord ci-dessus ; sans photo, elle affiche l’initiale du prénom."
+            hint="Une image de la médiathèque. La page «&nbsp;L’équipe&nbsp;» ne la montre qu’avec l’accord ci-dessus&nbsp;; sans photo, elle affiche l’initiale du prénom."
             options={images}
             defaultValue={values?.photoId ?? ''}
             error={errors.photoId}
@@ -142,7 +142,7 @@ export function MandateForm({ action, initial, people, schools, images, submitLa
           />
         ) : (
           <p className="m-0 text-sm text-muted">
-            La photo se choisit dans la médiathèque, ouverte aux éditeurs : demandez-leur de la
+            La photo se choisit dans la médiathèque, ouverte aux éditeurs&nbsp;: demandez-leur de la
             choisir.
           </p>
         )}

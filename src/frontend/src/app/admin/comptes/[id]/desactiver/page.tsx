@@ -11,7 +11,7 @@ export default async function DisableAccountPage({
   const { id, name, email } = await readAccount((await params).id);
   return (
     <ConfirmStep
-      title={`Désactiver le compte de ${name} ?`}
+      title={`Désactiver le compte de ${name}\u00a0?`}
       action={disableAccount.bind(null, id)}
       actionLabel="Désactiver"
       cancelHref={`/admin/comptes/${encodeURIComponent(id)}`}

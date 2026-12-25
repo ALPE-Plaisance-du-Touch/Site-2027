@@ -9,7 +9,7 @@ export default async function DeleteEventPage({ params }: PageProps<'/admin/agen
   const { id, title } = await readEvent((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer l’événement « ${title} » ?`}
+      title={`Supprimer l’événement «\u00a0${title}\u00a0»\u00a0?`}
       action={deleteEvent.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${SCREEN}/${encodeURIComponent(id)}`}

@@ -20,7 +20,7 @@ const DEFINITION = 'm-0 mb-3 wrap-anywhere';
 export function MessageDetail({ message, list, headingLevel }: MessageDetailProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const { name, email, subject, topic, mailedTo, handledAt, handledBy } = message;
-  const reply = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Votre message à l’ALPE : ${subject}`)}`;
+  const reply = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Votre message à l’ALPE\u00a0: ${subject}`)}`;
 
   return (
     <article
@@ -46,7 +46,7 @@ export function MessageDetail({ message, list, headingLevel }: MessageDetailProp
       <div className="whitespace-pre-line wrap-anywhere">{message.message}</div>
 
       {mailedTo.length > 0 ? (
-        <p className="m-0 text-sm text-muted wrap-anywhere">Envoyé par e-mail à : {mailedTo.join(', ')}</p>
+        <p className="m-0 text-sm text-muted wrap-anywhere">Envoyé par e-mail à&nbsp;: {mailedTo.join(', ')}</p>
       ) : (
         <Callout tone="warning" title="Personne n’a reçu ce message par e-mail">
           Aucune adresse ne pouvait le recevoir, ou l’envoi a échoué. Répondez depuis cette page.

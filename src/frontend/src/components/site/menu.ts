@@ -10,13 +10,16 @@ export interface MenuEntry extends MenuLink {
   children?: MenuLink[];
 }
 
+/** A page written in the back-office: its link shows only while it is published. */
+const PRACTICAL_PATH = '/association/informations-pratiques';
+
 export const MAIN_MENU: MenuEntry[] = [
   {
     label: 'L’association',
     href: '/association',
     children: [
       { label: 'L’équipe', href: '/association/equipe' },
-      { label: 'Informations pratiques', href: '/association/informations-pratiques' },
+      { label: 'Informations pratiques', href: PRACTICAL_PATH },
     ],
   },
   { label: 'Les établissements', href: '/etablissements' },
@@ -24,6 +27,14 @@ export const MAIN_MENU: MenuEntry[] = [
   { label: 'Actualités', href: '/actualites' },
   { label: 'Agenda', href: '/agenda' },
 ];
+
+/** The menu without the links to unpublished pages, from the addresses of the published ones. */
+export function menuFor(publishedPaths: ReadonlySet<string>): MenuEntry[] {
+  return MAIN_MENU.map((entry) => ({
+    ...entry,
+    children: entry.children?.filter(({ href }) => href !== PRACTICAL_PATH || publishedPaths.has(href)),
+  }));
+}
 
 export const MEMBERSHIP_LINK: MenuLink = { label: 'Adhérer', href: '/adhesion' };
 

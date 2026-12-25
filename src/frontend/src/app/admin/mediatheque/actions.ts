@@ -62,9 +62,9 @@ export async function uploadFiles(_previous: UploadState | null, form: FormData)
     redirect(`${PATH}?${query}`);
   }
   return {
-    error: `${refused.length > 1 ? 'Ces fichiers n’ont pas été ajoutés' : 'Ce fichier n’a pas été ajouté'} : ${refused
+    error: `${refused.length > 1 ? 'Ces fichiers n’ont pas été ajoutés' : 'Ce fichier n’a pas été ajouté'}\u00a0: ${refused
       .map(({ fileName, reason }) => `${fileName}, ${reason}`)
-      .join(' ; ')}.`,
+      .join('\u00a0; ')}.`,
     added: added.map(({ fileName }) => fileName),
     refused,
   };

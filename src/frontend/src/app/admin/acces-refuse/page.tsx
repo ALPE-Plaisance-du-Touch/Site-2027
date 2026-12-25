@@ -26,7 +26,7 @@ export default async function RefusedPage() {
     <>
       <PageHeader title="Votre compte n’a pas accès à l’administration" />
       <p className="m-0 text-md wrap-anywhere">
-        Adresse utilisée : <strong>{account.email}</strong>. Si vous participez à la gestion du
+        Adresse utilisée&nbsp;: <strong>{account.email}</strong>. Si vous participez à la gestion du
         site, demandez un rôle à un admin technique.
       </p>
       <form action={signOut}>

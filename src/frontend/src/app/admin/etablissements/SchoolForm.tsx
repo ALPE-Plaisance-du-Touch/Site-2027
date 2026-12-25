@@ -104,7 +104,7 @@ export function SchoolForm({
         />
         <Input
           label="Libellé HelloAsso"
-          hint="La réponse exacte des familles dans le formulaire d’adhésion. Les adhésions sont rattachées à l’établissement par ce texte : le changer arrête ce rapprochement."
+          hint="La réponse exacte des familles dans le formulaire d’adhésion. Les adhésions sont rattachées à l’établissement par ce texte&nbsp;: le changer arrête ce rapprochement."
           {...text('helloAssoLabel')}
           maxLength={200}
           optional
@@ -130,7 +130,7 @@ export function SchoolForm({
         <Textarea label="Horaires" {...text('hours')} maxLength={500} optional />
         <Input
           label="Effectifs"
-          hint="Exemple : 5 classes, 120 élèves."
+          hint="Exemple&nbsp;: 5 classes, 120 élèves."
           {...text('size')}
           maxLength={200}
           optional

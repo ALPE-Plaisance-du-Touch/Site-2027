@@ -23,7 +23,7 @@ export default async function ConfirmPage({ searchParams }: PageProps<'/connexio
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl leading-snug">Confirmer la connexion</h1>
         <p className="m-0 text-md leading-normal">
-          Une dernière étape : appuyez sur le bouton pour vous connecter sur cet appareil.
+          Une dernière étape&nbsp;: appuyez sur le bouton pour vous connecter sur cet appareil.
         </p>
       </div>
       <form action="/api/auth/magic-link/verify" method="post">

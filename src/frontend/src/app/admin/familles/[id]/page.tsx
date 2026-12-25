@@ -49,7 +49,7 @@ const childValues = (child: FamilyChild) => ({
 /** « Enfant 1 : Daudet, CE2 », as a list reads it. */
 function childLabel(child: FamilyChild): string {
   const school = child.school?.shortName ?? (child.otherSchool ? `${child.otherSchool} (à vérifier)` : 'établissement non précisé');
-  return `Enfant ${child.rank} : ${school}${child.level ? `, ${labelOf(SCHOOL_LEVELS, child.level)}` : ''}`;
+  return `Enfant ${child.rank}\u00a0: ${school}${child.level ? `, ${labelOf(SCHOOL_LEVELS, child.level)}` : ''}`;
 }
 
 export default async function FamilyPage({ params }: Props) {
@@ -68,7 +68,7 @@ export default async function FamilyPage({ params }: Props) {
       />
 
       {guardians.map((parent) => (
-        <Panel key={parent.id} title={`${labelOf(GUARDIAN_RANKS, parent.rank)} : ${parent.firstName} ${parent.lastName}`}>
+        <Panel key={parent.id} title={`${labelOf(GUARDIAN_RANKS, parent.rank)}\u00a0: ${parent.firstName} ${parent.lastName}`}>
           {parent.isLinkedToAccount && !isAdmin ? (
             <Callout tone="info" title="Cette personne est liée à un compte de l’administration">
               Seul un admin technique peut changer son nom ou son adresse e-mail.
@@ -145,7 +145,7 @@ export default async function FamilyPage({ params }: Props) {
           <Badge tone={family.quality === 'MEMBER' ? 'success' : family.quality === 'TO_RENEW' ? 'warning' : 'neutral'}>
             {labelOf(MEMBER_QUALITIES, family.quality)}
           </Badge>
-          {family.path ? <span>Parcours : {labelOf(FAMILY_PATHS, family.path).toLowerCase()}.</span> : null}
+          {family.path ? <span>Parcours&nbsp;: {labelOf(FAMILY_PATHS, family.path).toLowerCase()}.</span> : null}
         </p>
         <DataTable<FamilyMembership>
           caption="Adhésions de la famille"
@@ -186,7 +186,7 @@ export default async function FamilyPage({ params }: Props) {
       <Panel title="Suppression">
         {family.memberships.length > 0 ? (
           <p className="m-0">
-            Cette famille a adhéré : elle reste, avec ses adhésions, qui sont les comptes de l’association.
+            Cette famille a adhéré&nbsp;: elle reste, avec ses adhésions, qui sont les comptes de l’association.
           </p>
         ) : (
           <>

@@ -9,7 +9,7 @@ export default async function DeletePagePage({ params }: PageProps<'/admin/pages
   const { id, title } = await readPage((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer la page « ${title} » ?`}
+      title={`Supprimer la page «\u00a0${title}\u00a0»\u00a0?`}
       action={deletePage.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${SCREEN}/${encodeURIComponent(id)}`}

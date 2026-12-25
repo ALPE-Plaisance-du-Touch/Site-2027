@@ -42,7 +42,7 @@ export async function updateResults(id: string, _previous: ResultsFormState | nu
   }
   const turnout = values.turnoutPercent.replace(',', '.');
   if (turnout && !(/^\d{1,3}(\.\d{1,2})?$/.test(turnout) && Number(turnout) <= 100)) {
-    errors.turnoutPercent = 'Un pourcentage entre 0 et 100. Exemple : 32,5';
+    errors.turnoutPercent = 'Un pourcentage entre 0 et 100. Exemple\u00a0: 32,5';
   }
   body.turnoutPercent = turnout ? Number(turnout) : null;
   if (values.notes.length > MAX_NOTES_LENGTH) errors.notes = `${MAX_NOTES_LENGTH} caractères au plus.`;
@@ -62,7 +62,7 @@ export async function updatePublication(id: string, _previous: PublicationFormSt
   if (!NAME_FORMATS.has(values.nameFormat)) errors.nameFormat = 'Choisissez un format.';
   const addresses = values.contactEmails.split(/[\s;,]+/).filter(Boolean);
   if (addresses.length > MAX_ADDRESSES || addresses.some((address) => address.length > 254 || !EMAIL.test(address))) {
-    errors.contactEmails = `Des adresses valides, ${MAX_ADDRESSES} au plus, séparées par des points-virgules. Exemple : liste.daudet@exemple.fr`;
+    errors.contactEmails = `Des adresses valides, ${MAX_ADDRESSES} au plus, séparées par des points-virgules. Exemple\u00a0: liste.daudet@exemple.fr`;
   }
   if (Object.keys(errors).length > 0) return { values, errors };
 

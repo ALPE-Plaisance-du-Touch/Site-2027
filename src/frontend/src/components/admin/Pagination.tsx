@@ -27,7 +27,7 @@ export function Pagination({ list, path, filters, unit = 'Lignes' }: PaginationP
       <p className="m-0 text-sm">
         {items.length > 0
           ? `${unit} ${first} à ${first + items.length - 1} sur ${total}`
-          : `Page ${page} : la liste s’arrête à la page ${lastPage}`}
+          : `Page ${page}\u00a0: la liste s’arrête à la page ${lastPage}`}
       </p>
       <div className="flex flex-wrap gap-2">
         {page > 1 ? (
