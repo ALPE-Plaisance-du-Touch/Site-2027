@@ -41,7 +41,7 @@ export function YearForm({ action, initial, submitLabel }: YearFormProps) {
         inputMode="decimal"
         defaultValue={values?.fee}
         error={errors.fee}
-        hint="Exemple : 10 ou 10,50. Laissez vide tant qu’elle n’est pas votée."
+        hint="Exemple&nbsp;: 10 ou 10,50. Laissez vide tant qu’elle n’est pas votée."
         autoComplete="off"
         maxLength={12}
         optional

@@ -38,10 +38,10 @@ function choose(refuse: boolean) {
 export function AudienceChoice() {
   const state = useSyncExternalStore(subscribe, refused, () => undefined);
   if (state === undefined) {
-    return <p>Sans JavaScript, le script de mesure ne s’exécute pas : vos visites ne sont pas comptées.</p>;
+    return <p>Sans JavaScript, le script de mesure ne s’exécute pas&nbsp;: vos visites ne sont pas comptées.</p>;
   }
   if (state === null) {
-    return <p>Votre navigateur ne garde aucun réglage pour ce site : il ne peut pas retenir votre choix.</p>;
+    return <p>Votre navigateur ne garde aucun réglage pour ce site&nbsp;: il ne peut pas retenir votre choix.</p>;
   }
   return (
     <div className="flex flex-col items-start gap-4">

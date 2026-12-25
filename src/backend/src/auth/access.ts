@@ -29,6 +29,8 @@ declare module 'fastify' {
      * address: no browser sends it, so the origin of the site is not required.
      */
     isWebhook?: boolean;
+    /** Sends a file: a page shows many, so they have a limit of their own. */
+    isFile?: boolean;
   }
   interface FastifyRequest {
     /** The caller, on every route that is not public. The owner when a token is used. */

@@ -105,7 +105,7 @@ export default async function MediaLibraryPage({ searchParams }: PageProps<'/adm
             <ul
               aria-label="Fichiers"
               // By the room left beside the detail, not by the width of the screen.
-              className="m-0 grid list-none gap-4 p-0 @form:grid-cols-2 @narrow:grid-cols-3"
+              className="m-0 grid list-none gap-4 p-0 @two-cards:grid-cols-2 @three-cards:grid-cols-3"
             >
               {library.items.map((media) => (
                 <MediaCard

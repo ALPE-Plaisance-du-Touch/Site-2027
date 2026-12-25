@@ -43,6 +43,7 @@ export default defineConfig({
         'news-agenda.spec.ts',
         'messages.spec.ts',
         'site.spec.ts',
+        'layout.spec.ts',
         'public-pages.spec.ts',
         'contact.spec.ts',
         'families.spec.ts',

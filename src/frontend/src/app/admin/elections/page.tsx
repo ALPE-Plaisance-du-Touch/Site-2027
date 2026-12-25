@@ -36,8 +36,8 @@ export default async function ElectionsPage({ searchParams }: PageProps<'/admin/
         title={`Élections ${year}-${year + 1}`}
         summary={
           isBureau
-            ? 'Une liste ALPE par établissement : ses résultats, ses candidats, ce que montre sa page publique et où vont ses messages.'
-            : 'La liste que vous conduisez : ses résultats, ses candidats et ce que montre la page de l’établissement.'
+            ? 'Une liste ALPE par établissement\u00a0: ses résultats, ses candidats, ce que montre sa page publique et où vont ses messages.'
+            : 'La liste que vous conduisez\u00a0: ses résultats, ses candidats et ce que montre la page de l’établissement.'
         }
         back={{ href: withQuery(PATH, { annee: year - 1 }), label: `Élections ${year - 1}-${year}` }}
       />
@@ -52,8 +52,8 @@ export default async function ElectionsPage({ searchParams }: PageProps<'/admin/
               </Link>
               <span className="text-sm text-muted">
                 {list.candidateCount} {list.candidateCount > 1 ? 'candidats' : 'candidat'}
-                {list.turnout !== null ? ` · participation ${String(list.turnout).replace('.', ',')} %` : ''}
-                {` · site : ${labelOf(REPRESENTATIVES_SHOWN, list.shown).toLowerCase()}`}
+                {list.turnout !== null ? ` · participation ${String(list.turnout).replace('.', ',')}\u00a0%` : ''}
+                {` · site\u00a0: ${labelOf(REPRESENTATIVES_SHOWN, list.shown).toLowerCase()}`}
               </span>
               {list.toRemind > 0 ? (
                 <span>

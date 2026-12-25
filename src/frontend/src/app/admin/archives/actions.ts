@@ -36,12 +36,12 @@ export async function typeArchive(firstYear: number, _previous: ArchiveFormState
   if (!/^\d{1,6}$/.test(families)) errors.memberFamilies = 'Saisissez un nombre entier.';
   const fees = parseEuros(values.fees ?? '');
   const donations = values.donations ? parseEuros(values.donations) : 0;
-  if (fees === null) errors.fees = 'Saisissez un montant en euros. Exemple : 1640';
+  if (fees === null) errors.fees = 'Saisissez un montant en euros. Exemple\u00a0: 1640';
   if (donations === null) errors.donations = 'Saisissez un montant en euros, ou laissez vide.';
   const breakdowns: Record<string, ArchiveCount[]> = {};
   for (const { name, codes } of BREAKDOWNS) {
     const counts = readLines(values[name] ?? '', codes);
-    if (counts === null) errors[name] = 'Une ligne par valeur, sous la forme « Libellé : nombre ». Exemple : Daudet : 48';
+    if (counts === null) errors[name] = 'Une ligne par valeur, sous la forme «\u00a0Libellé\u00a0: nombre\u00a0». Exemple\u00a0: Daudet\u00a0: 48';
     else breakdowns[name] = counts;
   }
   if (Object.keys(errors).length > 0) return { values, errors };

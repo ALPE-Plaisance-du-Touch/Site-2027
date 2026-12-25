@@ -93,7 +93,7 @@ function Actions({ mandate, links }: { mandate: Mandate; links: [string, string]
           className={SMALL_LINK}
         >
           {label}
-          <span className="sr-only"> : {rowName(mandate)}</span>
+          <span className="sr-only">&nbsp;: {rowName(mandate)}</span>
         </Link>
       ))}
     </div>
@@ -192,7 +192,7 @@ export default async function TeamPage({ searchParams }: PageProps<'/admin/manda
     <>
       <PageHeader
         title="Équipe et mandats"
-        summary="Les mandats de l’année alimenteront la page « L’équipe » du site, et donnent leurs droits aux membres du bureau."
+        summary="Les mandats de l’année alimentent la page «&nbsp;L’équipe&nbsp;» du site, et donnent leurs droits aux membres du bureau."
         action={
           <div className="flex flex-wrap items-end gap-3">
             <form action="/admin/mandats" className="flex flex-wrap items-end gap-2">
@@ -284,9 +284,9 @@ export default async function TeamPage({ searchParams }: PageProps<'/admin/manda
       ) : null}
 
       <p className="m-0 max-w-narrow text-sm text-muted">
-        « Modifier » change la fonction et enregistre l’accord d’affichage. Le nom d’une personne
+        «&nbsp;Modifier&nbsp;» change la fonction et enregistre l’accord d’affichage. Le nom d’une personne
         mène à sa fiche, pour le corriger ou l’effacer. Les têtes de liste et les délégués se
-        géreront dans « Élections », établissement par établissement.
+        gèrent dans «&nbsp;Élections&nbsp;», établissement par établissement.
       </p>
     </>
   );

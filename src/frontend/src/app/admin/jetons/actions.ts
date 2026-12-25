@@ -28,7 +28,7 @@ export async function createToken(
     values.scopes.length > 0 && values.scopes.every((scope) => SCOPES.has(scope));
   const errors = {
     ...((!values.label || values.label.length > 80) && {
-      label: 'Saisissez un nom, en 80 caractères au plus. Exemple : reprise du WordPress',
+      label: 'Saisissez un nom, en 80 caractères au plus. Exemple\u00a0: reprise du WordPress',
     }),
     ...(!areScopesValid && { scopes: 'Choisissez au moins une autorisation.' }),
     ...(!LIFETIMES.has(values.lifetime) && { lifetime: 'Choisissez une durée.' }),

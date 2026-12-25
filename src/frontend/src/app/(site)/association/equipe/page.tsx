@@ -16,6 +16,7 @@ const TRAIL = [{ label: 'L’association', href: '/association' }];
 /** A name and a face only with the consent of this mandate; the function and its address always. */
 function BureauMember({ member, files }: { member: TeamMember; files: PublicFiles }) {
   const role = labelOf(FUNCTIONS, member.function);
+  const [localPart, domain] = member.functionEmail?.split('@') ?? [];
   const photo = member.photoId ? files[member.photoId] : null;
   return (
     <li className={`${cardClasses()} flex items-center gap-4 p-5`}>
@@ -25,7 +26,9 @@ function BureauMember({ member, files }: { member: TeamMember; files: PublicFile
         {member.name ? <p className="m-0 font-heading text-lg font-bold text-heading wrap-anywhere">{member.name}</p> : null}
         {member.functionEmail ? (
           <a href={`mailto:${member.functionEmail}`} className="text-sm wrap-anywhere">
-            {member.functionEmail}
+            {/* Too long for its card, it is cut before the @ rather than anywhere. */}
+            {localPart}
+            <wbr />@{domain}
           </a>
         ) : null}
       </div>

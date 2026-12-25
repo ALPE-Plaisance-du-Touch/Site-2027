@@ -74,7 +74,7 @@ export default async function MembershipPage({ params }: Props) {
           ))}
         </dl>
         <Link href={`/admin/familles/${encodeURIComponent(family.id)}`} className="self-start py-2 font-bold">
-          Fiche de la famille {family.name} →
+          Fiche de la famille {family.name}&nbsp;→
         </Link>
       </Panel>
 
@@ -82,7 +82,7 @@ export default async function MembershipPage({ params }: Props) {
         <Panel title="Règlement à recevoir">
           <p className="m-0">
             Quand le {paymentMeans === 'CHEQUE' ? 'chèque' : 'règlement en espèces'} est entre vos mains, marquez-le comme
-            reçu : l’adhésion devient validée, et le journal garde qui l’a fait.
+            reçu&nbsp;: l’adhésion devient validée, et le journal garde qui l’a fait.
           </p>
           <form action={markReceived.bind(null, id, recordOf(id))}>
             <Button type="submit" size="lg">

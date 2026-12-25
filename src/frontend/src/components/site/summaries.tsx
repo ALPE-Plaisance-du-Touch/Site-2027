@@ -7,6 +7,15 @@ import { EventCard } from './EventCard';
 import { LibraryImage } from './LibraryImage';
 import { NewsCard } from './NewsCard';
 
+/**
+ * What a news item is about: the page it is shown on when it belongs there, or else its first
+ * action. Several schools are not summed up by the first.
+ */
+function categoryOf({ actions, schools }: NewsSummary, about?: string): string | undefined {
+  const own = actions.find(({ slug }) => slug === about)?.name ?? schools.find(({ slug }) => slug === about)?.shortName;
+  return own ?? actions[0]?.name ?? (schools.length > 1 ? 'Plusieurs établissements' : schools[0]?.shortName);
+}
+
 // Three cards across at most, in a container of 1200 px.
 const CARD_SIZES = '(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw';
 
@@ -16,12 +25,15 @@ export function NewsCards({
   files,
   headingLevel = 3,
   eagerFirst = false,
+  about,
 }: {
   items: NewsSummary[];
   files: PublicFiles;
   headingLevel?: 2 | 3;
   /** At the top of its page: the first cover is its largest element. */
   eagerFirst?: boolean;
+  /** The slug of the action or the school whose page shows them. */
+  about?: string;
 }) {
   return (
     <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -35,7 +47,7 @@ export function NewsCards({
               dateTime={news.publishedAt}
               dateLabel={formatLongDay(news.publishedAt)}
               lead={news.lead}
-              category={news.actions[0]?.name ?? news.schools[0]?.shortName}
+              category={categoryOf(news, about)}
               image={cover ? <LibraryImage file={cover} sizes={CARD_SIZES} decorative priority={eagerFirst && index === 0} /> : undefined}
               headingLevel={headingLevel}
             />
@@ -97,7 +109,7 @@ export function ActionCards({
             <Heading className="text-xl wrap-anywhere">{name}</Heading>
             <p className="m-0 leading-normal">{summary}</p>
             <Link href={`/actions/${slug}`} className="mt-auto inline-block py-2 font-bold">
-              Découvrir l’action<span className="sr-only"> : {name}</span> →
+              Découvrir l’action<span className="sr-only">&nbsp;: {name}</span>&nbsp;→
             </Link>
           </li>
         );

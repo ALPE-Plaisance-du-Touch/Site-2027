@@ -67,7 +67,7 @@ export function ImageView(props: ReactNodeViewProps) {
         )}
         <div className={STRIP}>
           <p className="m-0 text-sm">
-            <span className="font-bold text-strong">Texte alternatif : </span>
+            <span className="font-bold text-strong">Texte alternatif&nbsp;: </span>
             {media?.altText ? (
               media.altText
             ) : (
@@ -85,7 +85,7 @@ export function ImageView(props: ReactNodeViewProps) {
               onChange={(event) => props.updateAttributes({ decorative: event.target.checked })}
               className="mt-1 h-5 w-5 accent-primary"
             />
-            Image décorative : elle n’apporte rien au texte, et sera ignorée par les lecteurs d’écran
+            Image décorative&nbsp;: elle n’apporte rien au texte, et sera ignorée par les lecteurs d’écran
           </label>
           <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-caption`} className={LABEL}>

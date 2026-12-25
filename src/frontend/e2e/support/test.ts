@@ -43,9 +43,12 @@ export async function apiAs(
  */
 export const EXPECTED_MISSING = ['/une-adresse-qui-n-existe-pas', '/introuvable'];
 
-const isExpectedMissing = (url: string) => {
+/** The page that tells a visitor beyond the limit to wait: a 429 on purpose. */
+const TOO_MANY = '/trop-de-demandes';
+
+const isExpectedRefusal = (url: string) => {
   const { pathname } = new URL(url);
-  return EXPECTED_MISSING.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  return [...EXPECTED_MISSING, TOO_MANY].some((path) => pathname === path || pathname.startsWith(`${path}/`));
 };
 
 /** Notes everything a visitor's browser must never report or send. */
@@ -53,7 +56,7 @@ function watch(context: BrowserContext, siteOrigin: string): string[] {
   const problems: string[] = [];
   context.on('console', (message) => {
     const { url } = message.location();
-    if (message.text().startsWith('Failed to load resource') && url && isExpectedMissing(url)) return;
+    if (message.text().startsWith('Failed to load resource') && url && isExpectedRefusal(url)) return;
     // Refusals of the security policy come here too.
     if (['error', 'warning'].includes(message.type())) problems.push(message.text());
   });

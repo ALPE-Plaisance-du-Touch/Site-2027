@@ -9,7 +9,7 @@ import { uploadFiles, type UploadState } from './actions';
 import { ACCEPTED_TYPES, MAX_FILES, MAX_FILE_BYTES, MAX_SEND_BYTES, formatSize } from './limits';
 
 const ID = 'fichiers';
-const HINT = `Images JPEG, PNG ou WebP, et documents PDF : ${formatSize(MAX_FILE_BYTES)} au plus chacun, ${MAX_FILES} fichiers et ${formatSize(MAX_SEND_BYTES)} au plus par envoi. Les images perdent leurs métadonnées (lieu, appareil) ; un PDF garde les siennes, comme son auteur.`;
+const HINT = `Images JPEG, PNG ou WebP, et documents PDF\u00a0: ${formatSize(MAX_FILE_BYTES)} au plus chacun, ${MAX_FILES} fichiers et ${formatSize(MAX_SEND_BYTES)} au plus par envoi. Les images perdent leurs métadonnées (lieu, appareil)\u00a0; un PDF garde les siennes, comme son auteur.`;
 
 /** A form of its own, which works without JavaScript. Each file is added or refused on its own. */
 /** `list` holds the filters of the list, to come back to once the files are added. */
@@ -27,7 +27,7 @@ export function UploadForm({ list }: { list: string }) {
       files.length > MAX_FILES
         ? `Choisissez ${MAX_FILES} fichiers au plus à la fois.`
         : total > MAX_SEND_BYTES
-          ? `Ces fichiers pèsent ${formatSize(total)} ensemble : envoyez-les en plusieurs fois.`
+          ? `Ces fichiers pèsent ${formatSize(total)} ensemble\u00a0: envoyez-les en plusieurs fois.`
           : null;
     setTooMuch(problem);
     if (problem) event.preventDefault();
@@ -48,7 +48,7 @@ export function UploadForm({ list }: { list: string }) {
         />
       </Field>
       {state && state.added.length > 0 ? (
-        <Callout tone="success" title={`${state.added.length > 1 ? 'Fichiers ajoutés' : 'Fichier ajouté'} : ${state.added.join(', ')}`} />
+        <Callout tone="success" title={`${state.added.length > 1 ? 'Fichiers ajoutés' : 'Fichier ajouté'}\u00a0: ${state.added.join(', ')}`} />
       ) : null}
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         {isPending ? 'Envoi en cours…' : 'Ajouter les fichiers'}

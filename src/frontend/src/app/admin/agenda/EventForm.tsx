@@ -55,7 +55,7 @@ export function EventForm(props: EventFormProps) {
               id="allDay"
               name="allDay"
               label="Journée entière"
-              hint="Sans heure : une bourse sur deux jours, par exemple."
+              hint="Sans heure&nbsp;: une bourse sur deux jours, par exemple."
               defaultChecked={Boolean(values.allDay)}
             />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -93,7 +93,7 @@ export function EventForm(props: EventFormProps) {
               error={errors.placeId}
               optional
             />
-            <p className="m-0 text-sm text-muted">Ou un nouveau lieu, gardé pour les prochains événements :</p>
+            <p className="m-0 text-sm text-muted">Ou un nouveau lieu, gardé pour les prochains événements&nbsp;:</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Nom du nouveau lieu" name="newPlaceName" defaultValue={values.newPlaceName} error={errors.newPlaceName} maxLength={120} autoComplete="off" optional />
               <Input
@@ -145,7 +145,7 @@ export function EventForm(props: EventFormProps) {
             name="actionId"
             form={CONTENT_FORM_ID}
             placeholder="Aucune"
-            hint="L’action dont il fait partie : il apparaît dans ses prochains rendez-vous."
+            hint="L’action dont il fait partie&nbsp;: il apparaît dans ses prochains rendez-vous."
             options={props.categories}
             defaultValue={values.actionId}
             error={errors.actionId}
@@ -155,7 +155,7 @@ export function EventForm(props: EventFormProps) {
             label="Mention"
             name="statusNote"
             form={CONTENT_FORM_ID}
-            hint="Exemple : créneaux complets."
+            hint="Exemple&nbsp;: créneaux complets."
             defaultValue={values.statusNote}
             error={errors.statusNote}
             maxLength={120}

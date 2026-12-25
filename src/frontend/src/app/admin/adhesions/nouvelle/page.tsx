@@ -33,7 +33,7 @@ export default async function NewMembershipPage({ searchParams }: PageProps<'/ad
         <PageHeader
           title="Nouvelle adhésion"
           back={{ href: PATH, label: 'Adhésions de l’année' }}
-          summary="Une adhésion reçue hors de HelloAsso : par chèque, en espèces ou de la main à la main. Retrouvez d’abord la famille."
+          summary="Une adhésion reçue hors de HelloAsso&nbsp;: par chèque, en espèces ou de la main à la main. Retrouvez d’abord la famille."
         />
         <FilterBar path={here} isFiltered={Boolean(search)}>
           <Input

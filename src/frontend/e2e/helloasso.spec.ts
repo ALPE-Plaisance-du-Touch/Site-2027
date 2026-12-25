@@ -98,7 +98,7 @@ test.describe('HelloAsso', () => {
     await expect(page.getByRole('button', { name: /^Rejouer/ }).first()).toBeVisible();
     // The newest first: the one just sent.
     await page.getByRole('table').getByRole('link').first().click();
-    await expect(title(page)).toHaveText('Notification Order');
+    await expect(title(page)).toHaveText('Notification HelloAsso : commande');
     await page.getByRole('button', { name: 'Rejouer la notification' }).click();
     await expect(notice(page)).toContainText('Notification traitée à nouveau');
     // Its body still cannot be read.

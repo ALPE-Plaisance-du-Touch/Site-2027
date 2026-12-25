@@ -11,7 +11,7 @@ export default async function DeleteSchoolYearPage({
   const { id, label } = await readYear((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer l’année ${label} ?`}
+      title={`Supprimer l’année ${label}\u00a0?`}
       action={deleteYear.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`/admin/annees/${encodeURIComponent(id)}`}

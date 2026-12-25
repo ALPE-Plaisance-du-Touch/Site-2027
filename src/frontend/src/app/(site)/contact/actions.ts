@@ -23,7 +23,7 @@ function topicOf(subject: string): { topic: string; action?: string; school?: st
   return null;
 }
 
-const NOT_SENT = 'Le message n’a pas pu être envoyé. Votre texte est conservé : réessayez dans quelques minutes.';
+const NOT_SENT = 'Le message n’a pas pu être envoyé. Votre texte est conservé\u00a0: réessayez dans quelques minutes.';
 
 /** Checks what was typed, then hands it to the API, which stores it and mails it. */
 export async function sendMessage(_previous: ContactFormState | null, form: FormData): Promise<ContactFormState> {
@@ -37,7 +37,7 @@ export async function sendMessage(_previous: ContactFormState | null, form: Form
   else if (values.name.length > MAX_NAME_LENGTH) errors.name = `${MAX_NAME_LENGTH} caractères au plus.`;
   if (!values.email) errors.email = 'Saisissez votre adresse e-mail, pour que nous puissions vous répondre.';
   else if (values.email.length > MAX_EMAIL_LENGTH || !EMAIL.test(values.email)) {
-    errors.email = 'Cette adresse n’est pas valide. Exemple : prenom.nom@exemple.fr';
+    errors.email = 'Cette adresse n’est pas valide. Exemple\u00a0: prenom.nom@exemple.fr';
   }
   if (!values.message) errors.message = 'Écrivez votre message.';
   else if (values.message.length > MAX_MESSAGE_LENGTH) errors.message = `${MAX_MESSAGE_LENGTH} caractères au plus.`;
@@ -60,7 +60,7 @@ export async function sendMessage(_previous: ContactFormState | null, form: Form
   if (response.status === 429) {
     return {
       values,
-      errors: { form: 'Trop de messages envoyés depuis cette adresse. Votre texte est conservé : réessayez dans un quart d’heure.' },
+      errors: { form: 'Trop de messages envoyés depuis cette adresse. Votre texte est conservé\u00a0: réessayez dans un quart d’heure.' },
     };
   }
   const { error } = (await response.json().catch(() => ({}))) as { error?: string };

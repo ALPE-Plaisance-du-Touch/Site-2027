@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { hasRole } from '@/lib/access';
 import type { HelloAssoNotification, Page, Reconciliations } from '@/lib/api-types';
 import { formatMoment } from '@/lib/dates';
-import { NOTIFICATION_RESULTS, RUN_STATUSES, labelOf } from '@/lib/labels';
+import { NOTIFICATION_RESULTS, NOTIFICATION_TYPES, RUN_STATUSES, labelOf } from '@/lib/labels';
 import { pageParam, textParam, withQuery } from '@/lib/query';
 import { readAsAccount, requireAccess } from '@/lib/session';
 import { replayNotification } from './actions';
@@ -28,7 +28,7 @@ const COLUMNS: Column<HelloAssoNotification>[] = [
       </Link>
     ),
   },
-  { header: 'Type', cell: ({ eventType }) => eventType ?? 'Inconnu' },
+  { header: 'Type', cell: ({ eventType }) => (eventType ? labelOf(NOTIFICATION_TYPES, eventType) : 'Inconnu') },
   {
     header: 'Résultat',
     cell: ({ result, message }) => (
@@ -73,7 +73,7 @@ function ReconciliationPanel({ reconciliations: { isConfigured, runs } }: { reco
       <p className="m-0">
         {isConfigured
           ? 'Chaque lundi, le site compare les commandes de la campagne, lues chez HelloAsso, à ce qu’il a enregistré, et rattrape les écarts.'
-          : 'Le rapprochement n’est pas réglé : les identifiants de l’API HelloAsso ne sont pas donnés au site. Les notifications restent la seule source des adhésions en ligne.'}
+          : 'Le rapprochement n’est pas réglé\u00a0: les identifiants de l’API HelloAsso ne sont pas donnés au site. Les notifications restent la seule source des adhésions en ligne.'}
       </p>
       {runs.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -88,7 +88,7 @@ function ReconciliationPanel({ reconciliations: { isConfigured, runs } }: { reco
                 <ul className="m-0 flex flex-col gap-1 pl-5">
                   {differences.map(({ kind, ref, membershipId }) => (
                     <li key={`${kind}-${ref}`}>
-                      {kind === 'MISSING' ? 'Commande absente, enregistrée' : 'Statut corrigé'} :{' '}
+                      {kind === 'MISSING' ? 'Commande absente, enregistrée' : 'Statut corrigé'}&nbsp;:{' '}
                       {membershipId ? (
                         <Link href={`/admin/adhesions/${encodeURIComponent(membershipId)}`} className="underline">
                           article {ref}
@@ -149,7 +149,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<'/ad
         }))}
       />
       <DataTable
-        caption={`Notifications HelloAsso : ${VIEWS.get(view)?.label.toLowerCase()}`}
+        caption={`Notifications HelloAsso\u00a0: ${VIEWS.get(view)?.label.toLowerCase()}`}
         columns={COLUMNS}
         rows={list.items}
         rowKey={({ id }) => id}

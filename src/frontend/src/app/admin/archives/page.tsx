@@ -27,7 +27,7 @@ export default async function ArchivesPage({ searchParams }: PageProps<'/admin/a
     <>
       <PageHeader
         title="Archive annuelle"
-        summary="Chaque fin juin, le site fige les chiffres de l’année qui s’achève : des décomptes, jamais une personne. Ils restent sans limite de durée."
+        summary="Chaque fin juin, le site fige les chiffres de l’année qui s’achève&nbsp;: des décomptes, jamais une personne. Ils restent sans limite de durée."
         action={
           <form action={generateArchive}>
             <Button type="submit" variant="outline" size="lg">

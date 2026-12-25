@@ -11,7 +11,7 @@ export default async function DeleteAccountPage({
   const { id, name, email } = await readAccount((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer le compte de ${name} ?`}
+      title={`Supprimer le compte de ${name}\u00a0?`}
       action={deleteAccount.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`/admin/comptes/${encodeURIComponent(id)}`}

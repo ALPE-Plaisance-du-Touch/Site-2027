@@ -33,7 +33,7 @@
 - Start signed in with `test.use({ storageState: SESSIONS.admin })`. `SESSIONS.bureau` is a reader whose rights come from a demonstration mandate only. A test that signs out, or changes the rights of its account, needs its own: `newAccount(role)`, then `signInAs(page, address)` in a context of its own.
 - Tests run side by side on one database: each creates its own far-off school years (see `farYear` in `mandates.spec.ts`) and removes what it created, so that the demonstration data stays as it was. `apiAs(playwright, baseURL, session)` writes through the API.
 - After a link, wait for the title of the next page before filling a field: the previous page may have one of the same name.
-- Add every new page to `accessibility.spec.ts`.
+- Add every new page to `accessibility.spec.ts`. Add a page with a form whose fields stand side by side to `layout.spec.ts`.
 - A public page that answers 404 on purpose goes in `EXPECTED_MISSING` (`e2e/support/test.ts`).
 - `notFound()` from a page leaves it blank without JavaScript: redirect to `/introuvable` (`readPublic` does it on a 404).
 - The contact form refuses what is sent within 3 seconds of display: wait before submitting (`contact.spec.ts`).

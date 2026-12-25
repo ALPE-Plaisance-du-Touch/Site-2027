@@ -10,7 +10,7 @@ import { SCREEN, bodyOf, readAction } from '../../read';
 type Props = PageProps<'/admin/actions/[id]/apercu'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Aperçu : ${(await readAction((await params).id)).name}` };
+  return { title: `Aperçu\u00a0: ${(await readAction((await params).id)).name}` };
 }
 
 /** The action as it was last saved, rendered by the components of the public site. */
@@ -28,7 +28,7 @@ export default async function ActionPreviewPage({ params }: Props) {
       </Link>
       <Callout tone="info" title="Aperçu de la dernière version enregistrée">
         <p className="m-0 flex flex-wrap items-center gap-2">
-          <PublicationBadge status={action.status} /> Adresse sur le site : /actions/{action.slug}
+          <PublicationBadge status={action.status} /> Adresse sur le site&nbsp;: /actions/{action.slug}
         </p>
       </Callout>
       <article className="flex flex-col gap-4 rounded-lg border border-line-subtle bg-card p-5 shadow-sm md:p-10">
@@ -53,7 +53,7 @@ export default async function ActionPreviewPage({ params }: Props) {
         <RichContent content={body} files={files} />
         {action.contactEmails && action.contactEmails.length > 0 ? (
           <p className="m-0 text-sm text-muted">
-            Les messages du formulaire de contact iront à : {action.contactEmails.join(', ')}.
+            Les messages du formulaire de contact iront à&nbsp;: {action.contactEmails.join(', ')}.
           </p>
         ) : null}
       </article>

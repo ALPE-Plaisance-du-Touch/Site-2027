@@ -83,6 +83,9 @@
   --container-narrow: var(--container-narrow);
   --container-form: var(--container-form);
   --container-sidebar: var(--container-sidebar);
+  /* A container query cannot read a variable either: the widths of `form` and `narrow`. */
+  --container-two-cards: 460px;
+  --container-three-cards: 760px;
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);

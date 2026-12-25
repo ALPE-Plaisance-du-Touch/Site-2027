@@ -38,16 +38,16 @@ function readForm(form: FormData, isNew: boolean): YearFormState & { settings: S
     errors: {
       ...(isNew &&
         !(Number.isInteger(firstYear) && firstYear >= OLDEST_YEAR && firstYear <= NEWEST_YEAR) && {
-          firstYear: `Saisissez l’année de la rentrée, entre ${OLDEST_YEAR} et ${NEWEST_YEAR}. Exemple : 2027 pour 2027-2028.`,
+          firstYear: `Saisissez l’année de la rentrée, entre ${OLDEST_YEAR} et ${NEWEST_YEAR}. Exemple\u00a0: 2027 pour 2027-2028.`,
         }),
       ...(values.fee &&
         (feeCents === null || feeCents > MAX_FEE_CENTS) && {
-          fee: 'Saisissez un montant en euros, avec deux chiffres au plus après la virgule. Exemple : 10,50',
+          fee: 'Saisissez un montant en euros, avec deux chiffres au plus après la virgule. Exemple\u00a0: 10,50',
         }),
       ...(campaign &&
         (!CAMPAIGN.test(campaign) || campaign.length > MAX_CAMPAIGN_LENGTH) && {
           campaign:
-            'Recopiez la fin de l’adresse du formulaire HelloAsso : des lettres sans accent, des chiffres et des tirets. Exemple : adhesion-2027-2028',
+            'Recopiez la fin de l’adresse du formulaire HelloAsso\u00a0: des lettres sans accent, des chiffres et des tirets. Exemple\u00a0: adhesion-2027-2028',
         }),
     },
   };

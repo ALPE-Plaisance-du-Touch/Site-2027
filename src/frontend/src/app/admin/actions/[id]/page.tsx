@@ -24,7 +24,7 @@ export default async function EditActionPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title={action.name} back={{ href: SCREEN, label: 'Actions' }} summary={`Adresse : /actions/${action.slug}`} />
+      <PageHeader title={action.name} back={{ href: SCREEN, label: 'Actions' }} summary={`Adresse\u00a0: /actions/${action.slug}`} />
       <ActionForm
         // A new form after each change by hand, so that it starts from what is stored.
         key={action.updatedAt}

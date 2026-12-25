@@ -25,7 +25,7 @@ interface ContentEditorProps {
 }
 
 const MARKDOWN_GUIDE =
-  'Sans JavaScript, le contenu s’écrit en Markdown : ## pour un titre de section, ### pour un sous-titre, **gras**, *italique*, [texte du lien](https://…), une ligne qui commence par - pour une liste.';
+  'Sans JavaScript, le contenu s’écrit en Markdown\u00a0: ## pour un titre de section, ### pour un sous-titre, **gras**, *italique*, [texte du lien](https://…), une ligne qui commence par - pour une liste.';
 const KEPT_GUIDE =
   'Ce contenu contient des blocs que le Markdown ne sait pas écrire (encadré, tableau, colonnes, bouton ou image décorative). Laissez ce champ vide pour le garder tel quel, ou réécrivez ici le contenu entier.';
 

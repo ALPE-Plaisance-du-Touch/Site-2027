@@ -11,7 +11,7 @@ import { sendMessage } from './actions';
 import { ContactForm, type SubjectGroup } from './ContactForm';
 import { ACTION_PREFIX, GENERAL_TOPICS, SCHOOL_PREFIX } from './fields';
 
-const LEAD = 'Une question sur une école, une action ou votre adhésion ? Votre message arrive directement aux parents concernés.';
+const LEAD = 'Une question sur une école, une action ou votre adhésion\u00a0? Votre message arrive directement aux parents concernés.';
 
 export const metadata: Metadata = publicMetadata({ title: 'Écrivez-nous', description: LEAD, path: '/contact' });
 
@@ -54,7 +54,7 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact'
           {textParam(params, 'envoye') === '1' ? (
             <div role="status">
               <Callout tone="success" title="Votre message est envoyé">
-                Merci. Nous sommes tous bénévoles : comptez quelques jours pour une réponse.
+                Merci. Nous sommes tous bénévoles&nbsp;: comptez quelques jours pour une réponse.
               </Callout>
             </div>
           ) : null}
@@ -68,7 +68,7 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact'
               Chaque fiche d’établissement propose un bouton pour écrire aux parents de l’association qui y sont présents.
             </p>
             <Link href="/etablissements" className="py-2 font-bold">
-              Voir les établissements →
+              Voir les établissements&nbsp;→
             </Link>
           </div>
           {networks.length > 0 ? (

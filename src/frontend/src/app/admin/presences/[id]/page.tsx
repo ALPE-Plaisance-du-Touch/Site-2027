@@ -68,12 +68,12 @@ export default async function EventAttendancePage({ params, searchParams }: Page
             {present.length > 0 ? (
               <ul className="m-0 flex list-none flex-col gap-3 p-0">{present.map((person) => box(person, true))}</ul>
             ) : (
-              <p className="m-0">Aucune pour l’instant : recherchez les personnes venues.</p>
+              <p className="m-0">Aucune pour l’instant&nbsp;: recherchez les personnes venues.</p>
             )}
           </fieldset>
           {search ? (
             <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-              <legend className="mb-3 p-0 font-heading text-lg font-bold text-strong">Trouvées pour « {search} »</legend>
+              <legend className="mb-3 p-0 font-heading text-lg font-bold text-strong">Trouvées pour «&nbsp;{search}&nbsp;»</legend>
               {others.length > 0 ? (
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">{others.map((person) => box(person, false))}</ul>
               ) : (

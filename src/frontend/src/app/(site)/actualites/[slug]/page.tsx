@@ -65,7 +65,7 @@ export default async function ArticlePage({ params }: Props) {
           </ul>
         ) : null}
       </PageHero>
-      <article className="mx-auto flex w-full max-w-narrow flex-col gap-8 px-gutter py-12">
+      <article className="mx-auto flex w-full max-w-page flex-col gap-8 px-gutter py-12 [&>*]:max-w-narrow">
         {cover ? <LibraryImage file={cover} sizes="(min-width: 48rem) 760px, 100vw" priority className="rounded-lg" /> : null}
         <RichContent content={news.body} files={news.files} />
       </article>

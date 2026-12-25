@@ -1,16 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@/assets/logo-alpe.png';
-import { CONTACT_LINK, LEGAL_LINKS, MAIN_MENU, type MenuLink } from './menu';
+import { CONTACT_LINK, LEGAL_LINKS, type MenuEntry, type MenuLink } from './menu';
 
 const LOGO_HEIGHT = 52;
 const LOGO_WIDTH = Math.round((LOGO_HEIGHT * logo.width) / logo.height);
 
-const [association] = MAIN_MENU;
-const ABOUT: MenuLink[] = [
-  ...(association ? [{ label: 'Présentation', href: association.href }, ...(association.children ?? [])] : []),
-  CONTACT_LINK,
-];
 const INFORMATION: MenuLink[] = [...LEGAL_LINKS, { label: 'Plan du site', href: '/plan-du-site' }, { label: 'Connexion', href: '/connexion' }];
 
 const LINK = 'inline-block border-0 py-2 text-on-brand underline-offset-4 hover:text-on-brand hover:underline';
@@ -39,7 +34,12 @@ function Column({ title, links }: { title: string; links: MenuLink[] }) {
 }
 
 /** Who we are, the useful and legal links, and the social networks set in the settings. */
-export function SiteFooter({ social }: { social: MenuLink[] }) {
+export function SiteFooter({ menu, social }: { menu: MenuEntry[]; social: MenuLink[] }) {
+  const [association] = menu;
+  const about: MenuLink[] = [
+    ...(association ? [{ label: 'Présentation', href: association.href }, ...(association.children ?? [])] : []),
+    CONTACT_LINK,
+  ];
   return (
     <footer className="bg-inverse text-on-brand [--focus-ring:var(--shadow-focus-orange)]">
       <div className="mx-auto grid max-w-page gap-10 px-gutter pt-12 pb-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -56,7 +56,7 @@ export function SiteFooter({ social }: { social: MenuLink[] }) {
             Association loi 1901 depuis 1987.
           </p>
         </div>
-        <Column title="L’association" links={ABOUT} />
+        <Column title="L’association" links={about} />
         <Column title="Informations" links={INFORMATION} />
         {social.length > 0 ? <Column title="Nous suivre" links={social} /> : null}
       </div>

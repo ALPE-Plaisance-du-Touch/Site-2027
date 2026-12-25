@@ -34,7 +34,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
       {
         href: '/admin/pages',
         label: 'Pages',
-        description: 'Écrire et publier les pages de fond : présentation, informations pratiques.',
+        description: 'Écrire et publier les pages de fond\u00a0: présentation, informations pratiques.',
       },
       {
         href: '/admin/actions',
@@ -84,7 +84,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
       {
         href: '/admin/elections',
         label: 'Élections',
-        description: 'Les listes ALPE de chaque établissement : résultats, candidats, ce que montre le site.',
+        description: 'Les listes ALPE de chaque établissement\u00a0: résultats, candidats, ce que montre le site.',
         access: ['BUREAU', 'HEAD_OF_LIST'],
       },
       {
@@ -95,7 +95,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
       {
         href: '/admin/archives',
         label: 'Archive annuelle',
-        description: 'Les chiffres de chaque année, sans personne : consulter, générer, saisir une année passée.',
+        description: 'Les chiffres de chaque année, sans personne\u00a0: consulter, générer, saisir une année passée.',
       },
       {
         href: '/admin/doublons',
@@ -106,7 +106,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
       {
         href: '/admin/helloasso',
         label: 'HelloAsso',
-        description: 'Les notifications reçues de HelloAsso et leur résultat ; rejouer une erreur.',
+        description: 'Les notifications reçues de HelloAsso et leur résultat\u00a0; rejouer une erreur.',
         access: ['BUREAU', 'TREASURY'],
       },
       {

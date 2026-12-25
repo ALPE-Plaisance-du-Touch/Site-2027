@@ -11,7 +11,7 @@ export default async function DeleteSchoolPage({
   const { id, fullName } = await readSchool((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer ${fullName} ?`}
+      title={`Supprimer ${fullName}\u00a0?`}
       action={deleteSchool.bind(null, id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`/admin/etablissements/${encodeURIComponent(id)}`}

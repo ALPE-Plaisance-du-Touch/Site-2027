@@ -153,7 +153,7 @@ export default async function DashboardPage() {
             </p>
           </div>
           <Link href="/admin/messages" className="self-start py-2 font-bold sm:self-center">
-            Lire les messages →
+            Lire les messages&nbsp;→
           </Link>
         </section>
       ) : null}
@@ -171,7 +171,7 @@ export default async function DashboardPage() {
               {alerts.map(({ text, href }) => (
                 <li key={href}>
                   <Link href={href} className="font-bold">
-                    {text} →
+                    {text}&nbsp;→
                   </Link>
                 </li>
               ))}
@@ -186,7 +186,7 @@ export default async function DashboardPage() {
               Brouillons en cours
             </h2>
             {drafts.length === 0 ? (
-              <p className="m-0">Aucun brouillon : tout est publié.</p>
+              <p className="m-0">Aucun brouillon&nbsp;: tout est publié.</p>
             ) : (
               <ul className="m-0 flex list-none flex-col gap-3 p-0">
                 {drafts.map((draft) => (
@@ -202,7 +202,7 @@ export default async function DashboardPage() {
               </ul>
             )}
             <Link href="/admin/actualites?etat=brouillons" className="self-start py-2 font-bold">
-              Toutes les actualités en brouillon →
+              Toutes les actualités en brouillon&nbsp;→
             </Link>
           </section>
           <section aria-labelledby="events-title" className={SECTION}>
@@ -226,7 +226,7 @@ export default async function DashboardPage() {
               </ul>
             )}
             <Link href="/admin/agenda" className="self-start py-2 font-bold">
-              Tout l’agenda →
+              Tout l’agenda&nbsp;→
             </Link>
           </section>
         </div>

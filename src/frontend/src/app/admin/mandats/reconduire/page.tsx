@@ -31,7 +31,7 @@ export default async function RenewTeamPage({
 
   return (
     <ConfirmStep
-      title={`Reconduire l’équipe ${previous.label} en ${year.label} ?`}
+      title={`Reconduire l’équipe ${previous.label} en ${year.label}\u00a0?`}
       action={renewTeam.bind(null, year.id)}
       actionLabel={`Reconduire ${carried.length} ${carried.length > 1 ? 'mandats' : 'mandat'}`}
       cancelHref={teamPath(year.id)}
@@ -45,7 +45,7 @@ export default async function RenewTeamPage({
           <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
             {carried.map((mandate) => (
               <li key={mandate.id}>
-                {nameOf(mandate.guardian)} : {labelOf(FUNCTIONS, mandate.function)}
+                {nameOf(mandate.guardian)}&nbsp;: {labelOf(FUNCTIONS, mandate.function)}
                 {mandate.school ? ` ${mandate.school.shortName}` : ''} (
                 {labelOf(BODIES, mandate.body).toLowerCase()})
               </li>
@@ -54,7 +54,7 @@ export default async function RenewTeamPage({
         </>
       ) : (
         <p className="m-0">
-          Rien à reconduire : chaque mandat en cours de {previous.label} a déjà son équivalent en{' '}
+          Rien à reconduire&nbsp;: chaque mandat en cours de {previous.label} a déjà son équivalent en{' '}
           {year.label}.
         </p>
       )}

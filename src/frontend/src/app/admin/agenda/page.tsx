@@ -64,7 +64,7 @@ export default async function AgendaPage({ searchParams }: PageProps<'/admin/age
     <>
       <PageHeader
         title="Agenda"
-        summary={`${list.total} ${list.total > 1 ? 'événements' : 'événement'} ${isPast ? 'passés' : 'à venir'}${isFiltered ? ' pour ces filtres' : ''}. Un événement quitte « À venir » de lui-même, une fois terminé.`}
+        summary={`${list.total} ${list.total > 1 ? 'événements' : 'événement'} ${isPast ? 'passés' : 'à venir'}${isFiltered ? ' pour ces filtres' : ''}. Un événement quitte «\u00a0À venir\u00a0» de lui-même, une fois terminé.`}
         action={
           <div className="flex flex-wrap gap-3">
             <Link href={PLACES} className={buttonClasses({ variant: 'outline', size: 'lg' })}>

@@ -29,7 +29,7 @@ const shown = (field: ProposedChange['field'], value: string | null) =>
 
 function ChangeItem({ change }: { change: ProposedChange }) {
   const { id, field, guardian, membership, state } = change;
-  const who = `${guardian.rank ? `${labelOf(GUARDIAN_RANKS, guardian.rank)} : ` : ''}${guardian.firstName} ${guardian.lastName}`;
+  const who = `${guardian.rank ? `${labelOf(GUARDIAN_RANKS, guardian.rank)}\u00a0: ` : ''}${guardian.firstName} ${guardian.lastName}`;
   const what = labelOf(FIELDS, field).toLowerCase();
   return (
     <li className="flex flex-col gap-3 border-t border-line-subtle px-5 py-4 first:border-t-0">
@@ -45,7 +45,7 @@ function ChangeItem({ change }: { change: ProposedChange }) {
           · {who}
         </span>
         <span className="wrap-anywhere">
-          {labelOf(FIELDS, field)} : {shown(field, change.currentValue)} → <strong>{shown(field, change.proposedValue)}</strong>
+          {labelOf(FIELDS, field)}&nbsp;: {shown(field, change.currentValue)}&nbsp;→ <strong>{shown(field, change.proposedValue)}</strong>
         </span>
         <span className="text-sm text-muted">
           Proposée le {formatDay(change.createdAt)}
@@ -57,12 +57,12 @@ function ChangeItem({ change }: { change: ProposedChange }) {
         <div className="flex flex-wrap gap-3">
           <form action={decideChange.bind(null, id, true)}>
             <Button type="submit">
-              Accepter<span className="sr-only"> : {what} de {guardian.firstName} {guardian.lastName}</span>
+              Accepter<span className="sr-only">&nbsp;: {what} de {guardian.firstName} {guardian.lastName}</span>
             </Button>
           </form>
           <form action={decideChange.bind(null, id, false)}>
             <Button type="submit" variant="outline">
-              Refuser<span className="sr-only"> : {what} de {guardian.firstName} {guardian.lastName}</span>
+              Refuser<span className="sr-only">&nbsp;: {what} de {guardian.firstName} {guardian.lastName}</span>
             </Button>
           </form>
         </div>
@@ -90,7 +90,7 @@ export default async function ProposedChangesPage({ searchParams }: PageProps<'/
     <>
       <PageHeader
         title="Modifications proposées"
-        summary="Quand une adhésion arrive d’un payeur que le site n’a pas reconnu par son adresse, elle ne change rien de ce qui est rempli : chaque différence attend ici. Acceptée, elle remplace la valeur actuelle."
+        summary="Quand une adhésion arrive d’un payeur que le site n’a pas reconnu par son adresse, elle ne change rien de ce qui est rempli&nbsp;: chaque différence attend ici. Acceptée, elle remplace la valeur actuelle."
       />
       <Tabs
         label="Modifications à afficher"

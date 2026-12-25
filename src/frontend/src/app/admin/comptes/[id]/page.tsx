@@ -38,7 +38,7 @@ export default async function AccountPage({ params }: Props) {
             <Badge tone={status === 'active' ? 'success' : 'neutral'}>
               {labelOf(ACCOUNT_STATUSES, status)}
             </Badge>{' '}
-            Créé le {formatDay(account.createdAt)}. Dernière connexion :{' '}
+            Créé le {formatDay(account.createdAt)}. Dernière connexion&nbsp;:{' '}
             {account.lastLoginAt ? formatMoment(account.lastLoginAt) : 'jamais'}.
           </>
         }
@@ -106,7 +106,7 @@ export default async function AccountPage({ params }: Props) {
         ) : (
           <>
             <p className="m-0">
-              Ce compte est désactivé : la personne ne peut plus se connecter. Vous pouvez le
+              Ce compte est désactivé&nbsp;: la personne ne peut plus se connecter. Vous pouvez le
               réactiver, ou le supprimer définitivement.
             </p>
             <div className="flex flex-wrap gap-3">

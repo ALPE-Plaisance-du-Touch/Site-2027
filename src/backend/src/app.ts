@@ -53,6 +53,8 @@ import { API_VERSION } from './version.js';
 const RATE_LIMIT_WINDOW = '1 minute';
 /** How many more calls a signed-in session makes than a visitor. */
 const SIGNED_IN_BUDGET_FACTOR = 10;
+/** How many more files than calls a visitor reads: a school shares one address, a page has many images. */
+const FILES_BUDGET_FACTOR = 10;
 const MAX_BODY_BYTES = 1024 * 1024;
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 const INTERNAL_ERROR_STATUS = 500;
@@ -122,13 +124,18 @@ export async function buildApp(
 
   // Per client address, except a signed-in session, counted on its own with a wider budget: each
   // page of the administration makes several calls. The access hook, which runs first, has found
-  // its account; a token stays counted by address.
+  // its account; a token stays counted by address. Files count apart, so that images never use up
+  // the calls that pages need.
   const sessionOf = (request: FastifyRequest) => (request.account && !request.apiToken ? request.account.id : null);
   await app.register(rateLimit, {
-    max: (request) => (sessionOf(request) ? config.RATE_LIMIT_MAX * SIGNED_IN_BUDGET_FACTOR : config.RATE_LIMIT_MAX),
+    max: (request) => {
+      if (sessionOf(request)) return config.RATE_LIMIT_MAX * SIGNED_IN_BUDGET_FACTOR;
+      return request.routeOptions.config.isFile ? config.RATE_LIMIT_MAX * FILES_BUDGET_FACTOR : config.RATE_LIMIT_MAX;
+    },
     keyGenerator: (request) => {
       const account = sessionOf(request);
-      return account ? `account:${account}` : request.ip;
+      if (account) return `account:${account}`;
+      return request.routeOptions.config.isFile ? `files:${request.ip}` : request.ip;
     },
     timeWindow: RATE_LIMIT_WINDOW,
   });

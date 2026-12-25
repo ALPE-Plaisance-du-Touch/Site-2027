@@ -92,12 +92,12 @@ export default async function EventPage({ params }: Props) {
               </span>
             </p>
           ) : null}
-          <a href={`/api/public/events/${encodeURIComponent(event.slug)}/ics`} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+          <a href={`/api/public/events/${encodeURIComponent(event.slug)}/ics`} className={buttonClasses({ variant: 'outline', size: 'lg', fullWidth: true })}>
             <Icon icon={faCalendarPlus} />
-            Ajouter à mon agenda
+            Ajouter à l’agenda
           </a>
           {event.externalUrl ? (
-            <a href={event.externalUrl} className={buttonClasses({ size: 'lg' })}>
+            <a href={event.externalUrl} className={buttonClasses({ size: 'lg', fullWidth: true })}>
               En savoir plus
             </a>
           ) : null}

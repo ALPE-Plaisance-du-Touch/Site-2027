@@ -17,8 +17,8 @@ async function readState(searchParams: Props['searchParams']) {
 /** The outcome is in the title too: it is what a screen reader says first on a new page. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { isSent, error } = await readState(searchParams);
-  if (error) return { title: 'Erreur : connexion' };
-  return { title: isSent ? 'Lien envoyé : connexion' : 'Connexion' };
+  if (error) return { title: 'Erreur\u00a0: connexion' };
+  return { title: isSent ? 'Lien envoyé\u00a0: connexion' : 'Connexion' };
 }
 
 async function isGoogleAvailable(): Promise<boolean> {
@@ -41,11 +41,11 @@ export default async function SignInPage({ searchParams }: Props) {
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl leading-snug">Connexion</h1>
         <p className="m-0 text-md leading-normal">
-          Saisissez votre adresse : nous vous envoyons un lien pour vous connecter, sans mot de
+          Saisissez votre adresse&nbsp;: nous vous envoyons un lien pour vous connecter, sans mot de
           passe.
         </p>
         <p className="m-0 text-md leading-normal">
-          Parent d’une famille adhérente : utilisez l’adresse donnée à l’adhésion pour ouvrir « Ma famille ».
+          Parent d’une famille adhérente&nbsp;: utilisez l’adresse donnée à l’adhésion pour ouvrir «&nbsp;Ma famille&nbsp;».
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export default async function SignInPage({ searchParams }: Props) {
           required
           error={
             isEmailInvalid
-              ? 'Cette adresse n’est pas valide. Exemple : prenom.nom@exemple.fr'
+              ? 'Cette adresse n’est pas valide. Exemple\u00a0: prenom.nom@exemple.fr'
               : undefined
           }
         />

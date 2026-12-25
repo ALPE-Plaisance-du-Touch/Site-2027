@@ -11,14 +11,14 @@ import { readPublic } from '@/lib/public-api';
 import { publicMetadata } from '@/lib/seo';
 import type { PublicMembership, PublicSettings } from '@/lib/public-types';
 
-const LEAD = 'Une adhésion par famille et par année scolaire : elle donne voix au chapitre dans chacun des établissements où nous sommes présents.';
+const LEAD = 'Une adhésion par famille et par année scolaire\u00a0: elle donne voix au chapitre dans chacun des établissements où nous sommes présents.';
 
 export const metadata: Metadata = publicMetadata({ title: 'Adhésion', description: LEAD, path: '/adhesion' });
 
 const REASONS = [
   'Vous soutenez des parents bénévoles qui représentent les familles aux conseils d’école et d’administration.',
   'Vous faites vivre les bourses aux vêtements, le forum des métiers et les actions de l’année.',
-  'Vous gardez une association locale et indépendante : la cotisation et les bourses sont nos seules ressources.',
+  'Vous gardez une association locale et indépendante\u00a0: la cotisation et les bourses sont nos seules ressources.',
 ];
 
 export default async function MembershipPage() {
@@ -41,7 +41,7 @@ export default async function MembershipPage() {
             {form ? (
               <>
                 <p className="m-0 text-md">
-                  L’adhésion se règle en ligne sur HelloAsso, la plateforme des associations : vous recevez votre reçu par
+                  L’adhésion se règle en ligne sur HelloAsso, la plateforme des associations&nbsp;: vous recevez votre reçu par
                   e-mail.
                 </p>
                 <a href={form} className={buttonClasses({ variant: 'secondary', size: 'lg' })}>
@@ -58,7 +58,7 @@ export default async function MembershipPage() {
               </Callout>
             )}
             <p className="m-0 text-sm text-muted">
-              Jusqu’au 30 juin, l’adhésion vaut pour l’année scolaire en cours ; à partir du 1er juillet, pour l’année
+              Jusqu’au 30 juin, l’adhésion vaut pour l’année scolaire en cours&nbsp;; à partir du 1er juillet, pour l’année
               suivante.
             </p>
           </section>

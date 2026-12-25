@@ -25,7 +25,7 @@ export default async function AttendancePage({ searchParams }: PageProps<'/admin
       />
       {items.length === 0 ? (
         <p className="m-0 rounded-lg border border-line-subtle bg-card p-6 text-md shadow-sm">
-          Aucun événement interne cette année. Créez-en un dans l’agenda, en visibilité « Interne ».
+          Aucun événement interne cette année. Créez-en un dans l’agenda, en visibilité «&nbsp;Interne&nbsp;».
         </p>
       ) : (
         <ul aria-label="Événements internes" className="m-0 flex list-none flex-col overflow-hidden rounded-lg border border-line-subtle bg-card p-0 shadow-sm">

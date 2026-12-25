@@ -79,7 +79,7 @@ export default async function SchoolPage({ params }: Props) {
         ) : (
           <>
             <p className="m-0">
-              Cet établissement est inactif : il n’est plus proposé. Vous pouvez le réactiver, ou
+              Cet établissement est inactif&nbsp;: il n’est plus proposé. Vous pouvez le réactiver, ou
               le supprimer s’il a été créé par erreur.
             </p>
             <div className="flex flex-wrap gap-3">

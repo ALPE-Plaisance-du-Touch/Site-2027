@@ -22,8 +22,8 @@ export function TokenForm() {
   if (state?.created) {
     return (
       <div className="flex flex-col gap-5">
-        <Callout tone="success" title={`Jeton « ${state.label} » créé`}>
-          Copiez-le maintenant : il ne sera plus jamais affiché. Il fonctionne jusqu’au{' '}
+        <Callout tone="success" title={`Jeton «\u00a0${state.label}\u00a0» créé`}>
+          Copiez-le maintenant&nbsp;: il ne sera plus jamais affiché. Il fonctionne jusqu’au{' '}
           {formatDay(state.expiresAt)}.
         </Callout>
         <Input
@@ -36,7 +36,7 @@ export function TokenForm() {
           autoComplete="off"
           spellCheck={false}
           className="font-mono"
-          hint="Copiez-le maintenant, puis gardez-le comme un mot de passe : il donne accès au site."
+          hint="Copiez-le maintenant, puis gardez-le comme un mot de passe&nbsp;: il donne accès au site."
         />
         <div className="flex flex-wrap gap-3">
           <CopyButton text={state.secret} />

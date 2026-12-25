@@ -69,7 +69,7 @@ export default async function MandatePage({ params }: Props) {
         <>
           <Panel>
             <p className="m-0 text-sm text-muted">
-              La personne et l’année ne changent pas : pour une autre personne, mettez fin à ce
+              La personne et l’année ne changent pas&nbsp;: pour une autre personne, mettez fin à ce
               mandat et ajoutez-en un.
             </p>
             <MandateForm
@@ -83,7 +83,7 @@ export default async function MandatePage({ params }: Props) {
           </Panel>
           <Panel title="Fin du mandat">
             <p className="m-0">
-              Quand la personne quitte sa fonction en cours d’année, mettez fin au mandat : il reste
+              Quand la personne quitte sa fonction en cours d’année, mettez fin au mandat&nbsp;: il reste
               dans l’archive. Supprimez-le seulement s’il a été saisi par erreur.
             </p>
             <div className="flex flex-wrap gap-3">

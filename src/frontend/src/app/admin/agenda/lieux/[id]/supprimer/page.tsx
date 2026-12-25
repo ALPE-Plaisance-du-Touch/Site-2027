@@ -11,7 +11,7 @@ export default async function DeletePlacePage({ params }: PageProps<'/admin/agen
   if (!place) redirect('/admin/introuvable');
   return (
     <ConfirmStep
-      title={`Supprimer le lieu « ${place.name} » ?`}
+      title={`Supprimer le lieu «\u00a0${place.name}\u00a0»\u00a0?`}
       action={deletePlace.bind(null, place.id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${PLACES}/${encodeURIComponent(place.id)}`}

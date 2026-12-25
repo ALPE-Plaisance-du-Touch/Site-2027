@@ -37,13 +37,13 @@ const DONE = new Map([
   ['enfant-retire', 'Enfant retiré'],
   ['adhesion-creee', 'Adhésion enregistrée'],
   ['adhesion-modifiee', 'Adhésion modifiée'],
-  ['reglement-recu', 'Règlement reçu : adhésion validée'],
+  ['reglement-recu', 'Règlement reçu\u00a0: adhésion validée'],
   ['notification-rejouee', 'Notification traitée à nouveau'],
-  ['modification-acceptee', 'Modification acceptée : la fiche est à jour'],
-  ['modification-refusee', 'Modification refusée : la fiche ne change pas'],
+  ['modification-acceptee', 'Modification acceptée\u00a0: la fiche est à jour'],
+  ['modification-refusee', 'Modification refusée\u00a0: la fiche ne change pas'],
   ['doublons-cherches', 'Recherche de doublons faite'],
   ['liste-creee', 'Liste créée'],
-  ['invitation-envoyee', 'Invitation envoyée : un lien de connexion part par e-mail'],
+  ['invitation-envoyee', 'Invitation envoyée\u00a0: un lien de connexion part par e-mail'],
   ['presences-enregistrees', 'Présences enregistrées'],
   ['archive-generee', 'Archive générée'],
   ['archive-saisie', 'Archive enregistrée'],
@@ -52,7 +52,7 @@ const DONE = new Map([
   ['candidat-modifie', 'Candidat enregistré'],
   ['candidat-retire', 'Candidat retiré de la liste'],
   ['doublons-fusionnes', 'Fiches fusionnées'],
-  ['doublons-ecartes', 'Doublon écarté : ces fiches ne seront plus proposées ensemble'],
+  ['doublons-ecartes', 'Doublon écarté\u00a0: ces fiches ne seront plus proposées ensemble'],
   ['compte-lie', 'Lien avec la personne enregistré'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
   ['page-creee', 'Page créée, en brouillon'],
@@ -70,7 +70,7 @@ const DONE = new Map([
   ['redirection-supprimee', 'Redirection supprimée'],
   ['action-modifiee', 'Action enregistrée'],
   ['publie', 'Publication enregistrée'],
-  ['depublie', 'Repassé en brouillon : ce contenu n’est plus sur le site'],
+  ['depublie', 'Repassé en brouillon\u00a0: ce contenu n’est plus sur le site'],
   ['ordre-enregistre', 'Ordre enregistré'],
   ['contenu-supprime', 'Contenu supprimé'],
   ['fichier-modifie', 'Fichier enregistré'],
@@ -83,63 +83,63 @@ const FAILED = new Map([
   [
     'last_administrator',
     {
-      title: 'Action impossible : c’est le dernier admin technique actif',
+      title: 'Action impossible\u00a0: c’est le dernier admin technique actif',
       text: 'Donnez d’abord ce rôle à un autre compte actif. Rien n’a été modifié.',
     },
   ],
   [
     'account_active',
     {
-      title: 'Action impossible : ce compte est actif',
+      title: 'Action impossible\u00a0: ce compte est actif',
       text: 'Désactivez-le avant de le supprimer. Rien n’a été modifié.',
     },
   ],
   [
     'mandate_ended',
     {
-      title: 'Action impossible : ce mandat a pris fin',
+      title: 'Action impossible\u00a0: ce mandat a pris fin',
       text: 'Il reste dans l’archive tel quel. Rien n’a été modifié.',
     },
   ],
   [
     'linked_to_account',
     {
-      title: 'Action impossible : cette personne est liée à un compte',
+      title: 'Action impossible\u00a0: cette personne est liée à un compte',
       text: 'Seul un admin technique peut modifier ou supprimer sa fiche. Rien n’a été modifié.',
     },
   ],
   [
     'year_in_use',
     {
-      title: 'Suppression impossible : des mandats se rattachent à cette année',
+      title: 'Suppression impossible\u00a0: des mandats se rattachent à cette année',
       text: 'Elle reste dans l’archive, avec ce qui s’y rattache. Rien n’a été modifié.',
     },
   ],
   [
     'school_in_use',
     {
-      title: 'Suppression impossible : des établissements ou des mandats s’y rattachent',
-      text: 'Rendez-le plutôt inactif : il ne sera plus proposé, et son historique reste. Rien n’a été modifié.',
+      title: 'Suppression impossible\u00a0: des établissements ou des mandats s’y rattachent',
+      text: 'Rendez-le plutôt inactif\u00a0: il ne sera plus proposé, et son historique reste. Rien n’a été modifié.',
     },
   ],
   [
     'missing_alt_text',
     {
-      title: 'Publication impossible : une image n’a pas de texte alternatif',
-      text: 'Les images en cause sont listées dans le panneau « Publication ». Rien n’a été publié.',
+      title: 'Publication impossible\u00a0: une image n’a pas de texte alternatif',
+      text: 'Les images en cause sont listées dans le panneau «\u00a0Publication\u00a0». Rien n’a été publié.',
     },
   ],
   [
     'page_has_children',
     {
-      title: 'Suppression impossible : cette page a des sous-pages',
+      title: 'Suppression impossible\u00a0: cette page a des sous-pages',
       text: 'Rattachez-les à une autre page, ou supprimez-les d’abord. Rien n’a été modifié.',
     },
   ],
   [
     'place_in_use',
     {
-      title: 'Suppression impossible : un événement se tient dans ce lieu',
+      title: 'Suppression impossible\u00a0: un événement se tient dans ce lieu',
       text: 'Changez d’abord le lieu de ses événements, même passés. Rien n’a été modifié.',
     },
   ],
@@ -153,8 +153,8 @@ const FAILED = new Map([
   [
     'has_memberships',
     {
-      title: 'Suppression impossible : cette famille a adhéré',
-      text: 'Ses adhésions sont les comptes de l’association : la famille reste. Rien n’a été modifié.',
+      title: 'Suppression impossible\u00a0: cette famille a adhéré',
+      text: 'Ses adhésions sont les comptes de l’association\u00a0: la famille reste. Rien n’a été modifié.',
     },
   ],
   [
@@ -174,28 +174,28 @@ const FAILED = new Map([
   [
     'two_accounts',
     {
-      title: 'Fusion impossible : deux fiches sont liées à un compte',
+      title: 'Fusion impossible\u00a0: deux fiches sont liées à un compte',
       text: 'Un admin technique doit d’abord délier l’un des comptes. Rien n’a été modifié.',
     },
   ],
   [
     'family_full',
     {
-      title: 'Fusion impossible : la famille gardée aurait plus de deux parents',
+      title: 'Fusion impossible\u00a0: la famille gardée aurait plus de deux parents',
       text: 'Retirez d’abord un parent de l’une des familles. Rien n’a été modifié.',
     },
   ],
   [
     'dismissed_pair',
     {
-      title: 'Fusion impossible : deux de ces fiches ont été jugées différentes',
+      title: 'Fusion impossible\u00a0: deux de ces fiches ont été jugées différentes',
       text: 'Fusionnez à la main celles qui désignent la même personne. Rien n’a été modifié.',
     },
   ],
   [
     'nothing_to_merge',
     {
-      title: 'Plus rien à fusionner : moins de deux fiches existent encore',
+      title: 'Plus rien à fusionner\u00a0: moins de deux fiches existent encore',
       text: 'Rien n’a été modifié.',
     },
   ],
@@ -223,7 +223,7 @@ const FAILED = new Map([
   [
     'media_in_use',
     {
-      title: 'Suppression impossible : un contenu utilise ce fichier',
+      title: 'Suppression impossible\u00a0: un contenu utilise ce fichier',
       text: 'Retirez-le d’abord de ce contenu. Rien n’a été modifié.',
     },
   ],

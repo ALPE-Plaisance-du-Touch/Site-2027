@@ -17,8 +17,8 @@ interface RedirectFormProps {
 }
 
 const TYPES = [
-  ['true', 'Permanente (301)', 'L’ancienne adresse ne reviendra pas : les moteurs de recherche retiennent la nouvelle.'],
-  ['false', 'Temporaire (302)', 'Pour un temps seulement : les moteurs de recherche gardent l’ancienne.'],
+  ['true', 'Permanente (301)', 'L’ancienne adresse ne reviendra pas\u00a0: les moteurs de recherche retiennent la nouvelle.'],
+  ['false', 'Temporaire (302)', 'Pour un temps seulement\u00a0: les moteurs de recherche gardent l’ancienne.'],
 ] as const;
 
 export function RedirectForm({ action, initial, submitLabel, deleteHref }: RedirectFormProps) {
@@ -31,7 +31,7 @@ export function RedirectForm({ action, initial, submitLabel, deleteHref }: Redir
       <Input
         label="Ancienne adresse"
         name="source"
-        hint="Le chemin, avec ou sans le nom du site. Exemple : /lassociation/lequipe-alpe/"
+        hint="Le chemin, avec ou sans le nom du site. Exemple&nbsp;: /lassociation/lequipe-alpe/"
         defaultValue={values.source}
         error={errors.source}
         maxLength={2000}

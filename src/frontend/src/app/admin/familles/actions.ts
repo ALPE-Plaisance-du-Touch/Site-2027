@@ -18,10 +18,10 @@ import {
 import { OTHER_SCHOOL, PATH } from './read';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple : camille.martin@exemple.fr';
-const INVALID_PHONE = 'Ce numéro n’est pas valide. Exemple : 06 12 34 56 78';
+const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple\u00a0: camille.martin@exemple.fr';
+const INVALID_PHONE = 'Ce numéro n’est pas valide. Exemple\u00a0: 06 12 34 56 78';
 const LINKED =
-  'Cette personne est liée à un compte : seul un admin technique peut changer son nom ou son adresse.';
+  'Cette personne est liée à un compte\u00a0: seul un admin technique peut changer son nom ou son adresse.';
 const REFUSED = 'Le site n’a pas accepté ces valeurs. Vérifiez chaque champ.';
 
 const reader = (form: FormData) => (name: string) => String(form.get(name) ?? '').trim();
@@ -173,7 +173,7 @@ function readChild(form: FormData): ChildFormState['values'] {
 
 function checkChild(values: ChildFormState['values']): ChildFormState['errors'] {
   const errors: ChildFormState['errors'] = {};
-  if (!values.school) errors.school = 'Choisissez l’établissement, ou « Autre établissement ».';
+  if (!values.school) errors.school = 'Choisissez l’établissement, ou «\u00a0Autre établissement\u00a0».';
   if (values.school === OTHER_SCHOOL && !values.otherSchool) errors.otherSchool = 'Saisissez le nom de l’établissement.';
   if (values.otherSchool.length > MAX_TEXT_LENGTH) errors.otherSchool = `${MAX_TEXT_LENGTH} caractères au plus.`;
   if (values.level && !SCHOOL_LEVELS.has(values.level)) errors.level = 'Choisissez un niveau de la liste.';

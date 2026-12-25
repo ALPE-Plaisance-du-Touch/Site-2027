@@ -53,7 +53,7 @@ export function ContactForm({ action, groups, subject, startedAt }: ContactFormP
         </div>
       ) : null}
 
-      <Field id="subject" label="À qui souhaitez-vous écrire ?" hint={SUBJECT_HINT} error={errors.subject}>
+      <Field id="subject" label="À qui souhaitez-vous écrire&nbsp;?" hint={SUBJECT_HINT} error={errors.subject}>
         <div className="relative">
           <select
             id="subject"

@@ -66,7 +66,7 @@ export function PublicationPanel(props: PublicationPanelProps) {
           name="publishedAt"
           id="publishedAt"
           type="datetime-local"
-          hint="Heure de Paris. Laissez vide pour publier tout de suite ; une date à venir programme la publication."
+          hint="Heure de Paris. Laissez vide pour publier tout de suite&nbsp;; une date à venir programme la publication."
           defaultValue={publishedAt && !isDraft ? parisLocal(publishedAt) : ''}
           optional
         />

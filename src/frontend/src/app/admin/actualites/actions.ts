@@ -41,7 +41,7 @@ function readForm(form: FormData): Pick<NewsFormState, 'values' | 'errors'> {
     slug:
       SLUG.test(values.slug) && values.slug.length <= MAX_SLUG_LENGTH
         ? undefined
-        : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple : bourse-de-printemps',
+        : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple\u00a0: bourse-de-printemps',
   };
   return { values, errors: Object.fromEntries(Object.entries(errors).filter(([, text]) => text)) };
 }

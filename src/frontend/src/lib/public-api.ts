@@ -17,6 +17,9 @@ export const PUBLIC_CACHE_SECONDS = 300;
 /** Where a missing content leads: src/proxy.ts answers this page with a 404. */
 export const MISSING_PATH = '/introuvable';
 
+/** Where a visitor beyond the limit of the API is told to wait: src/proxy.ts answers it with a 429. */
+export const TOO_MANY_PATH = '/trop-de-demandes';
+
 /** What a public read may contain, each refreshed by the writes to it. */
 type PublicTag =
   | 'pages'
@@ -75,6 +78,9 @@ export function refreshPublicReads(path: `/api/${string}`): void {
 /** The content asked for does not exist: an answer, never kept in the cache. */
 class MissingContent extends Error {}
 
+/** The visitor's address made too many calls in a minute. */
+class TooManyCalls extends Error {}
+
 /**
  * One read, kept for everybody. The API limits reads by address: the visitor's goes with the
  * request, or all visitors together would share one limit. It is left out of the cache key on
@@ -93,6 +99,7 @@ const readOnce = cache(async (path: `/api/public/${string}`): Promise<unknown> =
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (response.status === 404) throw new MissingContent();
+      if (response.status === 429) throw new TooManyCalls();
       if (!response.ok) throw new Error(`Public read failed: status ${response.status}`);
       return (await response.json()) as unknown;
     },
@@ -104,8 +111,8 @@ const readOnce = cache(async (path: `/api/public/${string}`): Promise<unknown> =
 
 /**
  * Reads what everyone may see, through the cache. No cookie goes with it, so that one answer
- * serves everybody. A missing content leads to the site's « introuvable » page; any other failure
- * to the error page, never to a blank page.
+ * serves everybody. A missing content leads to the site's « introuvable » page, too many calls to
+ * the page that says to wait; any other failure to the error page, never to a blank page.
  */
 export async function readPublic<Data>(path: `/api/public/${string}`): Promise<Data> {
   let data: unknown;
@@ -113,6 +120,7 @@ export async function readPublic<Data>(path: `/api/public/${string}`): Promise<D
     data = await readOnce(path);
   } catch (error) {
     if (error instanceof MissingContent) redirect(MISSING_PATH);
+    if (error instanceof TooManyCalls) redirect(TOO_MANY_PATH);
     throw error;
   }
   return data as Data;

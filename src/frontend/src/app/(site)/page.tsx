@@ -37,7 +37,7 @@ function Section({ id, muted = false, children }: { id: string; muted?: boolean;
 
 const more = (href: string, label: string) => (
   <Link href={href} className="self-start py-2 font-bold">
-    {label} →
+    {label}&nbsp;→
   </Link>
 );
 
@@ -126,7 +126,7 @@ export default async function HomePage() {
             eyebrow="Les établissements"
             title="Présents de la maternelle au lycée"
           />
-          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid list-none gap-3 p-0 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
             {schools.items.map(({ id, shortName, slug, type, town }) => (
               <li key={id} className="flex [&>a]:flex-1">
                 <SchoolChip name={shortName} type={type} town={town} href={`/etablissements/${slug}`} />

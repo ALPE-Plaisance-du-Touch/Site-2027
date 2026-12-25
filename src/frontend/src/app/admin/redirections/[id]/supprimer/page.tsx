@@ -9,14 +9,14 @@ export default async function DeleteRedirectPage({ params }: PageProps<'/admin/r
   const redirect = await readRedirect((await params).id);
   return (
     <ConfirmStep
-      title={`Supprimer la redirection de « ${redirect.source} » ?`}
+      title={`Supprimer la redirection de «\u00a0${redirect.source}\u00a0»\u00a0?`}
       action={deleteRedirect.bind(null, redirect.id)}
       actionLabel="Supprimer définitivement"
       cancelHref={`${SCREEN}/${encodeURIComponent(redirect.id)}`}
     >
       <p className="m-0">
-        Cette ancienne adresse ne mènera plus nulle part : un visiteur ou un moteur de recherche qui la
-        suit arrivera sur la page « introuvable ».
+        Cette ancienne adresse ne mènera plus nulle part&nbsp;: un visiteur ou un moteur de recherche qui la
+        suit arrivera sur la page «&nbsp;introuvable&nbsp;».
       </p>
     </ConfirmStep>
   );

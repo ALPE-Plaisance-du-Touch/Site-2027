@@ -10,7 +10,7 @@ import { SCREEN, bodyOf, readPage } from '../../read';
 type Props = PageProps<'/admin/pages/[id]/apercu'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Aperçu : ${(await readPage((await params).id)).title}` };
+  return { title: `Aperçu\u00a0: ${(await readPage((await params).id)).title}` };
 }
 
 /** The page as it was last saved, rendered by the components of the public site. */
@@ -27,7 +27,7 @@ export default async function PagePreviewPage({ params }: Props) {
       </Link>
       <Callout tone="info" title="Aperçu de la dernière version enregistrée">
         <p className="m-0 flex flex-wrap items-center gap-2">
-          <PublicationBadge status={page.status} /> Adresse sur le site : {page.path}
+          <PublicationBadge status={page.status} /> Adresse sur le site&nbsp;: {page.path}
         </p>
       </Callout>
       <article className="flex flex-col gap-4 rounded-lg border border-line-subtle bg-card p-5 shadow-sm md:p-10">

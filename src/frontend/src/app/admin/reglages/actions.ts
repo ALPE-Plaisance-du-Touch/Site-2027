@@ -13,7 +13,7 @@ const MAX_URL_LENGTH = 300;
 const ORGANIZATION = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_ORGANIZATION_LENGTH = 120;
 
-const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple : contact@exemple.fr';
+const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple\u00a0: contact@exemple.fr';
 
 const NETWORKS = [
   ['facebookUrl', 'facebook.com', 'https://www.facebook.com/nom-de-la-page'],
@@ -53,16 +53,16 @@ function readForm(form: FormData): SettingsFormState & { settings: SiteSettings 
     const url = values[field];
     const pattern = new RegExp(`^https://(www\\.)?${host.replace('.', '\\.')}/\\S+$`);
     if (url && (!pattern.test(url) || url.length > MAX_URL_LENGTH)) {
-      errors[field] = `Collez l’adresse de la page, qui commence par https://. Exemple : ${example}`;
+      errors[field] = `Collez l’adresse de la page, qui commence par https://. Exemple\u00a0: ${example}`;
     }
   }
   const organization = organizationOf(values.helloAssoOrganization);
   if (organization && (!ORGANIZATION.test(organization) || organization.length > MAX_ORGANIZATION_LENGTH)) {
     errors.helloAssoOrganization =
-      'Collez l’adresse de la page de l’association sur HelloAsso, ou son nom tel qu’il y apparaît. Exemple : alpe-plaisance';
+      'Collez l’adresse de la page de l’association sur HelloAsso, ou son nom tel qu’il y apparaît. Exemple\u00a0: alpe-plaisance';
   }
   if (values.membersChannelUrl && (!/^https:\/\/\S+$/.test(values.membersChannelUrl) || values.membersChannelUrl.length > MAX_URL_LENGTH)) {
-    errors.membersChannelUrl = 'Collez le lien d’invitation, qui commence par https://. Exemple : https://chat.whatsapp.com/…';
+    errors.membersChannelUrl = 'Collez le lien d’invitation, qui commence par https://. Exemple\u00a0: https://chat.whatsapp.com/…';
   }
   for (const n of FIGURES) {
     const value = values[`figure${n}Value`];
@@ -70,8 +70,8 @@ function readForm(form: FormData): SettingsFormState & { settings: SiteSettings 
     const subLabel = values[`figure${n}SubLabel`];
     if (!value && !label && !subLabel) continue;
     const checked = {
-      [`figure${n}Value`]: checkText(value, { maxLength: 20, required: true, label: 'la valeur, comme « 650 »' }),
-      [`figure${n}Label`]: checkText(label, { maxLength: 60, required: true, label: 'le libellé, comme « familles adhérentes »' }),
+      [`figure${n}Value`]: checkText(value, { maxLength: 20, required: true, label: 'la valeur, comme «\u00a0650\u00a0»' }),
+      [`figure${n}Label`]: checkText(label, { maxLength: 60, required: true, label: 'le libellé, comme «\u00a0familles adhérentes\u00a0»' }),
       [`figure${n}SubLabel`]: checkText(subLabel, { maxLength: 80, label: 'le sous-libellé' }),
     };
     for (const [field, error] of Object.entries(checked)) {

@@ -15,7 +15,7 @@ export function NotificationAddress({ hasAddress }: { hasAddress: boolean }) {
     return (
       <div className="flex flex-col gap-5">
         <Callout tone="success" title="Nouvelle adresse créée">
-          Collez-la maintenant dans HelloAsso, rubrique « Intégrations et API », comme adresse de notification : elle ne
+          Collez-la maintenant dans HelloAsso, rubrique «&nbsp;Intégrations et API&nbsp;», comme adresse de notification&nbsp;: elle ne
           sera plus jamais affichée, et l’ancienne ne fonctionne plus.
         </Callout>
         <Input

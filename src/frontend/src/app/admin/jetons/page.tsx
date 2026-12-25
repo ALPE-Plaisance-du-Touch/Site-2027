@@ -89,8 +89,8 @@ export default async function TokensPage({ searchParams }: PageProps<'/admin/jet
         <p className="m-0">
           HelloAsso prévient le site de chaque adhésion et de chaque paiement à cette adresse, qui contient un secret.{' '}
           {address.createdAt
-            ? `L’adresse actuelle a été créée le ${formatDay(address.createdAt)}. La remplacer arrête l’ancienne aussitôt : donnez la nouvelle à HelloAsso dans la foulée.`
-            : 'Elle n’existe pas encore : créez-la, puis donnez-la à HelloAsso.'}
+            ? `L’adresse actuelle a été créée le ${formatDay(address.createdAt)}. La remplacer arrête l’ancienne aussitôt\u00a0: donnez la nouvelle à HelloAsso dans la foulée.`
+            : 'Elle n’existe pas encore\u00a0: créez-la, puis donnez-la à HelloAsso.'}
         </p>
         <NotificationAddress hasAddress={address.createdAt !== null} />
       </Panel>

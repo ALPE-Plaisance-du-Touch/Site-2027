@@ -38,7 +38,10 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
   );
 }
 
-/** Label above, then the hint, the control and its error. */
+/**
+ * Label above, then the control, its error and its hint, as in the design system. Side by side in a
+ * grid, fields share its rows: a label on two lines or a lone hint never shifts a control.
+ */
 export function Field({
   id,
   label,
@@ -48,14 +51,16 @@ export function Field({
   children,
 }: FieldText & { id: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-bold text-strong">
+    <div className="row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-2">
+      <label htmlFor={id} className="self-end text-sm font-bold text-strong">
         {label}
         {optional ? <span className="font-regular text-muted"> (facultatif)</span> : null}
       </label>
-      {hint ? <FieldHint id={id}>{hint}</FieldHint> : null}
-      {children}
-      {error ? <FieldError id={id}>{error}</FieldError> : null}
+      <div className="flex min-w-0 flex-col gap-2">
+        {children}
+        {error ? <FieldError id={id}>{error}</FieldError> : null}
+        {hint ? <FieldHint id={id}>{hint}</FieldHint> : null}
+      </div>
     </div>
   );
 }

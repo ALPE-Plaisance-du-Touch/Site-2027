@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHero } from '@/components/site/PageHero';
-import { CONTACT_LINK, LEGAL_LINKS, MAIN_MENU, MEMBERSHIP_LINK, type MenuLink } from '@/components/site/menu';
+import { CONTACT_LINK, LEGAL_LINKS, MAIN_MENU, MEMBERSHIP_LINK, menuFor, type MenuLink } from '@/components/site/menu';
 import { readPublic } from '@/lib/public-api';
 import type { ActionSummary, PublicList, SchoolSummary } from '@/lib/public-types';
 import { publicMetadata } from '@/lib/seo';
@@ -67,7 +67,7 @@ export default async function SiteMapPage() {
   };
   const site: Branch[] = [
     { label: 'Accueil', href: '/', children: [] },
-    ...MAIN_MENU.map(({ label, href, children }) => ({
+    ...menuFor(new Set(tree.items.map(({ path }) => path))).map(({ label, href, children }) => ({
       label,
       href,
       children: [...(children ?? []).map(leaf), ...(below[href] ?? [])],
@@ -83,7 +83,7 @@ export default async function SiteMapPage() {
   return (
     <>
       <PageHero title="Plan du site" trail={[]} lead={LEAD} />
-      <div className="mx-auto flex w-full max-w-narrow flex-col gap-8 px-gutter py-12">
+      <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-gutter py-12 [&>*]:max-w-narrow">
         <section aria-labelledby="plan-site" className="flex flex-col gap-3">
           <h2 id="plan-site">Le site</h2>
           <Links links={site} />

@@ -52,7 +52,7 @@ function datesOf(values: EventFormState['values'], errors: EventFormState['error
     }
     return { startsAt: startDate, endsAt: endDate || null };
   }
-  if (!TIME.test(startTime)) errors.startTime = 'Indiquez l’heure de début, ou cochez « Journée entière ».';
+  if (!TIME.test(startTime)) errors.startTime = 'Indiquez l’heure de début, ou cochez «\u00a0Journée entière\u00a0».';
   if (endDate && !TIME.test(endTime)) errors.endTime = 'Indiquez l’heure de fin, ou laissez la fin vide.';
   const startsAt = parisInstant(`${startDate}T${startTime}`);
   const endsAt = endDate ? parisInstant(`${endDate}T${endTime}`) : null;
@@ -93,10 +93,10 @@ function readForm(form: FormData): Pick<EventFormState, 'values' | 'errors'> {
     'slug',
     SLUG.test(values.slug) && values.slug.length <= MAX_SLUG_LENGTH
       ? undefined
-      : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple : bourse-de-printemps',
+      : 'Utilisez des lettres sans accent, des chiffres et des tirets. Exemple\u00a0: bourse-de-printemps',
   );
   if (values.externalUrl && (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(values.externalUrl) || values.externalUrl.length > 500)) {
-    errors.externalUrl = 'Saisissez l’adresse complète, qui commence par https://. Exemple : https://www.helloasso.com/…';
+    errors.externalUrl = 'Saisissez l’adresse complète, qui commence par https://. Exemple\u00a0: https://www.helloasso.com/…';
   }
   if (values.newPlaceName || values.newPlaceAddress) {
     check('newPlaceName', checkText(values.newPlaceName, { maxLength: 120, required: true, label: 'le nom du lieu' }));
@@ -183,7 +183,7 @@ async function savePlace(method: 'POST' | 'PATCH', api: `/api/${string}`, done: 
     postalAddress: String(form.get('postalAddress') ?? '').trim(),
   };
   const errors: PlaceFormState['errors'] = {};
-  const name = checkText(values.name, { maxLength: 120, required: true, label: 'le nom. Exemple : Espace Monestié' });
+  const name = checkText(values.name, { maxLength: 120, required: true, label: 'le nom. Exemple\u00a0: Espace Monestié' });
   const address = checkText(values.postalAddress, { maxLength: 300, required: true, label: 'l’adresse' });
   if (name) errors.name = name;
   if (address) errors.postalAddress = address;
