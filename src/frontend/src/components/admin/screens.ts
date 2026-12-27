@@ -9,6 +9,8 @@ interface Screen {
 
 export interface NavGroup {
   label: string;
+  /** Decorative: makes the group stand out in the menu. Hidden from screen readers. */
+  emoji: string;
   screens: Screen[];
 }
 
@@ -16,9 +18,10 @@ export interface NavGroup {
  * Every screen of the administration, with what opens it: its group's access, unless it has its
  * own. Pages check it again.
  */
-const GROUPS: { label: string; access: Access; screens: (Screen & { access?: readonly Access[] })[] }[] = [
+const GROUPS: { label: string; emoji: string; access: Access; screens: (Screen & { access?: readonly Access[] })[] }[] = [
   {
     label: 'Contenu',
+    emoji: '📝',
     access: 'EDITOR',
     screens: [
       {
@@ -61,6 +64,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
   },
   {
     label: 'Gestion',
+    emoji: '🗂️',
     access: 'BUREAU',
     screens: [
       {
@@ -129,6 +133,7 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
   },
   {
     label: 'Technique',
+    emoji: '🛠️',
     access: 'ADMIN',
     screens: [
       {
@@ -162,8 +167,9 @@ const GROUPS: { label: string; access: Access; screens: (Screen & { access?: rea
 
 /** The groups this account may open; none for someone who has no place in the administration. */
 export function screensFor(account: SignedInAccount): NavGroup[] {
-  return GROUPS.map(({ label, access, screens }) => ({
+  return GROUPS.map(({ label, emoji, access, screens }) => ({
     label,
+    emoji,
     screens: screens
       .filter((screen) => canOpen(account, screen.access ?? access))
       .map(({ href, label: name, description }) => ({ href, label: name, description })),

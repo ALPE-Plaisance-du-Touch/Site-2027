@@ -34,10 +34,11 @@ function Menu({ groups, footer, pathname }: AdminNavProps & { pathname: string }
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
-          <h2 className="px-3 pb-1 text-2xs tracking-caps text-on-brand uppercase">
+          <h2 className="flex items-center gap-2 px-3 pb-1 text-lg text-on-brand">
+            <span aria-hidden="true">{group.emoji}</span>
             {group.label}
           </h2>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 pl-6">
             {group.screens.map(({ href, label }) => {
               const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
               return (

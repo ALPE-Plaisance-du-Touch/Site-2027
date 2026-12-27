@@ -1,13 +1,12 @@
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DataTable, type Column } from '@/components/admin/DataTable';
+import { OrderButtons } from '@/components/admin/OrderButtons';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
-import { IconButton } from '@/components/ui/IconButton';
 import { Select } from '@/components/ui/Select';
 import type { GoverningBody, Mandate, SchoolYear } from '@/lib/api-types';
 import { formatDay } from '@/lib/dates';
@@ -54,38 +53,9 @@ function Person({ mandate }: { mandate: Mandate }) {
   );
 }
 
-interface OrderProps {
-  mandate: Mandate;
-  isFirst: boolean;
-  isLast: boolean;
-}
-
-function Order({ mandate, isFirst, isLast }: OrderProps) {
-  const target = { id: mandate.id, schoolYearId: mandate.schoolYear.id };
-  const place = <span aria-hidden="true" className="w-control-lg shrink-0" />;
-  return (
-    <div className="flex gap-2">
-      {isFirst ? (
-        place
-      ) : (
-        <form action={moveMandate.bind(null, target, 'up')}>
-          <IconButton type="submit" icon={faChevronUp} label={`Monter ${rowName(mandate)}`} />
-        </form>
-      )}
-      {isLast ? (
-        place
-      ) : (
-        <form action={moveMandate.bind(null, target, 'down')}>
-          <IconButton type="submit" icon={faChevronDown} label={`Descendre ${rowName(mandate)}`} />
-        </form>
-      )}
-    </div>
-  );
-}
-
 function Actions({ mandate, links }: { mandate: Mandate; links: [string, string][] }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex gap-2">
       {links.map(([step, label]) => (
         <Link
           key={step}
@@ -104,18 +74,24 @@ function teamColumns(mandates: Mandate[]): Column<Mandate>[] {
   return [
     {
       header: 'Ordre',
-      cell: (mandate) => (
-        <Order
-          mandate={mandate}
-          isFirst={mandate === mandates[0]}
-          isLast={mandate === mandates.at(-1)}
-        />
-      ),
+      width: 'w-6/40',
+      cell: (mandate) => {
+        const target = { id: mandate.id, schoolYearId: mandate.schoolYear.id };
+        return (
+          <OrderButtons
+            name={rowName(mandate)}
+            up={mandate === mandates[0] ? undefined : moveMandate.bind(null, target, 'up')}
+            down={mandate === mandates.at(-1) ? undefined : moveMandate.bind(null, target, 'down')}
+          />
+        );
+      },
     },
-    { header: 'Personne', cell: (mandate) => <Person mandate={mandate} /> },
-    { header: 'Fonction', cell: functionOf },
+    { header: 'Personne', width: 'w-8/40', cell: (mandate) => <Person mandate={mandate} /> },
+    { header: 'Fonction', width: 'w-7/40', cell: functionOf },
     {
       header: 'Affichage sur le site',
+      width: 'w-8/40',
+      isCompact: true,
       cell: ({ displayConsentAt }) =>
         displayConsentAt ? (
           <Badge tone="success">Accord donné</Badge>
@@ -125,6 +101,8 @@ function teamColumns(mandates: Mandate[]): Column<Mandate>[] {
     },
     {
       header: 'Actions',
+      width: 'w-11/40',
+      isCompact: true,
       cell: (mandate) => (
         <Actions
           mandate={mandate}
