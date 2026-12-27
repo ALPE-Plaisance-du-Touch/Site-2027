@@ -65,8 +65,10 @@ test.describe('the menu', () => {
     // Opening one folds the other.
     await menu.getByText('Contenu', { exact: true }).click();
     await expect(mandates).toHaveCount(0);
-    // A title is a button, not a text: the browser puts no text cursor in it.
-    expect(await page.evaluate(() => Boolean(getSelection()?.anchorNode?.parentElement?.closest('summary')))).toBe(false);
+    // Nothing in the menu is a text to edit: the browser puts no text cursor in it.
+    const cursorInMenu = () =>
+      page.evaluate(() => Boolean(getSelection()?.anchorNode?.parentElement?.closest('header')));
+    expect(await cursorInMenu()).toBe(false);
     await pages.click();
     await expect(title(page)).toHaveText('Pages');
     await unfoldMenu(page);
@@ -82,6 +84,11 @@ test.describe('the menu', () => {
     await unfoldMenu(page);
     await expect(pages).toBeVisible();
     await expect(accounts).toHaveCount(0);
+
+    // Just above a link, the browser would put it in the text of the link.
+    const home = await menu.getByRole('link', { name: 'Administration', exact: true }).boundingBox();
+    await page.mouse.click((home?.x ?? 0) + 90, (home?.y ?? 0) - 8);
+    expect(await cursorInMenu()).toBe(false);
   });
 });
 
