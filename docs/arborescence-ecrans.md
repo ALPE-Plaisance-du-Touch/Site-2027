@@ -119,7 +119,7 @@ L'**éditeur de contenu** est commun aux actualités, pages, actions et événem
 | --- | --- |
 | Adhésions de l'année | Suivi : validées, en attente, règlements à recevoir, doubles adhésions, établissements « Autre » à traiter. Marquer un chèque ou des espèces comme reçus. Saisie manuelle d'une adhésion |
 | Familles | Recherche ; fiche d'une famille : parents, enfants, historique des adhésions, qualité d'adhérent, notes |
-| Modifications proposées | File des différences relevées à l'adhésion quand le payeur n'a pas été reconnu par son e-mail : accepter ou refuser. Les autres différences s'appliquent directement |
+| Modifications proposées | File des différences relevées à l'adhésion quand le payeur n'a pas été reconnu par son e-mail : accepter ou refuser. Les autres différences s'appliquent directement. Un texte explique pourquoi une validation est demandée : ouvert à la première visite, il se replie ensuite derrière une bulle d'info ; le navigateur s'en souvient, sans cookie (décidé le 27 décembre 2026) |
 | Doublons | Groupes détectés, sens de fusion proposé, puis la fiche finale : la personne, sa famille et ce qui s'y rattache, tels que la fusion les laissera. Chaque champ s'y corrige avant de confirmer, et les valeurs qui diffèrent y sont proposées (décidé le 27 décembre 2026). Sans correction, la fiche conservée l'emporte ; une fusion ne s'annule pas et s'inscrit au journal d'audit |
 | Relances | Familles à renouveler ou non réadhérentes ; candidats d'une liste sans cotisation |
 | Équipe et mandats | Mandats de l'année par instance, accord d'affichage, ordre, photo, reconduction d'une année sur l'autre. Sans accord d'affichage, la personne garde ses droits mais n'apparaît pas sur le site |
