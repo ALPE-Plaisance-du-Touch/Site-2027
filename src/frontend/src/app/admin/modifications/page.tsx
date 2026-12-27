@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { HelpNote } from '@/components/admin/HelpNote';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Pagination } from '@/components/admin/Pagination';
 import { Tabs } from '@/components/admin/Tabs';
@@ -90,8 +91,27 @@ export default async function ProposedChangesPage({ searchParams }: PageProps<'/
     <>
       <PageHeader
         title="Modifications proposées"
-        summary="Quand une adhésion arrive d’un payeur que le site n’a pas reconnu par son adresse, elle ne change rien de ce qui est rempli&nbsp;: chaque différence attend ici. Acceptée, elle remplace la valeur actuelle."
+        summary="Des différences entre une adhésion HelloAsso et la fiche de la famille, à accepter ou à refuser."
       />
+      <HelpNote name="modifications" title="Pourquoi une validation&nbsp;?">
+        <p className="m-0">
+          À chaque adhésion HelloAsso, le site compare les informations saisies avec la fiche de la famille. Le plus souvent, il la met
+          à jour tout seul. Il vous demande votre avis dans deux cas&nbsp;:
+        </p>
+        <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
+          <li>
+            <strong>L’adresse e-mail du payeur n’est pas celle d’un parent de la fiche.</strong> Le site a retrouvé la famille par un nom ou
+            un téléphone&nbsp;: c’est peut-être un parent qui a changé d’adresse, un grand-parent qui a payé, ou un homonyme.
+          </li>
+          <li>
+            <strong>Le nom ou le prénom d’une personne liée à un compte change.</strong> Son compte peut ouvrir des droits&nbsp;: son
+            identité se vérifie toujours.
+          </li>
+        </ul>
+        <p className="m-0">
+          Accepter remplace la valeur actuelle, refuser la garde. En cas de doute, demandez à la famille avant de décider.
+        </p>
+      </HelpNote>
       <Tabs
         label="Modifications à afficher"
         current={view}

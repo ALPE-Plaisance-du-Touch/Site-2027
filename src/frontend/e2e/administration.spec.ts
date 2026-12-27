@@ -101,6 +101,35 @@ test.describe('an editor', () => {
   });
 });
 
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`the note on proposed changes ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, () => {
+    test.use({ storageState: SESSIONS.bureau, javaScriptEnabled });
+
+    test('is open at first, then folded once read', async ({ page }) => {
+      await page.goto('/admin/modifications');
+      const note = page.getByRole('region', { name: 'Pourquoi une validation ?' });
+      const text = note.getByText('le site compare les informations saisies');
+      await expect(text).toBeVisible();
+      if (!javaScriptEnabled) {
+        await expect(note.getByRole('button')).toHaveCount(0);
+        return;
+      }
+      const bubble = note.getByRole('button', { name: 'Pourquoi une validation ?' });
+      await note.getByRole('button', { name: 'J’ai compris' }).click();
+      await expect(text).toBeHidden();
+      await expect(bubble).toBeFocused();
+
+      await page.reload();
+      await expect(bubble).toHaveAttribute('aria-expanded', 'false');
+      await expect(text).toBeHidden();
+      await bubble.click();
+      await expect(text).toBeVisible();
+      await bubble.click();
+      await expect(text).toBeHidden();
+    });
+  });
+}
+
 test.describe('the dashboard of an administrator', () => {
   test.use({ storageState: SESSIONS.admin });
 
