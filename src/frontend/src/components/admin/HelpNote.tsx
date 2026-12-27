@@ -63,7 +63,7 @@ export function HelpNote({ name, title, children }: { /** One per note, kept by 
         </p>
       )}
       <div id={id} hidden={!isOpen} className="w-full rounded-lg bg-info-soft p-5">
-        <div className="flex max-w-narrow flex-col items-start gap-3">
+        <div className="flex flex-col items-start gap-3">
           {children}
           {isReady ? (
             <Button

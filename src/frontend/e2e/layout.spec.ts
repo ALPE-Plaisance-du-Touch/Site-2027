@@ -113,6 +113,25 @@ test.describe('tables of the administration', () => {
   });
 });
 
+test.describe('the explanation of the proposed changes', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('uses the width of its box', async ({ page }) => {
+    for (const width of [320, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/modifications');
+      const text = page.getByText('À chaque adhésion HelloAsso');
+      await expect(text).toBeVisible();
+      const unused = await text.evaluate((paragraph) => {
+        const box = paragraph.closest('[id]')!;
+        const { paddingLeft, paddingRight } = getComputedStyle(box);
+        return box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - paragraph.parentElement!.getBoundingClientRect().width;
+      });
+      expect(Math.abs(unused), `${width} px`).toBeLessThan(1);
+    }
+  });
+});
+
 test.describe('contact messages', () => {
   test.use({ storageState: SESSIONS.admin });
 
