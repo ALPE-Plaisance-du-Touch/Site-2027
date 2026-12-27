@@ -34,6 +34,22 @@ test.describe('a reader', () => {
 test.describe('the menu', () => {
   test.use({ storageState: SESSIONS.admin });
 
+  test('files the management under memberships, delegates and the association', async ({ page }) => {
+    const menu = page.getByRole('navigation', { name: 'Administration' }).filter({ visible: true });
+    const sections = {
+      Adhésions: ['Adhésions de l’année', 'Familles', 'Modifications proposées', 'Doublons', 'Relances', 'HelloAsso'],
+      Délégués: ['Élections'],
+      Association: ['Équipe et mandats', 'Années scolaires', 'Présences', 'Archive annuelle'],
+    };
+    await page.goto('/admin');
+    await unfoldMenu(page);
+    await expect(menu.getByRole('heading')).toHaveText([/Contenu/, /Adhésions/, /Délégués/, /Association/, /Technique/]);
+    for (const [name, screens] of Object.entries(sections)) {
+      await menu.getByText(name, { exact: true }).click();
+      await expect(menu.getByRole('listitem')).toHaveText(screens);
+    }
+  });
+
   test('unfolds the section of the current page only', async ({ page }) => {
     const menu = page.getByRole('navigation', { name: 'Administration' }).filter({ visible: true });
     const pages = menu.getByRole('link', { name: 'Pages', exact: true });

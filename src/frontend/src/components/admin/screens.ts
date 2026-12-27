@@ -18,7 +18,12 @@ export interface NavGroup {
  * Every screen of the administration, with what opens it: its group's access, unless it has its
  * own. Pages check it again.
  */
-const GROUPS: { label: string; emoji: string; access: Access; screens: (Screen & { access?: readonly Access[] })[] }[] = [
+const GROUPS: {
+  label: string;
+  emoji: string;
+  access: Access | readonly Access[];
+  screens: (Screen & { access?: readonly Access[] })[];
+}[] = [
   {
     label: 'Contenu',
     emoji: '📝',
@@ -63,33 +68,68 @@ const GROUPS: { label: string; emoji: string; access: Access; screens: (Screen &
     ],
   },
   {
-    label: 'Gestion',
-    emoji: '🗂️',
-    access: 'BUREAU',
+    label: 'Adhésions',
+    emoji: '👪',
+    access: ['BUREAU', 'TREASURY'],
     screens: [
       {
         href: '/admin/adhesions',
         label: 'Adhésions de l’année',
         description: 'Suivre les adhésions, recevoir les chèques et traiter les doubles.',
-        access: ['BUREAU', 'TREASURY'],
       },
       {
         href: '/admin/familles',
         label: 'Familles',
         description: 'Retrouver une famille, ses parents, ses enfants et ses adhésions.',
-        access: ['BUREAU', 'TREASURY'],
       },
       {
         href: '/admin/modifications',
         label: 'Modifications proposées',
         description: 'Accepter ou refuser ce qu’une adhésion change sur la fiche d’un parent.',
-        access: ['BUREAU', 'TREASURY'],
       },
+      {
+        href: '/admin/doublons',
+        label: 'Doublons',
+        description: 'Fusionner les fiches qui désignent la même personne, ou les écarter.',
+      },
+      {
+        href: '/admin/relances',
+        label: 'Relances',
+        description: 'Les familles de l’an dernier qui n’ont pas encore réadhéré.',
+      },
+      {
+        href: '/admin/helloasso',
+        label: 'HelloAsso',
+        description: 'Les notifications reçues de HelloAsso et leur résultat\u00a0; rejouer une erreur.',
+      },
+    ],
+  },
+  {
+    label: 'Délégués',
+    emoji: '🗳️',
+    access: ['BUREAU', 'HEAD_OF_LIST'],
+    screens: [
       {
         href: '/admin/elections',
         label: 'Élections',
         description: 'Les listes ALPE de chaque établissement\u00a0: résultats, candidats, ce que montre le site.',
-        access: ['BUREAU', 'HEAD_OF_LIST'],
+      },
+    ],
+  },
+  {
+    label: 'Association',
+    emoji: '🤝',
+    access: 'BUREAU',
+    screens: [
+      {
+        href: '/admin/mandats',
+        label: 'Équipe et mandats',
+        description: 'Saisir le bureau et le conseil d’administration de chaque année.',
+      },
+      {
+        href: '/admin/annees',
+        label: 'Années scolaires',
+        description: 'Fixer la cotisation et la campagne HelloAsso de chaque année.',
       },
       {
         href: '/admin/presences',
@@ -100,34 +140,6 @@ const GROUPS: { label: string; emoji: string; access: Access; screens: (Screen &
         href: '/admin/archives',
         label: 'Archive annuelle',
         description: 'Les chiffres de chaque année, sans personne\u00a0: consulter, générer, saisir une année passée.',
-      },
-      {
-        href: '/admin/doublons',
-        label: 'Doublons',
-        description: 'Fusionner les fiches qui désignent la même personne, ou les écarter.',
-        access: ['BUREAU', 'TREASURY'],
-      },
-      {
-        href: '/admin/helloasso',
-        label: 'HelloAsso',
-        description: 'Les notifications reçues de HelloAsso et leur résultat\u00a0; rejouer une erreur.',
-        access: ['BUREAU', 'TREASURY'],
-      },
-      {
-        href: '/admin/relances',
-        label: 'Relances',
-        description: 'Les familles de l’an dernier qui n’ont pas encore réadhéré.',
-        access: ['BUREAU', 'TREASURY'],
-      },
-      {
-        href: '/admin/annees',
-        label: 'Années scolaires',
-        description: 'Fixer la cotisation et la campagne HelloAsso de chaque année.',
-      },
-      {
-        href: '/admin/mandats',
-        label: 'Équipe et mandats',
-        description: 'Saisir le bureau et le conseil d’administration de chaque année.',
       },
     ],
   },
