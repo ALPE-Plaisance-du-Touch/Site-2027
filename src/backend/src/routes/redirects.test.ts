@@ -57,6 +57,10 @@ describe('redirects', () => {
     expect(await errorOf({ source: '/admin/comptes', target: '/association' })).toEqual([400, 'reserved_source']);
     expect(await errorOf({ source: '/api/news', target: '/association' })).toEqual([400, 'reserved_source']);
     expect(await errorOf({ source: '/_next/x', target: '/association' })).toEqual([400, 'reserved_source']);
+    for (const source of ['/connexion', '/Mon-Compte/', '/ma-famille']) {
+      expect(await errorOf({ source, target: '/association' }), source).toEqual([400, 'reserved_source']);
+    }
+    expect((await create({ source: '/mon-compte/modifier-mon-foyer/', target: '/connexion' })).statusCode).toBe(201);
     expect(await errorOf({ source: '/ancien', target: 'http://example.org' })).toEqual([400, 'insecure_target']);
     expect(await errorOf({ source: '/ancien', target: '/Ancien/' })).toEqual([400, 'target_is_source']);
 

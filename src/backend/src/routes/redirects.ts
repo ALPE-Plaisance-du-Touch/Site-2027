@@ -117,7 +117,7 @@ export async function redirectRoutes(app: FastifyInstance): Promise<void> {
       schema: {
         summary: 'Create a redirect',
         description:
-          'Refused: the home page, /api, /_next and /admin as sources (reserved_source); a destination ' +
+          'Refused: the home page, /api, /_next, /admin and the sign-in and personal pages as sources (reserved_source); a destination ' +
           'that is itself redirected (target_is_source), a source another redirect leads to ' +
           '(source_is_target), an http:// destination (insecure_target); a source already redirected ' +
           '(409 source_taken).',

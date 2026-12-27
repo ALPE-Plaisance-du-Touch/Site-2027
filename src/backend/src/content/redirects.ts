@@ -16,6 +16,8 @@ export const MAX_BATCH = 500;
 // Addresses the frontend never redirects: the home page, the API relay, its own files and the
 // administration, which must stay reachable whatever the list holds.
 const RESERVED = ['/api', '/_next', '/admin'];
+// Nor the pages people sign in through and find themselves on. What was below them may be redirected.
+const PERSONAL_PAGES = new Set(['/connexion', '/mon-compte', '/ma-famille']);
 
 export interface RedirectInput {
   source: string;
@@ -55,7 +57,7 @@ export function normalisePath(address: string): string | null {
 }
 
 const isReserved = (path: string) =>
-  path === '/' || RESERVED.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+  path === '/' || PERSONAL_PAGES.has(path) || RESERVED.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 
 /** The source as stored, or a refusal naming why. */
 export function sourceOf(address: string): string {
@@ -64,7 +66,7 @@ export function sourceOf(address: string): string {
     throw refused('invalid_source', 'The former address must be a path, like /lassociation/');
   }
   if (isReserved(path)) {
-    throw refused('reserved_source', 'The home page, /api, /_next and /admin cannot be redirected');
+    throw refused('reserved_source', 'The home page, /api, /_next, /admin, /connexion, /mon-compte and /ma-famille cannot be redirected');
   }
   return path;
 }

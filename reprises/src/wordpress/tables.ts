@@ -203,8 +203,8 @@ export const PAGES: readonly PageRow[] = [
     target: '/adhesion',
   },
   {
+    // « /mon-compte/ » itself is a page of the new site.
     paths: [
-      '/mon-compte/',
       '/mon-compte/modifier-mon-foyer/',
       '/mon-compte/ajouter-un-parent-a-un-foyer/',
       '/mon-compte/ajouter-un-enfant-a-un-foyer/',
