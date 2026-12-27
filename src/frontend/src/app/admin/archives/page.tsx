@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { Fields } from '@/components/admin/Fields';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -54,7 +55,9 @@ export default async function ArchivesPage({ searchParams }: PageProps<'/admin/a
       <Panel title="Saisir une année passée">
         <form action={PATH} method="get" className="flex flex-col gap-5">
           <p className="m-0">Pour une année d’avant le site, à partir des chiffres que l’association a gardés.</p>
-          <Input label="Première année" name="annee" inputMode="numeric" hint="2019 pour 2019-2020." maxLength={4} autoComplete="off" />
+          <Fields>
+            <Input label="Première année" name="annee" inputMode="numeric" hint="2019 pour 2019-2020." maxLength={4} autoComplete="off" />
+          </Fields>
           <Button type="submit" variant="outline" size="lg" className="self-start">
             Ouvrir cette année
           </Button>

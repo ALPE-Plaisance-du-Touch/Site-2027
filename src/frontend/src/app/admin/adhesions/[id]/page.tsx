@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { PanelColumns } from '@/components/admin/PanelColumns';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -61,44 +62,50 @@ export default async function MembershipPage({ params }: Props) {
         </Callout>
       ) : null}
 
-      <Panel title="Détail">
-        <p className="m-0">
-          <Badge tone={STATUS_TONES[status]}>{labelOf(MEMBERSHIP_STATUSES, status)}</Badge>
-        </p>
-        <dl className="m-0 flex flex-col gap-3">
-          {rows.map(([term, value]) => (
-            <div key={term} className="flex flex-col">
-              <dt className="font-bold text-strong">{term}</dt>
-              <dd className="m-0 wrap-anywhere">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <Link href={`/admin/familles/${encodeURIComponent(family.id)}`} className="self-start py-2 font-bold">
-          Fiche de la famille {family.name}&nbsp;→
-        </Link>
-      </Panel>
+      <PanelColumns
+        aside={
+          <>
+            {isToReceive(membership) ? (
+              <Panel title="Règlement à recevoir">
+                <p className="m-0">
+                  Quand le {paymentMeans === 'CHEQUE' ? 'chèque' : 'règlement en espèces'} est entre vos mains, marquez-le comme
+                  reçu&nbsp;: l’adhésion devient validée, et le journal garde qui l’a fait.
+                </p>
+                <form action={markReceived.bind(null, id, recordOf(id))}>
+                  <Button type="submit" size="lg">
+                    Marquer le règlement reçu
+                  </Button>
+                </form>
+              </Panel>
+            ) : null}
 
-      {isToReceive(membership) ? (
-        <Panel title="Règlement à recevoir">
+            <Panel title="Statut et commentaire">
+              <MembershipForm
+                key={`${status}\u0000${membership.comment ?? ''}`}
+                action={updateMembership.bind(null, id)}
+                initial={{ status, comment: membership.comment ?? '' }}
+              />
+            </Panel>
+          </>
+        }
+      >
+        <Panel title="Détail">
           <p className="m-0">
-            Quand le {paymentMeans === 'CHEQUE' ? 'chèque' : 'règlement en espèces'} est entre vos mains, marquez-le comme
-            reçu&nbsp;: l’adhésion devient validée, et le journal garde qui l’a fait.
+            <Badge tone={STATUS_TONES[status]}>{labelOf(MEMBERSHIP_STATUSES, status)}</Badge>
           </p>
-          <form action={markReceived.bind(null, id, recordOf(id))}>
-            <Button type="submit" size="lg">
-              Marquer le règlement reçu
-            </Button>
-          </form>
+          <dl className="m-0 grid gap-3 @fields-2:grid-cols-2">
+            {rows.map(([term, value]) => (
+              <div key={term} className="flex flex-col">
+                <dt className="font-bold text-strong">{term}</dt>
+                <dd className="m-0 wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link href={`/admin/familles/${encodeURIComponent(family.id)}`} className="self-start py-2 font-bold">
+            Fiche de la famille {family.name}&nbsp;→
+          </Link>
         </Panel>
-      ) : null}
-
-      <Panel title="Statut et commentaire">
-        <MembershipForm
-          key={`${status}\u0000${membership.comment ?? ''}`}
-          action={updateMembership.bind(null, id)}
-          initial={{ status, comment: membership.comment ?? '' }}
-        />
-      </Panel>
+      </PanelColumns>
     </>
   );
 }

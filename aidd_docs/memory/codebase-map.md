@@ -16,7 +16,7 @@
 - `src/frontend/src/proxy.ts`: runs before every page: answers the former addresses (`lib/redirects.ts`, the list kept in memory), removes a final slash, sets the security policy; it is not the API relay.
 - `src/frontend/src/styles/`: the copied design tokens, the foundations the site adds to them, and the Tailwind theme that maps both.
 - `src/frontend/src/lib/access.ts`: what opens a screen, mirroring the API; `components/admin/screens.ts` lists the screens with it.
-- `src/frontend/src/components/admin/`: menu, table, pagination, filters and confirmation step shared by every screen of the administration.
+- `src/frontend/src/components/admin/`: menu, table, pagination, filters and confirmation step shared by every screen of the administration; `Fields` and `PanelColumns` spread the fields of a form and the panels of a record over a wide screen.
 - `src/frontend/src/components/admin/editor/`: the Tiptap editor, whose schema is the closed list of blocks, its toolbar, node views, media picker and autosave; `ContentForm` lays out every content screen.
 - `src/frontend/src/components/content/`: the renderer of rich content, server components only, shared by the previews and the public pages of lot 4.
 - `src/frontend/src/lib/content-actions.ts`: save, publish, move and delete, shared by the Server Actions of every content screen.

@@ -52,7 +52,7 @@ export default async function EditPagePage({ params, searchParams }: Props) {
           />
         }
       />
-      <section aria-labelledby="delete-title" className="flex max-w-narrow flex-col gap-3">
+      <section aria-labelledby="delete-title" className="flex flex-col gap-3">
         <h2 id="delete-title" className="text-xl">
           Supprimer
         </h2>

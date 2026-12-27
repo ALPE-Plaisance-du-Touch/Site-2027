@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -90,38 +91,40 @@ export function MergeForm({
             Seul un admin technique peut corriger son nom ou son adresse e-mail.
           </Callout>
         ) : null}
-        <div className={FIELD}>
-          <Input label="Prénom" {...identity('firstName')} maxLength={MAX_NAME_LENGTH} />
-          {identityChoices('firstName')}
-        </div>
-        <div className={FIELD}>
-          <Input label="Nom de famille" {...identity('lastName')} maxLength={MAX_NAME_LENGTH} />
-          {identityChoices('lastName')}
-        </div>
-        <div className={FIELD}>
-          <Input label="Adresse e-mail" type="email" {...identity('email')} maxLength={MAX_EMAIL_LENGTH} optional />
-          {identityChoices('email')}
-        </div>
-        <div className={FIELD}>
-          <Input label="Téléphone" type="tel" {...text('phone')} maxLength={MAX_PHONE_LENGTH} optional />
-          <Choices field="phone" values={choices.phone} />
-        </div>
-        <div className={FIELD}>
-          <Input label="Métier" {...text('occupation')} maxLength={MAX_TEXT_LENGTH} optional />
-          <Choices field="occupation" values={choices.occupation} />
-        </div>
-        <div className={FIELD}>
-          <Select
-            label="Forum des métiers"
-            name="careersForum"
-            placeholder="Pas de suivi"
-            options={CAREERS_FORUM}
-            defaultValue={values.careersForum}
-            error={errors.careersForum}
-            optional
-          />
-          <Choices field="careersForum" values={choices.careersForum} labels={CAREERS_FORUM} />
-        </div>
+        <Fields>
+          <div className={FIELD}>
+            <Input label="Prénom" {...identity('firstName')} maxLength={MAX_NAME_LENGTH} />
+            {identityChoices('firstName')}
+          </div>
+          <div className={FIELD}>
+            <Input label="Nom de famille" {...identity('lastName')} maxLength={MAX_NAME_LENGTH} />
+            {identityChoices('lastName')}
+          </div>
+          <div className={FIELD}>
+            <Input label="Adresse e-mail" type="email" {...identity('email')} maxLength={MAX_EMAIL_LENGTH} optional />
+            {identityChoices('email')}
+          </div>
+          <div className={FIELD}>
+            <Input label="Téléphone" type="tel" {...text('phone')} maxLength={MAX_PHONE_LENGTH} optional />
+            <Choices field="phone" values={choices.phone} />
+          </div>
+          <div className={FIELD}>
+            <Input label="Métier" {...text('occupation')} maxLength={MAX_TEXT_LENGTH} optional />
+            <Choices field="occupation" values={choices.occupation} />
+          </div>
+          <div className={FIELD}>
+            <Select
+              label="Forum des métiers"
+              name="careersForum"
+              placeholder="Pas de suivi"
+              options={CAREERS_FORUM}
+              defaultValue={values.careersForum}
+              error={errors.careersForum}
+              optional
+            />
+            <Choices field="careersForum" values={choices.careersForum} labels={CAREERS_FORUM} />
+          </div>
+        </Fields>
       </fieldset>
       {hasFamily ? (
         <fieldset className={GROUP}>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { PanelColumns } from '@/components/admin/PanelColumns';
 import { buttonClasses } from '@/components/ui/Button';
 import { updatePlace } from '../../actions';
 import { PLACES, readPlace } from '../../read';
@@ -21,20 +22,27 @@ export default async function PlacePage({ params }: Props) {
   return (
     <>
       <PageHeader title={place.name} back={{ href: PLACES, label: 'Lieux' }} summary={`${place.events} ${place.events > 1 ? 'événements' : 'événement'}, passés compris.`} />
-      <Panel>
-        <PlaceForm key={`${place.name}${place.postalAddress}`} action={updatePlace.bind(null, place.id)} initial={place} submitLabel="Enregistrer" />
-      </Panel>
-      <Panel title="Supprimer">
-        {place.events > 0 ? (
-          <p className="m-0">
-            Un lieu où se tient un événement, même passé, ne se supprime pas&nbsp;: changez d’abord le lieu de ces événements.
-          </p>
-        ) : (
-          <Link href={`${PLACES}/${key}/supprimer`} className={`${buttonClasses({ variant: 'outline', size: 'lg' })} self-start`}>
-            Supprimer le lieu
-          </Link>
-        )}
-      </Panel>
+      <PanelColumns
+        aside={
+          <>
+            <Panel title="Supprimer">
+              {place.events > 0 ? (
+                <p className="m-0">
+                  Un lieu où se tient un événement, même passé, ne se supprime pas&nbsp;: changez d’abord le lieu de ces événements.
+                </p>
+              ) : (
+                <Link href={`${PLACES}/${key}/supprimer`} className={`${buttonClasses({ variant: 'outline', size: 'lg' })} self-start`}>
+                  Supprimer le lieu
+                </Link>
+              )}
+            </Panel>
+          </>
+        }
+      >
+        <Panel>
+          <PlaceForm key={`${place.name}${place.postalAddress}`} action={updatePlace.bind(null, place.id)} initial={place} submitLabel="Enregistrer" />
+        </Panel>
+      </PanelColumns>
     </>
   );
 }

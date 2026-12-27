@@ -85,7 +85,7 @@ export default async function FinalRecordPage({ params, searchParams }: PageProp
             <h3 id="gathered-title" className="text-lg">
               Réuni sur cette fiche
             </h3>
-            <dl className="m-0 grid gap-4 sm:grid-cols-2">
+            <dl className="m-0 grid gap-4 @fields-2:grid-cols-2 @fields-3:grid-cols-3">
               {gathered(preview).map(([term, values]) => (
                 <div key={term} className="flex min-w-0 flex-col">
                   <dt className="text-sm font-bold text-strong">{term}</dt>

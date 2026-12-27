@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -21,8 +22,10 @@ export function PlaceForm({ action, initial, submitLabel }: PlaceFormProps) {
   const errors = state?.errors ?? {};
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
-      <Input label="Nom" name="name" hint="Exemple&nbsp;: Espace Monestié" defaultValue={values.name} error={errors.name} maxLength={120} autoComplete="off" required />
-      <Textarea label="Adresse" name="postalAddress" defaultValue={values.postalAddress} error={errors.postalAddress} maxLength={300} rows={2} required />
+      <Fields>
+        <Input label="Nom" name="name" hint="Exemple&nbsp;: Espace Monestié" defaultValue={values.name} error={errors.name} maxLength={120} autoComplete="off" required />
+        <Textarea label="Adresse" name="postalAddress" defaultValue={values.postalAddress} error={errors.postalAddress} maxLength={300} rows={2} required />
+      </Fields>
       {errors.form ? <Callout tone="danger" title={errors.form} /> : null}
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         {submitLabel}

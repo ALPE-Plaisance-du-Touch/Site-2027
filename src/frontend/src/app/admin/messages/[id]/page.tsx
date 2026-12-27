@@ -17,9 +17,7 @@ export default async function MessagePage({ params }: Props) {
       <Link href={PATH} className="self-start py-2 font-bold">
         ← Messages de contact
       </Link>
-      <div className="max-w-narrow">
-        <MessageDetail message={message} list={null} headingLevel={1} />
-      </div>
+      <MessageDetail message={message} list={null} headingLevel={1} />
     </>
   );
 }

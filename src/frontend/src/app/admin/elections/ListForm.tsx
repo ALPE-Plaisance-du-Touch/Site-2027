@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -36,7 +37,7 @@ export function ResultsForm({ action, initial }: { action: Action<ResultsFormSta
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
       <FormError message={errors.form} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         {COUNT_FIELDS.map((field) => (
           <Input
             key={field}
@@ -50,18 +51,18 @@ export function ResultsForm({ action, initial }: { action: Action<ResultsFormSta
             optional
           />
         ))}
-      </div>
-      <Input
-        label="Participation, en pourcentage"
-        name="turnoutPercent"
-        inputMode="decimal"
-        hint="Seulement si les inscrits et les votants ne sont pas connus&nbsp;: sinon le site la calcule."
-        defaultValue={values.turnoutPercent}
-        error={errors.turnoutPercent}
-        autoComplete="off"
-        maxLength={6}
-        optional
-      />
+        <Input
+          label="Participation, en pourcentage"
+          name="turnoutPercent"
+          inputMode="decimal"
+          hint="Seulement si les inscrits et les votants ne sont pas connus&nbsp;: sinon le site la calcule."
+          defaultValue={values.turnoutPercent}
+          error={errors.turnoutPercent}
+          autoComplete="off"
+          maxLength={6}
+          optional
+        />
+      </Fields>
       <Textarea label="Notes" name="notes" defaultValue={values.notes} error={errors.notes} rows={3} maxLength={MAX_NOTES_LENGTH} optional />
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         Enregistrer les résultats
@@ -78,24 +79,26 @@ export function PublicationForm({ action, initial }: { action: Action<Publicatio
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
       <FormError message={errors.form} />
-      <Select
-        label="Ce que montre la page de l’établissement"
-        name="shown"
-        options={REPRESENTATIVES_SHOWN}
-        defaultValue={values.shown}
-        error={errors.shown}
-        hint="Les résultats ne sont pas publiés sur la page&nbsp;: annoncez-les par une actualité."
-      />
-      <Select label="Format des noms" name="nameFormat" options={NAME_FORMATS} defaultValue={values.nameFormat} error={errors.nameFormat} />
-      <Textarea
-        label="Adresses de contact de la liste"
-        name="contactEmails"
-        hint="Elles reçoivent les messages du formulaire de contact sur l’établissement, l’adresse générale en copie. Séparées par des points-virgules."
-        defaultValue={values.contactEmails}
-        error={errors.contactEmails}
-        rows={2}
-        optional
-      />
+      <Fields>
+        <Select
+          label="Ce que montre la page de l’établissement"
+          name="shown"
+          options={REPRESENTATIVES_SHOWN}
+          defaultValue={values.shown}
+          error={errors.shown}
+          hint="Les résultats ne sont pas publiés sur la page&nbsp;: annoncez-les par une actualité."
+        />
+        <Select label="Format des noms" name="nameFormat" options={NAME_FORMATS} defaultValue={values.nameFormat} error={errors.nameFormat} />
+        <Textarea
+          label="Adresses de contact de la liste"
+          name="contactEmails"
+          hint="Elles reçoivent les messages du formulaire de contact sur l’établissement, l’adresse générale en copie. Séparées par des points-virgules."
+          defaultValue={values.contactEmails}
+          error={errors.contactEmails}
+          rows={2}
+          optional
+        />
+      </Fields>
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         Enregistrer la publication
       </Button>
@@ -130,7 +133,7 @@ export function CandidateForm({
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
       <FormError message={errors.form} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         <Input label="Prénom" id={id('firstName')} name="firstName" defaultValue={values.firstName} error={errors.firstName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
         <Input label="Nom" id={id('lastName')} name="lastName" defaultValue={values.lastName} error={errors.lastName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
         <Select label="Rôle" id={id('role')} name="role" options={roles} defaultValue={values.role} error={errors.role} />
@@ -144,20 +147,20 @@ export function CandidateForm({
           error={errors.result}
           optional
         />
-      </div>
-      {people ? (
-        <Select
-          label="Personne de la gestion"
-          id={id('guardianId')}
-          name="guardianId"
-          placeholder="Aucune"
-          hint="Les fiches de même nom. Liée, la cotisation de sa famille se lit ici&nbsp;; tête de liste, elle ouvre cette liste à son compte."
-          options={people}
-          defaultValue={values.guardianId}
-          error={errors.guardianId}
-          optional
-        />
-      ) : null}
+        {people ? (
+          <Select
+            label="Personne de la gestion"
+            id={id('guardianId')}
+            name="guardianId"
+            placeholder="Aucune"
+            hint="Les fiches de même nom. Liée, la cotisation de sa famille se lit ici&nbsp;; tête de liste, elle ouvre cette liste à son compte."
+            options={people}
+            defaultValue={values.guardianId}
+            error={errors.guardianId}
+            optional
+          />
+        ) : null}
+      </Fields>
       <Textarea label="Notes" id={id('notes')} name="notes" defaultValue={values.notes} error={errors.notes} rows={2} maxLength={MAX_NOTES_LENGTH} optional />
       <Button type="submit" variant="outline" size="lg" disabled={isPending} className="self-start">
         {submitLabel}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -28,28 +29,30 @@ export function RedirectForm({ action, initial, submitLabel, deleteHref }: Redir
   const errors = state?.errors ?? {};
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
-      <Input
-        label="Ancienne adresse"
-        name="source"
-        hint="Le chemin, avec ou sans le nom du site. Exemple&nbsp;: /lassociation/lequipe-alpe/"
-        defaultValue={values.source}
-        error={errors.source}
-        maxLength={2000}
-        autoComplete="off"
-        spellCheck={false}
-        required
-      />
-      <Input
-        label="Destination"
-        name="target"
-        hint="Un chemin du site, comme /association/equipe, ou une adresse en https://"
-        defaultValue={values.target}
-        error={errors.target}
-        maxLength={2000}
-        autoComplete="off"
-        spellCheck={false}
-        required
-      />
+      <Fields>
+        <Input
+          label="Ancienne adresse"
+          name="source"
+          hint="Le chemin, avec ou sans le nom du site. Exemple&nbsp;: /lassociation/lequipe-alpe/"
+          defaultValue={values.source}
+          error={errors.source}
+          maxLength={2000}
+          autoComplete="off"
+          spellCheck={false}
+          required
+        />
+        <Input
+          label="Destination"
+          name="target"
+          hint="Un chemin du site, comme /association/equipe, ou une adresse en https://"
+          defaultValue={values.target}
+          error={errors.target}
+          maxLength={2000}
+          autoComplete="off"
+          spellCheck={false}
+          required
+        />
+      </Fields>
       <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-bold text-strong">Type</legend>
         {TYPES.map(([value, label, hint]) => (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -43,7 +44,7 @@ export function NewMembershipForm({
       <FormError message={errors.form} />
       <input type="hidden" name="familyId" value={values.familyId} />
       <input type="hidden" name="firstYear" value={values.firstYear} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         <Select
           label="Mode de règlement"
           name="paymentMeans"
@@ -61,7 +62,7 @@ export function NewMembershipForm({
           error={errors.joinedOn}
           optional
         />
-      </div>
+      </Fields>
       <Checkbox
         id="paymentReceived"
         name="paymentReceived"
@@ -69,7 +70,7 @@ export function NewMembershipForm({
         hint="L’adhésion est alors validée tout de suite. Sinon elle attend dans «&nbsp;Règlements à recevoir&nbsp;»."
         defaultChecked={values.paymentReceived === 'on'}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         <Input
           label="Cotisation, en euros"
           name="fee"
@@ -89,28 +90,28 @@ export function NewMembershipForm({
           maxLength={12}
           optional
         />
-      </div>
-      <Input
-        label="Tarif"
-        name="rate"
-        hint="Le tarif choisi, s’il y en a plusieurs."
-        defaultValue={values.rate}
-        error={errors.rate}
-        autoComplete="off"
-        maxLength={MAX_TEXT_LENGTH}
-        optional
-      />
-      <Input
-        label="Adresse e-mail du payeur"
-        name="payerEmail"
-        type="email"
-        hint="Gardée sur l’adhésion seulement."
-        defaultValue={values.payerEmail}
-        error={errors.payerEmail}
-        autoComplete="off"
-        maxLength={MAX_EMAIL_LENGTH}
-        optional
-      />
+        <Input
+          label="Tarif"
+          name="rate"
+          hint="Le tarif choisi, s’il y en a plusieurs."
+          defaultValue={values.rate}
+          error={errors.rate}
+          autoComplete="off"
+          maxLength={MAX_TEXT_LENGTH}
+          optional
+        />
+        <Input
+          label="Adresse e-mail du payeur"
+          name="payerEmail"
+          type="email"
+          hint="Gardée sur l’adhésion seulement."
+          defaultValue={values.payerEmail}
+          error={errors.payerEmail}
+          autoComplete="off"
+          maxLength={MAX_EMAIL_LENGTH}
+          optional
+        />
+      </Fields>
       <Textarea
         label="Commentaire interne"
         name="comment"

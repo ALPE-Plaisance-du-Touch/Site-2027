@@ -66,7 +66,7 @@ export default async function EventAttendancePage({ params, searchParams }: Page
           <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
             <legend className="mb-3 p-0 font-heading text-lg font-bold text-strong">Présents</legend>
             {present.length > 0 ? (
-              <ul className="m-0 flex list-none flex-col gap-3 p-0">{present.map((person) => box(person, true))}</ul>
+              <ul className="m-0 grid list-none gap-3 p-0 @fields-2:grid-cols-2 @fields-3:grid-cols-3">{present.map((person) => box(person, true))}</ul>
             ) : (
               <p className="m-0">Aucune pour l’instant&nbsp;: recherchez les personnes venues.</p>
             )}
@@ -75,7 +75,7 @@ export default async function EventAttendancePage({ params, searchParams }: Page
             <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
               <legend className="mb-3 p-0 font-heading text-lg font-bold text-strong">Trouvées pour «&nbsp;{search}&nbsp;»</legend>
               {others.length > 0 ? (
-                <ul className="m-0 flex list-none flex-col gap-3 p-0">{others.map((person) => box(person, false))}</ul>
+                <ul className="m-0 grid list-none gap-3 p-0 @fields-2:grid-cols-2 @fields-3:grid-cols-3">{others.map((person) => box(person, false))}</ul>
               ) : (
                 <p className="m-0">Personne d’autre ne correspond.</p>
               )}

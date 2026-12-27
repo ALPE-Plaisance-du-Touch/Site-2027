@@ -33,7 +33,7 @@ function RecordCard({ record, isProposed, isOpen }: { record: DuplicateRecord; i
         <h3 className="text-lg wrap-anywhere">{nameOf(record)}</h3>
         {isProposed ? <Badge tone="info">Proposée à garder</Badge> : null}
       </span>
-      <dl className="m-0 flex flex-col gap-2">
+      <dl className="m-0 grid gap-2">
         {rows.map(([term, value]) => (
           <div key={term} className="flex flex-col">
             <dt className="text-sm font-bold text-strong">{term}</dt>
@@ -97,7 +97,7 @@ export default async function DuplicatePage({ params }: PageProps<'/admin/doublo
       ) : null}
       <Panel title={isOpen ? 'Fiches à comparer' : 'Fiches restantes'}>
         {records.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={`grid gap-4 @fields-2:grid-cols-2 ${records.length > 2 ? '@fields-3:grid-cols-3' : ''}`}>
             {records.map((record) => (
               <RecordCard key={record.id} record={record} isProposed={record.id === group.proposedKeepId} isOpen={isOpen} />
             ))}
