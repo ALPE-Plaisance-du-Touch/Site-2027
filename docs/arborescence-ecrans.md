@@ -70,7 +70,7 @@ Un parent dont la famille n'est plus adhérente peut toujours se connecter, tant
 
 ## 2. Back-office
 
-Sous `/admin`, en français, utilisable sur téléphone. Dans l'interface, cet espace s'appelle « Administration » : le mot « back-office » n'apparaît jamais à l'écran. Le groupe d'écrans réservé à l'admin technique s'y appelle « Technique ». Le menu n'affiche que ce que la personne a le droit de faire. Chaque groupe y porte un titre précédé d'un emoji (📝 Contenu, 🗂️ Gestion, 🛠️ Technique), ses écrans en retrait dessous : une exception à la règle du design system sur les emojis, limitée à ce menu (décidé le 27 décembre 2026).
+Sous `/admin`, en français, utilisable sur téléphone. Dans l'interface, cet espace s'appelle « Administration » : le mot « back-office » n'apparaît jamais à l'écran. Le groupe d'écrans réservé à l'admin technique s'y appelle « Technique ». Le menu n'affiche que ce que la personne a le droit de faire. Chaque groupe y porte un titre précédé d'un emoji (📝 Contenu, 🗂️ Gestion, 🛠️ Technique), ses écrans en retrait dessous : une exception à la règle du design system sur les emojis, limitée à ce menu (décidé le 27 décembre 2026). Les groupes forment un accordéon : seul celui de la page en cours est déplié, en ouvrir un replie l'autre, et tous sont repliés sur le tableau de bord, sauf si la personne n'en a qu'un (décidé le 27 décembre 2026).
 
 ### Qui voit quoi
 
