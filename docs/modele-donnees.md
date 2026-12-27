@@ -226,7 +226,7 @@ Un lieu où se tient un événement, même passé, ne se supprime pas.
 Remplie lors de la reprise du WordPress, puis tenue par les admins techniques (écran « Redirections ») ; un programme l'écrit avec un jeton d'admin technique de portée `content:write`, jusqu'à 500 par appel, en une ligne du journal.
 
 - **Ancienne adresse** : le chemin seul, sans le nom du site, la requête ni l'ancre, décodé, en minuscules, sans barre finale. `/LAssociation/Lequipe-ALPE/?utm=x` et `/lassociation/lequipe-alpe` sont la même adresse : une seule redirection par adresse.
-- **Refusées** : l'accueil, et les adresses sous `/api`, `/_next` et `/admin`, qui doivent rester joignables quoi que contienne la liste.
+- **Refusées** : l'accueil, `/connexion`, `/mon-compte` et `/ma-famille` (depuis le 27 décembre 2026 : la reprise du WordPress redirigeait `/mon-compte`, ce qui masquait la page « Mon compte »), et les adresses sous `/api`, `/_next` et `/admin`, qui doivent rester joignables quoi que contienne la liste.
 - **Nouvelle adresse** : un chemin du site (sa requête est gardée), ou une adresse d'un autre site en `https` seulement.
 - **Pas de chaîne** : une destination n'est jamais elle-même une ancienne adresse, et une ancienne adresse n'est la destination d'aucune autre redirection. Aucune boucle n'est donc possible ; pour déplacer une page déjà redirigée, on change la destination de la redirection existante.
 - **Servie avant toute page** : une redirection l'emporte sur une page de même adresse. La requête de l'ancienne adresse est abandonnée. Le site relit la liste toutes les 5 minutes, ou aussitôt après une modification faite dans l'administration ; si l'API ne répond pas, la dernière liste connue continue de répondre.

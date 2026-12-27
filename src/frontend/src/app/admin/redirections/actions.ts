@@ -16,7 +16,7 @@ export interface RedirectFormState {
 /** What the API refuses, said on the field it concerns. */
 const REFUSALS: Record<string, [field: 'source' | 'target', text: string]> = {
   invalid_source: ['source', 'Saisissez le chemin de l’ancienne adresse. Exemple\u00a0: /lassociation/lequipe-alpe/'],
-  reserved_source: ['source', 'L’accueil et les adresses sous /admin, /api et /_next ne se redirigent pas.'],
+  reserved_source: ['source', 'L’accueil, /connexion, /mon-compte, /ma-famille et les adresses sous /admin, /api et /_next ne se redirigent pas.'],
   source_taken: ['source', 'Cette ancienne adresse est déjà redirigée\u00a0: modifiez plutôt sa redirection.'],
   source_is_target: ['source', 'Une redirection mène déjà à cette adresse\u00a0: modifiez plutôt celle-là.'],
   invalid_target: ['target', 'Saisissez un chemin du site, comme /association, ou une adresse en https://.'],

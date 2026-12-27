@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHero } from '@/components/site/PageHero';
+import { accountLink } from '@/components/site/account-link';
 import { CONTACT_LINK, LEGAL_LINKS, MAIN_MENU, MEMBERSHIP_LINK, menuFor, type MenuLink } from '@/components/site/menu';
 import { readPublic } from '@/lib/public-api';
 import type { ActionSummary, PublicList, SchoolSummary } from '@/lib/public-types';
@@ -54,10 +55,11 @@ const leaf = ({ label, href }: MenuLink): Branch => ({ label, href, children: []
 
 /** RGAA 12.1: a second way through the site, beside the menu. */
 export default async function SiteMapPage() {
-  const [tree, actions, schools] = await Promise.all([
+  const [tree, actions, schools, account] = await Promise.all([
     readPublic<{ items: TreePage[] }>('/api/public/pages/tree'),
     readPublic<PublicList<ActionSummary>>('/api/public/actions'),
     readPublic<PublicList<SchoolSummary>>('/api/public/schools'),
+    accountLink(),
   ]);
   const fixed = new Set([...MAIN_MENU.flatMap((entry) => [entry.href, ...(entry.children ?? []).map(({ href }) => href)]), ...LEGAL_LINKS.map(({ href }) => href)]);
   const pages = nest(tree.items.filter(({ path }) => !fixed.has(path)));
@@ -78,7 +80,7 @@ export default async function SiteMapPage() {
   const information: Branch[] = [
     ...LEGAL_LINKS.map(leaf),
     leaf({ label: 'Mesure d’audience', href: '/mesure-d-audience' }),
-    leaf({ label: 'Connexion', href: '/connexion' }),
+    leaf(account),
   ];
   return (
     <>

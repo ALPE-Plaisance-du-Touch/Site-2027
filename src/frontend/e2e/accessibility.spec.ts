@@ -393,7 +393,7 @@ test.describe('administration', () => {
     await page.getByLabel('Ancienne adresse').fill('/');
     await page.getByLabel('Destination').fill('http://example.org');
     await page.getByRole('button', { name: 'Ajouter la redirection' }).click();
-    await expect(page.getByText('L’accueil et les adresses sous /admin')).toBeVisible();
+    await expect(page.getByText('/ma-famille et les adresses sous /admin')).toBeVisible();
     await expectAccessible(page);
   });
 

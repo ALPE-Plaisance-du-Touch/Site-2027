@@ -261,7 +261,7 @@ export default async function TeamPage({ searchParams }: PageProps<'/admin/manda
         </section>
       ) : null}
 
-      <p className="m-0 max-w-narrow text-sm text-muted">
+      <p className="m-0 text-sm text-muted">
         «&nbsp;Modifier&nbsp;» change la fonction et enregistre l’accord d’affichage. Le nom d’une personne
         mène à sa fiche, pour le corriger ou l’effacer. Les têtes de liste et les délégués se
         gèrent dans «&nbsp;Élections&nbsp;», établissement par établissement.

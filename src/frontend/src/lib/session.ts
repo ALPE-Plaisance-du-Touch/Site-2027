@@ -1,4 +1,5 @@
 import 'server-only';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { canOpen, type Access } from './access';
@@ -8,6 +9,25 @@ import { TOO_MANY_PATH, refreshPublicReads } from './public-api';
 
 const REFUSED_PATH = '/admin/acces-refuse';
 const MISSING_PATH = '/admin/introuvable';
+
+/** True when the browser holds a session, still open or not. */
+export async function hasSessionCookie(): Promise<boolean> {
+  return (await cookies()).getAll().some(({ name }) => name.endsWith('better-auth.session_token'));
+}
+
+/**
+ * The signed-in account for a public page, which shows to everyone: null for a visitor, a closed
+ * session or an API that does not answer. Calls nothing for a visitor who never signed in.
+ */
+export const currentAccount = cache(async (): Promise<SignedInAccount | null> => {
+  if (!(await hasSessionCookie())) return null;
+  try {
+    const response = await callApi('/api/session');
+    return response.ok ? ((await response.json()) as SignedInAccount) : null;
+  } catch {
+    return null;
+  }
+});
 
 /** The signed-in account; anyone else is sent to the sign-in page. Read once per request. */
 export const requireAccount = cache(async (): Promise<SignedInAccount> => {
