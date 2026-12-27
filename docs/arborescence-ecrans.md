@@ -102,7 +102,7 @@ Les trois profils déduits (bureau, responsable d'action, tête de liste) ont é
 
 | Écran | Ce qu'on y fait |
 | --- | --- |
-| Tableau de bord | Brouillons en cours, prochains événements, messages à traiter, alertes de gestion selon les droits |
+| Tableau de bord | Dans cet ordre : messages à traiter, brouillons en cours et prochains événements, adhésions et alertes de gestion selon les droits |
 | Actualités | Liste, filtres, création, édition, publication, aperçu avant publication |
 | Agenda | Événements publics et internes, lieu, catégorie, mention d'état |
 | Pages | Arborescence des pages de fond, édition |
