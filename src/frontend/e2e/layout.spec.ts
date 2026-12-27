@@ -92,6 +92,21 @@ test.describe('tables of the administration', () => {
   });
 });
 
+test.describe('contact messages', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('give the open message more room than the list', async ({ page }) => {
+    for (const width of [1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/messages?message=demo-message-1');
+      const list = await page.getByRole('list', { name: 'Messages à traiter' }).boundingBox();
+      const message = await page.getByRole('article', { name: /^Message de/ }).boundingBox();
+      expect(message?.y, `${width} px`).toBe(list?.y);
+      expect(message?.width ?? 0, `${width} px`).toBeGreaterThan(1.5 * (list?.width ?? Infinity));
+    }
+  });
+});
+
 test('a news item with a long address fits a phone', async ({
   page,
   playwright,
