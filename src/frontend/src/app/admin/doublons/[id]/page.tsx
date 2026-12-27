@@ -10,7 +10,7 @@ import { formatDay } from '@/lib/dates';
 import { DUPLICATE_STATES, labelOf } from '@/lib/labels';
 import { readAsAccount, requireAccess } from '@/lib/session';
 import { displayPhone } from '../../familles/read';
-import { decideGroup } from '../actions';
+import { dismissGroup } from '../actions';
 import { MANAGERS, PATH, describeGroup } from '../read';
 
 export const metadata: Metadata = { title: 'Doublon' };
@@ -51,10 +51,10 @@ function RecordCard({ record, isProposed, isOpen }: { record: DuplicateRecord; i
           <input
             type="radio"
             id={`garder-${record.id}`}
-            name="keepId"
+            name="garder"
             value={record.id}
             defaultChecked={isProposed}
-            form="decision"
+            form="keep"
             className="h-5 w-5 shrink-0 cursor-pointer accent-primary"
           />
           <label htmlFor={`garder-${record.id}`} className="cursor-pointer font-semibold text-strong">
@@ -106,20 +106,24 @@ export default async function DuplicatePage({ params }: PageProps<'/admin/doublo
           <p className="m-0">Aucune fiche de ce groupe n’existe encore.</p>
         )}
         {isOpen ? (
-          <form id="decision" action={decideGroup.bind(null, group.id)} className="flex flex-col gap-4">
+          <>
             <p className="m-0">
               Fusionner garde la fiche choisie, la complète avec les autres, et y rattache mandats, compte, famille, enfants et
-              adhésions. Une fusion ne s’annule pas.
+              adhésions. L’étape suivante montre la fiche finale, que vous pouvez corriger avant de confirmer.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" name="decision" value="fusionner" size="lg">
-                Fusionner
-              </Button>
-              <Button type="submit" name="decision" value="ecarter" variant="outline" size="lg">
-                Ne pas fusionner
-              </Button>
+              <form id="keep" method="get" action={`${PATH}/${encodeURIComponent(group.id)}/fusion`}>
+                <Button type="submit" size="lg">
+                  Voir la fiche finale
+                </Button>
+              </form>
+              <form action={dismissGroup.bind(null, group.id)}>
+                <Button type="submit" variant="outline" size="lg">
+                  Ne pas fusionner
+                </Button>
+              </form>
             </div>
-          </form>
+          </>
         ) : null}
       </Panel>
     </>

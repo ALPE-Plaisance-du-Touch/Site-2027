@@ -16,3 +16,6 @@ export function describeGroup({ strength, criteria, isAcrossFamilies, guardianId
   ].join(' · ');
 }
 
+/** The final record, when this one is kept. */
+export const finalRecordPath = (id: string, keepId: string) =>
+  `${PATH}/${encodeURIComponent(id)}/fusion?garder=${encodeURIComponent(keepId)}`;

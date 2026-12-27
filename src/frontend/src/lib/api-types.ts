@@ -532,6 +532,31 @@ export interface DuplicateGroupDetail extends DuplicateGroup {
   records: DuplicateRecord[];
 }
 
+/** The record a merge would give. */
+export interface MergePreview {
+  keepId: string;
+  person: Record<'firstName' | 'lastName', string> & Record<'email' | 'phone' | 'occupation' | 'careersForum', string | null>;
+  /** Every value found in the group, that of the record kept first. */
+  choices: Record<'firstName' | 'lastName' | 'email' | 'phone' | 'occupation' | 'careersForum', string[]>;
+  /** Then only an administrator may change the name and the address. */
+  isLinkedToAccount: boolean;
+  mandates: number;
+  attendances: number;
+  removedRecords: number;
+  family: {
+    id: string;
+    name: string;
+    names: string[];
+    notes: string | null;
+    removedFamilies: number;
+    otherParents: { id: string; firstName: string; lastName: string }[];
+    children: { school: string | null; otherSchool: string | null; level: string | null }[];
+    memberships: { id: string; status: string; firstYear: number }[];
+  } | null;
+  /** Sent back with the merge: refused if anything shown has changed since. */
+  fingerprint: string;
+}
+
 export type CandidateRole = 'HEAD_OF_LIST' | 'CANDIDATE';
 export type ElectionResult = 'NOT_ELECTED' | 'TITULAR' | 'SUBSTITUTE';
 

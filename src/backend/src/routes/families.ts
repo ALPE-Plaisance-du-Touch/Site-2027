@@ -41,12 +41,12 @@ const FORUM = ['TO_CONTACT', 'CONTACTED', 'SPEAKS', 'DECLINED'] as const;
 const text = (maxLength: number) => ({ type: 'string', maxLength, pattern: '\\S' }) as const;
 const optionalText = (maxLength: number) => ({ type: ['string', 'null'], maxLength }) as const;
 
-const familyInput = {
+export const familyInput = {
   name: { ...text(MAX_NAME_LENGTH), description: 'Usually the last name of parent 1' },
   notes: { ...optionalText(MAX_NOTES_LENGTH), description: 'Internal: never shown to the family' },
 } as const;
 
-const personInput = {
+export const personInput = {
   firstName: text(MAX_NAME_LENGTH),
   lastName: text(MAX_NAME_LENGTH),
   email: { type: ['string', 'null'], format: 'email', maxLength: MAX_EMAIL_LENGTH },

@@ -23,7 +23,7 @@ export const FAMILY_MANAGERS = ['BUREAU', 'TREASURY'] as const;
 export const RANKS: GuardianRank[] = ['FIRST', 'SECOND'];
 
 /** How the audit log names each field of a family's records. Values never go there. */
-const FAMILY_FIELDS = { name: 'nom du foyer', notes: 'notes' } as const;
+export const FAMILY_FIELDS = { name: 'nom du foyer', notes: 'notes' } as const;
 export const PERSON_FIELDS = {
   firstName: 'prénom',
   lastName: 'nom',
@@ -35,7 +35,7 @@ export const PERSON_FIELDS = {
 const CHILD_FIELDS = { schoolId: 'établissement', otherSchool: 'établissement', level: 'niveau' } as const;
 
 /** What the identity of a person is made of: an account linked to them protects it. */
-const IDENTITY: ReadonlySet<string> = new Set(['firstName', 'lastName', 'email']);
+export const IDENTITY: ReadonlySet<string> = new Set(['firstName', 'lastName', 'email']);
 
 export interface FamilyInput {
   name: string;
@@ -85,7 +85,8 @@ function phoneOf(typed: string | null | undefined): string | null | undefined {
   return stored;
 }
 
-function personData(input: Partial<PersonInput>): Prisma.GuardianUncheckedUpdateInput {
+/** A person as stored: the address in lower case, the phone normalised. */
+export function personData(input: Partial<PersonInput>): Prisma.GuardianUncheckedUpdateInput {
   const phone = phoneOf(input.phone);
   return {
     ...input,
@@ -109,7 +110,7 @@ async function refuseUnknownSchool(tx: Transaction, schoolId: string | null | un
   }
 }
 
-const changedFields = <Fields extends Record<string, string>>(
+export const changedFields = <Fields extends Record<string, string>>(
   fields: Fields,
   before: Record<string, unknown>,
   input: Record<string, unknown>,
@@ -119,7 +120,7 @@ const changedFields = <Fields extends Record<string, string>>(
   );
 
 /** The field names a change touched, once each, as the log reads them. */
-const namesOf = (fields: Record<string, string>, changed: string[]) =>
+export const namesOf = (fields: Record<string, string>, changed: string[]) =>
   [...new Set(changed.map((field) => fields[field]))].join(', ');
 
 // ---------------------------------------------------------------------------------------------

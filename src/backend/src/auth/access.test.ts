@@ -165,6 +165,7 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['DELETE /api/elections/unknown/candidates/unknown', {}, bureauAndTokens(404)],
   ['GET /api/duplicates', {}, bureauAndTokens(200)],
   ['GET /api/duplicates/unknown', {}, bureauAndTokens(404)],
+  ['GET /api/duplicates/unknown/preview', {}, bureauAndTokens(404)],
   ['POST /api/duplicates/detect', {}, bureauAndTokens(200)],
   ['POST /api/duplicates/unknown/merge', { payload: {} }, bureauAndTokens(404)],
   ['POST /api/duplicates/unknown/dismiss', {}, bureauAndTokens(404)],

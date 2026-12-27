@@ -199,6 +199,13 @@ const FAILED = new Map([
     },
   ],
   [
+    'preview_outdated',
+    {
+      title: 'Une de ces fiches vient de changer',
+      text: 'Voici la fiche finale à jour\u00a0: relisez-la avant de fusionner. Rien n’a été modifié.',
+    },
+  ],
+  [
     'nothing_to_merge',
     {
       title: 'Plus rien à fusionner\u00a0: moins de deux fiches existent encore',

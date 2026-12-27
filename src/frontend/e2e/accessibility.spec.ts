@@ -255,6 +255,9 @@ test.describe('administration', () => {
     await page.getByRole('list', { name: 'Doublons : à valider' }).getByRole('link').first().click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Doublon');
     await expectAccessible(page);
+    await page.getByRole('button', { name: 'Voir la fiche finale' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fiche finale');
+    await expectAccessible(page);
   });
 
   test('an account, its confirmation steps and a refused form', async ({ page, newAccount }) => {
