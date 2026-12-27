@@ -2,13 +2,9 @@
 
 import { redirect } from 'next/navigation';
 import type { Family } from '@/lib/api-types';
-import { CAREERS_FORUM, SCHOOL_LEVELS } from '@/lib/labels';
+import { SCHOOL_LEVELS } from '@/lib/labels';
 import { callAsAccount } from '@/lib/session';
 import {
-  MAX_EMAIL_LENGTH,
-  MAX_NAME_LENGTH,
-  MAX_NOTES_LENGTH,
-  MAX_PHONE_LENGTH,
   MAX_TEXT_LENGTH,
   type ChildFormState,
   type FamilyFormState,
@@ -16,61 +12,13 @@ import {
   type ParentFormState,
 } from './fields';
 import { OTHER_SCHOOL, PATH } from './read';
+import { INVALID_PHONE, checkFamily, checkParent, parentBody, readParent, reader } from './values';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INVALID_EMAIL = 'Cette adresse n’est pas valide. Exemple\u00a0: camille.martin@exemple.fr';
-const INVALID_PHONE = 'Ce numéro n’est pas valide. Exemple\u00a0: 06 12 34 56 78';
 const LINKED =
   'Cette personne est liée à un compte\u00a0: seul un admin technique peut changer son nom ou son adresse.';
 const REFUSED = 'Le site n’a pas accepté ces valeurs. Vérifiez chaque champ.';
 
-const reader = (form: FormData) => (name: string) => String(form.get(name) ?? '').trim();
-
 const recordOf = (id: string, done: string) => `${PATH}/${encodeURIComponent(id)}?fait=${done}`;
-
-function checkFamily(values: FamilyFormState['values'], errors: FamilyFormState['errors']) {
-  if (!values.name || values.name.length > MAX_NAME_LENGTH) {
-    errors.name = `Saisissez le nom du foyer, en ${MAX_NAME_LENGTH} caractères au plus.`;
-  }
-  if (values.notes.length > MAX_NOTES_LENGTH) errors.notes = `${MAX_NOTES_LENGTH} caractères au plus.`;
-}
-
-function readParent(form: FormData): ParentFormState['values'] {
-  const read = reader(form);
-  return {
-    firstName: read('firstName'),
-    lastName: read('lastName'),
-    email: read('email'),
-    phone: read('phone'),
-    occupation: read('occupation'),
-    careersForum: read('careersForum'),
-  };
-}
-
-function checkParent(values: ParentFormState['values'], errors: ParentFormState['errors']) {
-  if (!values.firstName || values.firstName.length > MAX_NAME_LENGTH) {
-    errors.firstName = `Saisissez le prénom, en ${MAX_NAME_LENGTH} caractères au plus.`;
-  }
-  if (!values.lastName || values.lastName.length > MAX_NAME_LENGTH) {
-    errors.lastName = `Saisissez le nom de famille, en ${MAX_NAME_LENGTH} caractères au plus.`;
-  }
-  if (values.email && (values.email.length > MAX_EMAIL_LENGTH || !EMAIL.test(values.email))) {
-    errors.email = INVALID_EMAIL;
-  }
-  if (values.phone.length > MAX_PHONE_LENGTH) errors.phone = INVALID_PHONE;
-  if (values.occupation.length > MAX_TEXT_LENGTH) errors.occupation = `${MAX_TEXT_LENGTH} caractères au plus.`;
-  if (values.careersForum && !CAREERS_FORUM.has(values.careersForum)) errors.careersForum = 'Choisissez une valeur de la liste.';
-}
-
-/** What the API takes of a parent: empty fields cleared. */
-const parentBody = (values: ParentFormState['values']) => ({
-  firstName: values.firstName,
-  lastName: values.lastName,
-  email: values.email.toLowerCase() || null,
-  phone: values.phone || null,
-  occupation: values.occupation || null,
-  careersForum: values.careersForum || null,
-});
 
 /** A refusal of the API, next to its field. */
 function parentRefusal(error: string): ParentFormState['errors'] {

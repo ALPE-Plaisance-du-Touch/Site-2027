@@ -89,7 +89,7 @@ describe('merging duplicates', () => {
 
     const before = await Promise.all([db.guardian.findMany({ orderBy: { id: 'asc' } }), db.family.findMany({ orderBy: { id: 'asc' } }), db.child.findMany({ orderBy: { id: 'asc' } }), db.mandate.findMany()]);
     await expect(
-      mergeGroup(services(), SYSTEM, group.id, 'camille-1', {
+      mergeGroup(services(), SYSTEM, group.id, { keepId: 'camille-1' }, {
         afterLinksMoved: () => Promise.reject(new Error('Coupure')),
       }),
     ).rejects.toThrow('Coupure');

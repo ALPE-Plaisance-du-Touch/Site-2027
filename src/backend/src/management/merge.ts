@@ -1,10 +1,23 @@
+import { createHash } from 'node:crypto';
 import { writeWithAudit, type AuditAuthor, type Transaction } from '../audit/audit.js';
 import type { Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import { daily, type Job } from '../jobs/jobs.js';
-import type { GuardianRank, Prisma } from '../generated/prisma/client.js';
+import type { Guardian, GuardianRank, Prisma } from '../generated/prisma/client.js';
 import { currentFirstYear, membershipFirstYear } from '../reference/school-years.js';
-import { FAMILY_MANAGERS, RANKS, writeFamilies } from './families.js';
+import {
+  FAMILY_FIELDS,
+  FAMILY_MANAGERS,
+  IDENTITY,
+  PERSON_FIELDS,
+  RANKS,
+  changedFields,
+  namesOf,
+  personData,
+  writeFamilies,
+  type FamilyInput,
+  type PersonInput,
+} from './families.js';
 import { detectDuplicates, findGroups, keyOf } from './duplicates.js';
 import { COUNTED } from './member-quality.js';
 import { nameKey } from './normalize.js';
@@ -52,65 +65,161 @@ async function familyToKeep(tx: Transaction, ids: string[], now: Date): Promise<
   return families[0]?.id ?? null;
 }
 
+const PERSON = Object.keys(PERSON_FIELDS) as (keyof typeof PERSON_FIELDS)[];
+type Person = Pick<Guardian, keyof typeof PERSON_FIELDS>;
+
+const isEmpty = (value: unknown) => value === null || value === '';
+
+/** What a merge would do, read from the records as they are. Refuses what cannot be merged. */
+async function planMerge(tx: Transaction, groupId: string, chosenKeepId: string | undefined, now: Date) {
+  const group = await tx.duplicateGroup.findUnique({ where: { id: groupId } });
+  if (!group) throw new ApiError(404, 'not_found', 'Duplicate group not found');
+  if (group.state === 'MERGED' || group.state === 'DISMISSED') throw new ApiError(409, 'already_decided', 'This group was already decided');
+
+  const people = await tx.guardian.findMany({
+    where: { id: { in: group.guardianIds } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    include: { account: { select: { id: true } } },
+  });
+  if (people.length < 2) throw new MergeRefusal('nothing_to_merge', 'Moins de deux fiches existent encore : rien à fusionner.');
+  const keepId = chosenKeepId ?? group.proposedKeepId ?? people[0]?.id;
+  const kept = people.find(({ id }) => id === keepId);
+  if (!kept) throw new ApiError(400, 'not_in_group', 'The record to keep is not in this group');
+  const others = people.filter(({ id }) => id !== kept.id);
+  const dismissed = await tx.duplicateGroup.findMany({
+    where: { state: 'DISMISSED', guardianIds: { hasSome: group.guardianIds } },
+    select: { guardianIds: true },
+  });
+  if (dismissed.some(({ guardianIds }) => guardianIds.filter((id) => group.guardianIds.includes(id)).length > 1)) {
+    throw new MergeRefusal('dismissed_pair', 'Deux de ces fiches ont été jugées différentes : fusionnez à la main celles qui le sont.');
+  }
+  const withAccount = people.filter(({ account }) => account);
+  if (withAccount.length > 1) {
+    throw new MergeRefusal('two_accounts', 'Deux fiches sont liées à un compte : un admin technique doit d’abord en délier une.');
+  }
+
+  const familyIds = [...new Set(people.map(({ familyId }) => familyId).filter((id): id is string => id !== null))];
+  const familyId = await familyToKeep(tx, familyIds, now);
+  const removedFamilies = familyIds.filter((id) => id !== familyId);
+  const parents = familyId
+    ? await tx.guardian.findMany({ where: { familyId: { in: familyIds }, id: { notIn: others.map(({ id }) => id) } }, orderBy: [{ rank: 'asc' }, { createdAt: 'asc' }] })
+    : [];
+  const keptParents = familyId && !parents.some(({ id }) => id === kept.id) ? [...parents, kept] : parents;
+  if (keptParents.length > RANKS.length) {
+    throw new MergeRefusal('family_full', 'La famille gardée aurait plus de deux parents : fusionnez à la main.');
+  }
+
+  // The kept record, completed.
+  const completion: Partial<Record<(typeof FILLED)[number], unknown>> = {};
+  for (const field of FILLED) {
+    if (!isEmpty(kept[field])) continue;
+    const value = others.map((other) => other[field]).find((each) => !isEmpty(each));
+    if (value !== undefined) completion[field] = value;
+  }
+  const person = Object.fromEntries(PERSON.map((field) => [field, completion[field] ?? kept[field]])) as Person;
+
+  let family: { id: string; name: string; notes: string | null; names: string[] } | null = null;
+  if (familyId) {
+    const found = await tx.family.findMany({ where: { id: { in: familyIds } }, select: { id: true, name: true, notes: true } });
+    const ordered = [familyId, ...removedFamilies].flatMap((id) => found.find((each) => each.id === id) ?? []);
+    family = {
+      id: familyId,
+      name: ordered[0]?.name ?? '',
+      notes: ordered.map(({ notes }) => notes).filter(Boolean).join('\n\n') || null,
+      names: [...new Set(ordered.map(({ name }) => name))],
+    };
+  }
+  return { people, kept, others, keptParents, removedFamilies, completion, person, family, account: withAccount[0]?.account ?? null };
+}
+
+type MergePlan = Awaited<ReturnType<typeof planMerge>>;
+
+/** The record as the merge would leave it, with the values each field can take from the group. */
+async function describePlan(tx: Transaction, plan: MergePlan) {
+  const { people, kept, others, keptParents, removedFamilies, person, family } = plan;
+  const ids = people.map(({ id }) => id);
+  const mandates = await tx.mandate.count({ where: { guardianId: { in: ids } } });
+  const attended = await tx.attendance.groupBy({ by: ['eventId'], where: { guardianId: { in: ids } } });
+  const content = {
+    keepId: kept.id,
+    person,
+    /** Every value found, the kept record's first. */
+    choices: Object.fromEntries(
+      PERSON.map((field) => [field, [...new Set([kept, ...others].map((each) => each[field]).filter((value) => !isEmpty(value)))]]),
+    ) as Record<keyof typeof PERSON_FIELDS, string[]>,
+    isLinkedToAccount: plan.account !== null,
+    mandates,
+    attendances: attended.length,
+    removedRecords: others.length,
+    family: family && {
+      ...family,
+      removedFamilies: removedFamilies.length,
+      otherParents: keptParents.filter(({ id }) => id !== kept.id).map(({ id, firstName, lastName }) => ({ id, firstName, lastName })),
+      children: (await planChildren(tx, family.id, removedFamilies)).all.map(({ school, otherSchool, level }) => ({ school: school?.shortName ?? null, otherSchool, level })),
+      memberships: (
+        await tx.membership.findMany({
+          where: { familyId: { in: [family.id, ...removedFamilies] } },
+          orderBy: [{ schoolYear: { firstYear: 'desc' } }, { joinedAt: 'desc' }, { id: 'asc' }],
+          select: { id: true, status: true, schoolYear: { select: { firstYear: true } } },
+        })
+      ).map(({ id, status, schoolYear }) => ({ id, status, firstYear: schoolYear.firstYear })),
+    },
+  };
+  return { ...content, fingerprint: createHash('sha256').update(JSON.stringify(content)).digest('hex') };
+}
+
+/** « Fiche finale »: what a merge would give, without writing anything. */
+export function previewMerge(db: Database, groupId: string, keepId?: string) {
+  return db.$transaction(async (tx) => describePlan(tx, await planMerge(tx, groupId, keepId, new Date())));
+}
+
+export interface MergeDecision {
+  keepId?: string;
+  /** What a person corrected on the final record. */
+  person?: Partial<PersonInput>;
+  family?: Partial<FamilyInput>;
+  /** Of the preview confirmed: refused if anything it showed has changed since. */
+  fingerprint?: string;
+}
+
 /**
  * Rule 15: one record kept, its empty fields filled from the others; every link moved to it, its
  * account included; the families of the group made one, with their parents, children, memberships
- * and notes. All or nothing: one transaction. Refused when two records hold an account, or when
- * the family kept would have more than two parents.
+ * and notes. The values decided by hand win over all of these. All or nothing: one transaction.
+ * Refused when two records hold an account, or when the family kept would have more than two
+ * parents.
  */
 export async function mergeGroup(
   services: MembershipServices,
   author: AuditAuthor,
   groupId: string,
-  chosenKeepId?: string,
+  decision: MergeDecision = {},
   probe: MergeProbe = {},
 ): Promise<void> {
   const now = new Date();
   let touched: { familyId: string; schoolYearId: string }[] = [];
   try {
-    touched = await writeFamilies(services.db, author, async (tx, audit, _isAdmin, accountId) => {
-      const group = await tx.duplicateGroup.findUnique({ where: { id: groupId } });
-      if (!group) throw new ApiError(404, 'not_found', 'Duplicate group not found');
-      if (group.state === 'MERGED' || group.state === 'DISMISSED') throw new ApiError(409, 'already_decided', 'This group was already decided');
-
-      const people = await tx.guardian.findMany({
-        where: { id: { in: group.guardianIds } },
-        include: { account: { select: { id: true } } },
-      });
-      if (people.length < 2) throw new MergeRefusal('nothing_to_merge', 'Moins de deux fiches existent encore : rien à fusionner.');
-      const keepId = chosenKeepId ?? group.proposedKeepId ?? people[0]?.id;
-      const kept = people.find(({ id }) => id === keepId);
-      if (!kept) throw new ApiError(400, 'not_in_group', 'The record to keep is not in this group');
-      const others = people.filter(({ id }) => id !== kept.id);
-      const dismissed = await tx.duplicateGroup.findMany({
-        where: { state: 'DISMISSED', guardianIds: { hasSome: group.guardianIds } },
-        select: { guardianIds: true },
-      });
-      if (dismissed.some(({ guardianIds }) => guardianIds.filter((id) => group.guardianIds.includes(id)).length > 1)) {
-        throw new MergeRefusal('dismissed_pair', 'Deux de ces fiches ont été jugées différentes : fusionnez à la main celles qui le sont.');
-      }
-      const withAccount = people.filter(({ account }) => account);
-      if (withAccount.length > 1) {
-        throw new MergeRefusal('two_accounts', 'Deux fiches sont liées à un compte : un admin technique doit d’abord en délier une.');
+    touched = await writeFamilies(services.db, author, async (tx, audit, isAdmin, accountId) => {
+      const plan = await planMerge(tx, groupId, decision.keepId, now);
+      const { kept, others, keptParents, removedFamilies, completion, person, family, account } = plan;
+      if (decision.fingerprint && (await describePlan(tx, plan)).fingerprint !== decision.fingerprint) {
+        throw new ApiError(409, 'preview_outdated', 'These records changed since the preview: read it again');
       }
 
-      const familyIds = [...new Set(people.map(({ familyId }) => familyId).filter((id): id is string => id !== null))];
-      const familyId = await familyToKeep(tx, familyIds, now);
-      const removedFamilies = familyIds.filter((id) => id !== familyId);
-      const parents = familyId
-        ? await tx.guardian.findMany({ where: { familyId: { in: familyIds }, id: { notIn: others.map(({ id }) => id) } }, orderBy: [{ rank: 'asc' }, { createdAt: 'asc' }] })
-        : [];
-      const keptParents = familyId && !parents.some(({ id }) => id === kept.id) ? [...parents, kept] : parents;
-      if (keptParents.length > RANKS.length) {
-        throw new MergeRefusal('family_full', 'La famille gardée aurait plus de deux parents : fusionnez à la main.');
+      const corrected = personData(decision.person ?? {});
+      const personChanges = changedFields(PERSON_FIELDS, { ...person, email: person.email?.toLowerCase() ?? null }, corrected as Record<string, unknown>);
+      // As on a family's record: the identity behind an account is an administrator's to change.
+      if (account && !isAdmin && personChanges.some((field) => IDENTITY.has(field))) {
+        throw new ApiError(403, 'linked_to_account', 'Only an administrator may change a person linked to an account');
       }
-
-      // The kept record, completed.
-      const completion: Partial<Record<(typeof FILLED)[number], unknown>> = {};
-      for (const field of FILLED) {
-        if (kept[field] !== null && kept[field] !== '') continue;
-        const value = others.map((other) => other[field]).find((each) => each !== null && each !== '');
-        if (value !== undefined) completion[field] = value;
+      const familyChanges = changedFields(FAMILY_FIELDS, { ...family }, { ...decision.family });
+      if (!family && decision.family) throw new ApiError(400, 'no_family', 'None of these records has a family');
+      const familyId = family?.id ?? null;
+      const only = (fields: string[], values: object) => Object.fromEntries(Object.entries(values).filter(([field]) => fields.includes(field)));
+      const finalPerson = { ...completion, ...only(personChanges, corrected) } as Prisma.GuardianUpdateInput;
+      if (finalPerson.email !== undefined) {
+        // Whether its owner has confirmed an address comes with it; one typed here is the association's.
+        finalPerson.emailUnverified = !personChanges.includes('email') && others.find(({ email }) => email === finalPerson.email)?.emailUnverified === true;
       }
 
       // Links of the records removed.
@@ -124,14 +233,13 @@ export async function mergeGroup(
       const attended = await tx.attendance.findMany({ where: { guardianId: { in: removedIds } }, select: { eventId: true } });
       await tx.attendance.createMany({ data: attended.map(({ eventId }) => ({ eventId, guardianId: kept.id })), skipDuplicates: true });
       await tx.attendance.deleteMany({ where: { guardianId: { in: removedIds } } });
-      const account = others.find(({ account: linked }) => linked)?.account;
       await tx.guardian.updateMany({ where: { id: { in: removedIds } }, data: { familyId: null, rank: null } });
-      if (account) {
+      if (account && !kept.account) {
         await tx.user.update({ where: { id: account.id }, data: { guardianId: null } });
         await tx.user.update({ where: { id: account.id }, data: { guardianId: kept.id } });
       }
 
-      if (familyId) {
+      if (family && familyId) {
         // Parents placed again: ranks are unique within a family.
         await tx.guardian.updateMany({ where: { id: { in: keptParents.map(({ id }) => id) } }, data: { familyId: null, rank: null } });
         for (const [index, parent] of keptParents.entries()) {
@@ -139,19 +247,12 @@ export async function mergeGroup(
         }
         await moveChildren(tx, familyId, removedFamilies);
         await tx.membership.updateMany({ where: { familyId: { in: removedFamilies } }, data: { familyId } });
-        const notes = await tx.family.findMany({ where: { id: { in: [familyId, ...removedFamilies] } }, select: { id: true, notes: true } });
-        const joined = [familyId, ...removedFamilies]
-          .map((id) => notes.find((family) => family.id === id)?.notes)
-          .filter(Boolean)
-          .join('\n\n');
-        await tx.family.update({ where: { id: familyId }, data: { notes: joined || null } });
+        await tx.family.update({ where: { id: familyId }, data: { notes: family.notes, ...only(familyChanges, decision.family ?? {}) } });
       }
       await probe.afterLinksMoved?.();
 
       await tx.guardian.deleteMany({ where: { id: { in: removedIds } } });
-      if (Object.keys(completion).length > 0) {
-        await tx.guardian.update({ where: { id: kept.id }, data: completion as Prisma.GuardianUpdateInput });
-      }
+      if (Object.keys(finalPerson).length > 0) await tx.guardian.update({ where: { id: kept.id }, data: finalPerson });
       if (removedFamilies.length > 0) await tx.family.deleteMany({ where: { id: { in: removedFamilies } } });
 
       const result = [
@@ -169,6 +270,24 @@ export async function mergeGroup(
       }
       for (const id of removedFamilies) {
         await audit.record({ action: 'DELETE', objectType: 'FAMILY', objectId: id, summary: `Famille fusionnée dans ${familyId}` });
+      }
+      if (personChanges.length > 0) {
+        await audit.record({
+          action: 'UPDATE',
+          objectType: 'GUARDIAN',
+          objectId: kept.id,
+          summary: `Personne modifiée à la fusion : ${namesOf(PERSON_FIELDS, personChanges)}`,
+          changes: personChanges.map((field) => ({ field })),
+        });
+      }
+      if (familyId && familyChanges.length > 0) {
+        await audit.record({
+          action: 'UPDATE',
+          objectType: 'FAMILY',
+          objectId: familyId,
+          summary: `Famille modifiée à la fusion : ${namesOf(FAMILY_FIELDS, familyChanges)}`,
+          changes: familyChanges.map((field) => ({ field })),
+        });
       }
       await audit.record({
         action: 'UPDATE',
@@ -192,22 +311,28 @@ export async function mergeGroup(
 }
 
 /** The children of the families removed, after the kept family's, unless it has the same one. */
-async function moveChildren(tx: Transaction, familyId: string, removedFamilies: string[]) {
-  if (removedFamilies.length === 0) return;
-  const kept = await tx.child.findMany({ where: { familyId }, orderBy: { rank: 'asc' } });
-  const moving = await tx.child.findMany({ where: { familyId: { in: removedFamilies } }, orderBy: [{ familyId: 'asc' }, { rank: 'asc' }] });
-  const sameChild = (a: (typeof kept)[number], b: (typeof kept)[number]) =>
-    a.schoolId === b.schoolId && a.otherSchool === b.otherSchool && a.level === b.level;
+async function planChildren(tx: Transaction, familyId: string, removedFamilies: string[]) {
+  const include = { school: { select: { shortName: true } } } as const;
+  const kept = await tx.child.findMany({ where: { familyId }, orderBy: { rank: 'asc' }, include });
+  const moving = await tx.child.findMany({ where: { familyId: { in: removedFamilies } }, orderBy: [{ familyId: 'asc' }, { rank: 'asc' }], include });
+  const all = [...kept];
+  const doubled: string[] = [];
   let rank = kept.reduce((highest, child) => Math.max(highest, child.rank), 0);
   for (const child of moving) {
-    if (kept.some((each) => sameChild(each, child))) {
-      await tx.child.delete({ where: { id: child.id } });
+    if (all.some((each) => each.schoolId === child.schoolId && each.otherSchool === child.otherSchool && each.level === child.level)) {
+      doubled.push(child.id);
       continue;
     }
     rank += 1;
-    await tx.child.update({ where: { id: child.id }, data: { familyId, rank } });
-    kept.push({ ...child, familyId, rank });
+    all.push({ ...child, rank });
   }
+  return { all, moved: all.slice(kept.length), doubled };
+}
+
+async function moveChildren(tx: Transaction, familyId: string, removedFamilies: string[]) {
+  const { moved, doubled } = await planChildren(tx, familyId, removedFamilies);
+  await tx.child.deleteMany({ where: { id: { in: doubled } } });
+  for (const { id, rank } of moved) await tx.child.update({ where: { id }, data: { familyId, rank } });
 }
 
 async function recordFailure(db: Database, groupId: string, reason: string) {

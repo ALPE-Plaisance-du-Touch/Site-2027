@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { SESSIONS, apiAs, expect, test } from './support/test';
 
@@ -26,11 +26,12 @@ test.describe('duplicates', () => {
   });
 
   /** Two records of one name, never linked otherwise: a group to decide. */
-  async function namesakes(): Promise<{ group: Group; lastName: string; ids: string[] }> {
+  async function namesakes(): Promise<{ group: Group; lastName: string; ids: string[]; email: string }> {
     const lastName = `Homonyme${randomUUID().slice(0, 6)}`;
     const ids: string[] = [];
-    for (const email of [null, `${randomUUID().slice(0, 8)}@example.org`]) {
-      const created = await admin.post('/api/guardians', { data: { firstName: 'Charlie', lastName, email } });
+    const email = `${randomUUID().slice(0, 8)}@example.org`;
+    for (const each of [null, email]) {
+      const created = await admin.post('/api/guardians', { data: { firstName: 'Charlie', lastName, email: each } });
       expect(created.status()).toBe(201);
       ids.push(((await created.json()) as { id: string }).id);
     }
@@ -39,30 +40,96 @@ test.describe('duplicates', () => {
     const { items } = (await (await admin.get('/api/duplicates?pageSize=100')).json()) as { items: Group[] };
     const group = items.find(({ guardianIds }) => ids.every((id) => guardianIds.includes(id)));
     if (!group) throw new Error('The namesakes were not found');
-    return { group, lastName, ids };
+    return { group, lastName, ids, email };
   }
 
   for (const javaScriptEnabled of [true, false]) {
     test.describe(javaScriptEnabled ? 'with JavaScript' : 'without JavaScript', () => {
       test.use({ javaScriptEnabled });
 
-      test('the bureau keeps the record it chooses, and merges', async ({ page }) => {
-        const { group, ids } = await namesakes();
+      test('the bureau reads the final record, corrects it, and merges', async ({ page }) => {
+        const { group, ids, email, lastName } = await namesakes();
         await page.goto(`/admin/doublons/${group.id}`);
         await expect(title(page)).toHaveText('Doublon');
         await expect(page.getByText('Proposée à garder')).toBeVisible();
 
         // The record proposed has the address; keep the other one.
         await page.locator(`#garder-${ids[0]}`).check();
-        await page.getByRole('button', { name: 'Fusionner', exact: true }).click();
+        await page.getByRole('button', { name: 'Voir la fiche finale' }).click();
+        await expect(title(page)).toHaveText('Fiche finale');
+        await expect(page.getByLabel('Prénom')).toHaveValue('Charlie');
+        // Taken from the record that goes.
+        await expect(page.getByLabel('Adresse e-mail')).toHaveValue(email);
+
+        // A wrong value is explained, and what was typed stays.
+        await page.getByLabel('Prénom').fill('Charline');
+        await page.getByLabel('Téléphone').fill('abc');
+        await page.getByRole('button', { name: 'Fusionner les fiches' }).click();
+        await expect(page.getByText('Ce numéro n’est pas valide.')).toBeVisible();
+        await expect(page.getByLabel('Prénom')).toHaveValue('Charline');
+        // Of its own: one number for two tests, and the detection of one would merge the other's.
+        await page.getByLabel('Téléphone').fill(`06${randomInt(1e7, 1e8)}`);
+        await page.getByRole('button', { name: 'Fusionner les fiches' }).click();
         await expect(notice(page)).toContainText('Fiches fusionnées');
         await expect(page.getByText('Fusionné', { exact: true })).toBeVisible();
 
-        expect((await admin.get(`/api/guardians/${ids[0]}`)).status()).toBe(200);
+        const kept = await admin.get(`/api/guardians/${ids[0]}`);
+        expect(await kept.json()).toMatchObject({ firstName: 'Charline', lastName, email });
         expect((await admin.get(`/api/guardians/${ids[1]}`)).status()).toBe(404);
       });
     });
   }
+
+  test('offers the values that differ, and shows the final record again when one changed', async ({ page }) => {
+    const { group, ids } = await namesakes();
+    const other = `${randomUUID().slice(0, 8)}@example.org`;
+    expect((await admin.patch(`/api/guardians/${ids[0]}`, { data: { email: other } })).ok()).toBe(true);
+    await page.goto(`/admin/doublons/${group.id}/fusion?garder=${ids[1]}`);
+    await page.getByRole('button', { name: `Utiliser ${other}` }).click();
+    await expect(page.getByLabel('Adresse e-mail')).toHaveValue(other);
+
+    // Someone corrects a record meanwhile: nothing is merged on what is no longer true. Not its name:
+    // the records would no longer be a group.
+    const corrected = `${randomUUID().slice(0, 8)}@example.org`;
+    expect((await admin.patch(`/api/guardians/${ids[1]}`, { data: { email: corrected } })).ok()).toBe(true);
+    await page.getByRole('button', { name: 'Fusionner les fiches' }).click();
+    await expect(page.getByRole('main').getByText('Une de ces fiches vient de changer')).toBeVisible();
+    await expect(page.getByLabel('Adresse e-mail')).toHaveValue(corrected);
+    expect((await admin.get(`/api/guardians/${ids[0]}`)).status()).toBe(200);
+  });
+
+  test('two families become one, under the name typed', async ({ page }) => {
+    const lastName = `Foyer${randomUUID().slice(0, 6)}`;
+    const families: string[] = [];
+    for (const [name, otherSchool] of [[lastName, 'Collège A'], [`${lastName}-Roux`, 'Lycée B']]) {
+      const created = await admin.post('/api/families', { data: { name, notes: `Note ${otherSchool}`, parent: { firstName: 'Charlie', lastName } } });
+      expect(created.status()).toBe(201);
+      const family = (await created.json()) as { id: string; guardians: { id: string }[] };
+      families.push(family.id);
+      people.push(...family.guardians.map(({ id }) => id));
+      expect((await admin.post(`/api/families/${family.id}/children`, { data: { otherSchool } })).status()).toBe(201);
+    }
+    try {
+      expect((await admin.post('/api/duplicates/detect', { data: {} })).ok()).toBe(true);
+      const { items } = (await (await admin.get('/api/duplicates?pageSize=100')).json()) as { items: Group[] };
+      const group = items.find(({ guardianIds }) => people.every((id) => guardianIds.includes(id)));
+      await page.goto(`/admin/doublons/${group?.id}/fusion`);
+
+      const gathered = page.getByRole('region', { name: 'Réuni sur cette fiche' });
+      await expect(gathered).toContainText('Collège A');
+      await expect(gathered).toContainText('Lycée B');
+      await expect(page.getByLabel('Notes internes')).toHaveValue(/Note Collège A[^]*Note Lycée B|Note Lycée B[^]*Note Collège A/);
+      await page.getByRole('button', { name: `Utiliser ${lastName}-Roux` }).click();
+      await expect(page.getByLabel('Nom du foyer')).toHaveValue(`${lastName}-Roux`);
+      await page.getByRole('button', { name: 'Fusionner les fiches' }).click();
+      await expect(notice(page)).toContainText('Fiches fusionnées');
+
+      const found = (await (await admin.get(`/api/families?search=${lastName}`)).json()) as { items: { name: string; children: number }[] };
+      expect(found.items).toMatchObject([{ name: `${lastName}-Roux`, children: 2 }]);
+    } finally {
+      for (const id of families) await admin.delete(`/api/families/${id}`);
+    }
+  });
 
   test('« Ne pas fusionner » sets a group aside', async ({ page }) => {
     const { group } = await namesakes();

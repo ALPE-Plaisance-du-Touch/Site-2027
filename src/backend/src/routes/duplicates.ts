@@ -4,9 +4,10 @@ import type { AppConfig } from '../config.js';
 import { ApiError } from '../errors.js';
 import type { DuplicateState, Prisma } from '../generated/prisma/client.js';
 import type { Mailer } from '../mail/mailer.js';
-import { DUPLICATE_DECIDERS, detectAndMerge, dismissGroup, mergeGroup, recordDismissed } from '../management/merge.js';
+import { DUPLICATE_DECIDERS, detectAndMerge, dismissGroup, mergeGroup, previewMerge, recordDismissed, type MergeDecision } from '../management/merge.js';
 import type { MembershipServices } from '../management/memberships.js';
 import { errorResponseSchema } from './errors.js';
+import { familyInput, personInput } from './families.js';
 import { pageQueryProperties, pageResponseSchema, pageWindow, type PageQuery } from './pagination.js';
 
 const READ = { access: DUPLICATE_DECIDERS, scope: 'management:read' } as const;
@@ -52,6 +53,39 @@ const recordSchema = objectOf({
 
 const groupSchema = objectOf(groupProperties);
 const detailSchema = objectOf({ ...groupProperties, records: { type: 'array', items: recordSchema, description: 'Those that still exist' } });
+const choices = { type: 'array', items: { type: 'string' } } as const;
+const previewSchema = objectOf({
+  keepId: { type: 'string' },
+  person: objectOf({
+    firstName: { type: 'string' },
+    lastName: { type: 'string' },
+    email: optional,
+    phone: optional,
+    occupation: optional,
+    careersForum: optional,
+  }),
+  choices: {
+    ...objectOf({ firstName: choices, lastName: choices, email: choices, phone: choices, occupation: choices, careersForum: choices }),
+    description: 'Every value found in the group for each field, that of the record kept first',
+  },
+  isLinkedToAccount: { type: 'boolean', description: 'Then only an administrator may change the name and the address' },
+  mandates: { type: 'integer' },
+  attendances: { type: 'integer' },
+  removedRecords: { type: 'integer' },
+  family: nullable(
+    objectOf({
+      id: { type: 'string' },
+      name: { type: 'string' },
+      names: choices,
+      notes: optional,
+      removedFamilies: { type: 'integer' },
+      otherParents: { type: 'array', items: objectOf({ id: { type: 'string' }, firstName: { type: 'string' }, lastName: { type: 'string' } }) },
+      children: { type: 'array', items: objectOf({ school: optional, otherSchool: optional, level: optional }) },
+      memberships: { type: 'array', items: objectOf({ id: { type: 'string' }, status: { type: 'string' }, firstYear: { type: 'integer' } }) },
+    }),
+  ),
+  fingerprint: { type: 'string', description: 'To send with the merge: refused if anything shown here has changed since' },
+});
 const refusals = { 401: errorResponseSchema, 403: errorResponseSchema } as const;
 const idParams = objectOf({ id: { type: 'string', maxLength: MAX_ID_LENGTH } });
 
@@ -193,21 +227,46 @@ export async function duplicateRoutes(app: FastifyInstance, { config, mailer }: 
     (request) => detectAndMerge(services(request.log), authorOf(request)),
   );
 
-  app.post<{ Params: { id: string }; Body: { keepId?: string } }>(
+  app.get<{ Params: { id: string }; Querystring: { keepId?: string } }>(
+    '/:id/preview',
+    {
+      config: READ,
+      schema: {
+        summary: 'The record a merge would give, without merging',
+        description: 'The record proposed is kept unless `keepId` names another of the group. Refused (409) for the reasons a merge is.',
+        tags: ['families'],
+        params: idParams,
+        querystring: { type: 'object', additionalProperties: false, properties: { keepId: { type: 'string', maxLength: MAX_ID_LENGTH } } },
+        response: { 200: previewSchema, 400: errorResponseSchema, ...refusals, 404: errorResponseSchema, 409: errorResponseSchema },
+      },
+    },
+    (request) => previewMerge(app.db, request.params.id, request.query.keepId),
+  );
+
+  app.post<{ Params: { id: string }; Body: MergeDecision }>(
     '/:id/merge',
     {
       config: WRITE,
       schema: {
         summary: 'Merge a group into one record',
-        description: 'The record proposed is kept unless `keepId` names another of the group. Refused (409) when two records hold an account, or when the family kept would have more than two parents.',
+        description: 'The record proposed is kept unless `keepId` names another of the group. `person` and `family` replace fields of the final record. Refused (409) when two records hold an account, when the family kept would have more than two parents, or when the preview named by `fingerprint` is out of date.',
         tags: ['families'],
         params: idParams,
-        body: { type: 'object', additionalProperties: false, properties: { keepId: { type: 'string', maxLength: MAX_ID_LENGTH } } },
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            keepId: { type: 'string', maxLength: MAX_ID_LENGTH },
+            person: { type: 'object', additionalProperties: false, properties: personInput },
+            family: { type: 'object', additionalProperties: false, properties: familyInput },
+            fingerprint: { type: 'string', maxLength: MAX_ID_LENGTH },
+          },
+        },
         response: { 200: detailSchema, 400: errorResponseSchema, ...refusals, 404: errorResponseSchema, 409: errorResponseSchema },
       },
     },
     async (request) => {
-      await mergeGroup(services(request.log), authorOf(request), request.params.id, request.body?.keepId);
+      await mergeGroup(services(request.log), authorOf(request), request.params.id, request.body ?? {});
       return readDetail(request.params.id);
     },
   );
