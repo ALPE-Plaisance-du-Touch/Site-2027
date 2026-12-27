@@ -115,6 +115,7 @@ Une fonction exercée par une personne pour une année. Alimente la page « L'é
 - adresse e-mail de fonction ; à défaut, celle que les réglages donnent à cette fonction
 - **accord d'affichage public** du nom, par mandat. Sans accord, la fonction s'affiche sans nom, avec son adresse de fonction.
 - **photo** facultative, une image de la médiathèque choisie par mandat : elle ne s'affiche qu'avec l'accord d'affichage, et la médiathèque la garde de la suppression tant que le mandat l'utilise (décidé le 11 décembre 2026). La reconduction ne la reprend pas.
+- **par la personne elle-même** : dans « Mon compte », le titulaire donne ou retire son accord d'affichage, et envoie ou retire sa photo, sans validation du bureau ; un admin technique peut remplacer ou retirer la photo depuis « Comptes » (décidé le 27 décembre 2026). La photo envoyée est recadrée en carré, sans métadonnées, et vaut pour les mandats de l'année et ceux déjà saisis pour la suivante.
 - ordre d'affichage, notes internes
 - **fin anticipée** : un mandat peut s'arrêter avant la fin de l'année, tout de suite et jamais à une date future. Il reste dans l'archive, mais ne donne plus de droit et n'est plus affiché. La suppression ne sert qu'à corriger une erreur de saisie.
 
@@ -466,6 +467,7 @@ Leurs champs sont ceux décrits dans `modele-donnees-existant.md`. L'API qui les
 | Présence aux événements | Avec la fiche du responsable | Validé le 30 novembre 2026 |
 | Compte inactif | Désactivé après 2 ans sans connexion, supprimé un an plus tard | Validé le 30 novembre 2026 |
 | Jeton d'API | 1 an après son expiration ou sa révocation, ou avec le compte de son propriétaire | Lot 1 |
+| Photo envoyée depuis « Mon compte » ou « Comptes » | Jusqu'à son remplacement ou son retrait, au plus tard à la fin du mandat ou de son année. Une image choisie dans la médiathèque suit la médiathèque | Décision du 27 décembre 2026 |
 | Nom de la direction d'un établissement | Jusqu'à son remplacement, ou avec la fiche de l'établissement. Finalité : dire aux parents à qui s'adresser | Lot 2 |
 | Journal d'audit | 3 ans | Validé le 30 novembre 2026 |
 | Résultats des élections, mandats (fonctions) | Sans limite : archive de l'association, sans donnée de contact | Validé |

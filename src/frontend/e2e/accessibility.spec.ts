@@ -190,6 +190,20 @@ test('the phone menu, unfolded', async ({ page }) => {
   expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
 });
 
+test.describe('« Mon compte »', () => {
+  // With a mandate: every block of the page.
+  test.use({ storageState: SESSIONS.bureau });
+
+  test('for a member of the bureau, and a refused form', async ({ page }) => {
+    await page.goto('/mon-compte');
+    await expect(page.getByRole('heading', { name: 'Ma photo' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Enregistrer la photo' }).click();
+    await expect(page.getByText('Choisissez une image.')).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
 test('« Ma famille », for a parent signed in', async ({ page, playwright, baseURL }) => {
   const admin = await apiAs(playwright, baseURL, 'admin');
   const address = `parent-${randomUUID()}@example.org`;

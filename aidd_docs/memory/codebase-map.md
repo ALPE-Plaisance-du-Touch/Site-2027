@@ -3,6 +3,7 @@
 ## Areas
 
 - `src/backend/src/routes/`: one Fastify plugin per resource, registered under `/api` in `src/backend/src/app.ts`.
+- `src/backend/src/accounts/`: accounts, and « Mon compte »: what a signed-in person decides about themselves (name, display consent, photo, sessions); the photo sits on their open mandates and `retention/` erases it when those are over.
 - `src/backend/src/reference/`: school years, schools, guardians and mandates, and the bureau right derived from mandates in force; routes stay thin.
 - `src/backend/src/management/`: families, memberships, member quality, duplicates and merges, elections, attendance, the annual archive and « Ma famille »: the rules of the association's management; routes stay thin.
 - `src/backend/src/helloasso/`: the HelloAsso webhook (its secret, the archive, reading orders, matching families and parents, statuses) and the weekly reconciliation with its API; `fixtures/` holds recorded notifications about invented people.

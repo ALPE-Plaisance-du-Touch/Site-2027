@@ -54,6 +54,12 @@ const DONE = new Map([
   ['doublons-fusionnes', 'Fiches fusionnées'],
   ['doublons-ecartes', 'Doublon écarté\u00a0: ces fiches ne seront plus proposées ensemble'],
   ['compte-lie', 'Lien avec la personne enregistré'],
+  ['nom-modifie', 'Nom enregistré'],
+  ['photo-modifiee', 'Photo enregistrée'],
+  ['photo-retiree', 'Photo retirée'],
+  ['accord-donne', 'Accord enregistré\u00a0: votre nom apparaît sur la page «\u00a0L’équipe\u00a0»'],
+  ['accord-prochain', 'Accord enregistré pour l’année prochaine'],
+  ['accord-retire', 'Accord retiré\u00a0: votre nom et votre photo ne sont plus affichés'],
   ['fichiers-ajoutes', 'Fichiers ajoutés à la médiathèque'],
   ['page-creee', 'Page créée, en brouillon'],
   ['page-modifiee', 'Page enregistrée'],
@@ -218,6 +224,13 @@ const FAILED = new Map([
     {
       title: 'Ce parent n’a pas d’adresse e-mail',
       text: 'Ajoutez-la à sa fiche, puis invitez-le. Rien n’a été envoyé.',
+    },
+  ],
+  [
+    'no_mandate',
+    {
+      title: 'Cette personne n’a pas de mandat cette année',
+      text: 'Aucune page ne montrerait sa photo. Rien n’a été modifié.',
     },
   ],
   [

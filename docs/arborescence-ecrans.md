@@ -44,7 +44,8 @@ Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique 
 | « Actualités » et « Événements » présents deux fois dans le menu | Une seule fois |
 | Barre supérieure avec réseaux sociaux, liens et connexion | Supprimée : réseaux et connexion passent en pied de page |
 | « Événements » | Renommé « Agenda » |
-| Inscription libre, mot de passe perdu, « Mon compte », gestion du foyer | Supprimés : connexion par lien magique ou Google, comptes créés par un administrateur |
+| Inscription libre, mot de passe perdu, gestion du foyer | Supprimés : connexion par lien magique ou Google, comptes créés par un administrateur |
+| « Mon compte » du WordPress | Remplacé par une page « Mon compte », décrite plus bas |
 | Formulaire d'adhésion du WordPress et ses sous-pages | Supprimés : l'adhésion se fait sur HelloAsso |
 | Page « Infos têtes de listes », hors menu | Reprise en brouillon, sous `/infos-tetes-de-liste` : Julien décide de sa publication. En attendant, son ancienne adresse mène aux établissements |
 | Équipe et délégués saisis à la main dans des pages | Affichés d'après les mandats et les listes |
@@ -67,6 +68,18 @@ Un parent adhérent se connecte avec l'e-mail de son adhésion, par lien magique
 - un rappel de la durée de conservation de ses données et un lien vers la politique de confidentialité.
 
 Un parent dont la famille n'est plus adhérente peut toujours se connecter, tant que ses données sont conservées : la page lui propose de réadhérer. Aucun autre contenu n'est réservé aux adhérents à la mise en ligne.
+
+### Mon compte
+
+Toute personne connectée, bénévole ou parent, a une page **Mon compte** (`/mon-compte`), ouverte depuis le menu de l'administration et depuis « Ma famille » (décidé le 27 décembre 2026) :
+
+- son nom, qu'elle modifie ; son adresse e-mail, que seule l'association change ;
+- ses accès, avec l'origine de chacun : rôle, mandat, liste ou famille ;
+- pour les titulaires d'un mandat de l'année ou de la suivante : l'accord d'affichage de chaque mandat et la photo de la page « L'équipe », sans validation du bureau ;
+- sa dernière connexion, « Me déconnecter » et « Me déconnecter partout » ;
+- la durée de conservation de son compte et le moyen d'exercer ses droits.
+
+Sans mandat, pas de photo : aucune page ne la montrerait.
 
 ## 2. Back-office
 
@@ -121,7 +134,7 @@ L'**éditeur de contenu** est commun aux actualités, pages, actions et événem
 
 | Écran | Ce qu'on y fait |
 | --- | --- |
-| Comptes | Créer un compte, attribuer un rôle, lier à un responsable, désactiver |
+| Comptes | Créer un compte, attribuer un rôle, lier à un responsable, désactiver, remplacer ou retirer la photo d'un membre de l'équipe |
 | Jetons d'API | Créer, limiter à une portée, révoquer ; adresse de notification à donner à HelloAsso |
 | Journal d'audit | Qui a fait quoi, filtres |
 | Redirections | Anciennes adresses et leur destination |

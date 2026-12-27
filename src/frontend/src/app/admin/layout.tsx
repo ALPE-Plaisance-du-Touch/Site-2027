@@ -26,6 +26,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         footer={
           <div className="flex flex-col items-start">
             <span className="text-sm wrap-anywhere">{account.name}</span>
+            <Link href="/mon-compte" className={FOOTER_LINK}>
+              Mon compte
+            </Link>
             <form action={signOut}>
               <button type="submit" className={FOOTER_LINK}>
                 Se déconnecter

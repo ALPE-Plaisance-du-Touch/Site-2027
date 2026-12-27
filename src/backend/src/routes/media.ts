@@ -1,12 +1,9 @@
-import multipart from '@fastify/multipart';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { authorOf } from '../auth/access.js';
 import {
-  MAX_FILE_BYTES,
   MEDIA_FIELDS,
   VERSION_WIDTHS,
   cleanFile,
-  cleanFileName,
   deleteFile,
   storeFile,
   updateTexts,
@@ -19,14 +16,13 @@ import { labelOfMandate } from '../reference/mandates.js';
 import type { ContentKind, MediaKind, Prisma } from '../generated/prisma/client.js';
 import { errorResponseSchema } from './errors.js';
 import { pageQueryProperties, pageWindow, type PageQuery } from './pagination.js';
+import { UPLOAD_BODY_LIMIT, acceptUploads, readUpload } from './uploads.js';
 
 const MAX_ID_LENGTH = 64;
 const MAX_SEARCH_LENGTH = 200;
 const MAX_ALT_TEXT_LENGTH = 300;
 const MAX_CAPTION_LENGTH = 500;
 const MAX_CREDIT_LENGTH = 200;
-// The boundaries and headers of the form, around the file.
-const FORM_OVERHEAD_BYTES = 64 * 1024;
 // A file never changes once stored: a new one gets a new identifier.
 const FOREVER = 'public, max-age=31536000, immutable';
 
@@ -187,10 +183,7 @@ async function titlesOf(
 }
 
 export async function mediaRoutes(app: FastifyInstance): Promise<void> {
-  // Here only: no other route reads a form.
-  await app.register(multipart, {
-    limits: { fileSize: MAX_FILE_BYTES, files: 1, fields: 0, parts: 1 },
-  });
+  await acceptUploads(app);
 
   app.get<{ Querystring: ListQuery }>(
     '/',
@@ -291,7 +284,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
     '/',
     {
       config: SENDERS,
-      bodyLimit: MAX_FILE_BYTES + FORM_OVERHEAD_BYTES,
+      bodyLimit: UPLOAD_BODY_LIMIT,
       schema: {
         summary: 'Add a file to the library',
         description:
@@ -307,23 +300,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     async (request, reply) => {
-      if (!request.isMultipart()) {
-        throw new ApiError(400, 'not_multipart', 'Send the file in a multipart form');
-      }
-      let data: Buffer;
-      let fileName: string;
-      try {
-        const part = await request.file();
-        if (!part) throw new ApiError(400, 'no_file', 'The form holds no file');
-        fileName = cleanFileName(part.filename);
-        data = await part.toBuffer();
-      } catch (error) {
-        if (error instanceof app.multipartErrors.RequestFileTooLargeError) {
-          throw new ApiError(413, 'file_too_large', 'A file may weigh 10 MB at most');
-        }
-        if (error instanceof ApiError) throw error;
-        throw new ApiError(400, 'invalid_form', 'The form could not be read');
-      }
+      const { fileName, data } = await readUpload(app, request);
       const media: MediaRecord = await storeFile(
         app.db,
         authorOf(request),

@@ -1,4 +1,5 @@
 import { isLastActiveAdmin, writeAccounts } from '../accounts/accounts.js';
+import { eraseFormerPortraits } from '../accounts/my-account.js';
 import { writeWithAudit } from '../audit/audit.js';
 import type { Database } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -29,6 +30,7 @@ export interface RetentionReport {
   disabledAccounts: number;
   deletedAccounts: number;
   guardians: number;
+  portraits: number;
   families: number;
   candidates: number;
   notifications: number;
@@ -245,6 +247,7 @@ export async function applyRetention(db: Database, now = new Date()): Promise<Re
   const deletedAccounts = await deleteAbandonedAccounts(db, now);
   const families = await deleteFormerFamilies(db, now);
   const guardians = await deleteFormerGuardians(db, now);
+  const portraits = await eraseFormerPortraits(db, SYSTEM, now);
   const monthsAgo = monthsBefore(now, MONTHS_KEEPING_RECORDS);
   const { count: candidates } = await db.candidate.deleteMany({
     where: { guardianId: null, list: { schoolYear: { firstYear: { lt: currentFirstYear(now) - YEARS_KEEPING_CANDIDATES } } } },
@@ -258,7 +261,7 @@ export async function applyRetention(db: Database, now = new Date()): Promise<Re
   const { count: jobRuns } = await db.jobRun.deleteMany({ where: { startedAt: { lt: monthsAgo } } });
   const removed = { families, candidates, notifications, channelRequests, channelGaps, contactMessages };
   await recordCounts(db, removed);
-  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians, ...removed, jobRuns };
+  return { sessions, links, tokens, auditLines, disabledAccounts, deletedAccounts, guardians, portraits, ...removed, jobRuns };
 }
 
 /** Every day in Paris, through the job runner: a failed day is tried again at the next tick. */

@@ -46,7 +46,7 @@ const objectOf = <Properties extends Record<string, unknown>>(properties: Proper
     properties,
   }) as const;
 
-const fileSchema = objectOf({
+export const fileSchema = objectOf({
   id: text,
   kind: { type: 'string', enum: ['IMAGE', 'DOCUMENT'] },
   fileName: { ...optional, description: 'Documents only: the name it is downloaded under' },

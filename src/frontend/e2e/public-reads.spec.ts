@@ -1,10 +1,7 @@
 import { randomInt } from 'node:crypto';
-import { expect, test } from './support/test';
+import { expect, test, visitorAddress } from './support/test';
 
 const API_URL = 'http://127.0.0.1:4100';
-
-/** In the documentation range, each in a network of its own: the API counts an IPv6 network as one visitor. */
-const visitorAddress = () => `2001:db8:${randomInt(0xffff).toString(16)}:${randomInt(0xffff).toString(16)}::1`;
 
 test('counts public reads by visitor, and serves them all from one cache', async ({ request }) => {
   /** Reads the API has counted for an address before this one. */

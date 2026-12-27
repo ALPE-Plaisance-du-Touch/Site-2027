@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { signInLink } from './mailpit';
 import {
   test as base,
@@ -102,7 +102,12 @@ export function uniqueAddress(): string {
   return `essai-${randomUUID()}@example.org`;
 }
 
+/** In the documentation range, each in a network of its own: the API counts an IPv6 network as one visitor. */
+export const visitorAddress = () => `2001:db8:${randomInt(0xffff).toString(16)}:${randomInt(0xffff).toString(16)}::1`;
+
+/** As a visitor of its own: the API limits sign-ins by network, and tests run side by side. */
 export async function askForLink(page: Page, address: string): Promise<void> {
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': visitorAddress() });
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(address);
   await page.getByRole('button', { name: 'Recevoir un lien de connexion' }).click();
