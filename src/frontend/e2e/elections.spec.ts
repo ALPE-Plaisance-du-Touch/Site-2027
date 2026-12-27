@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
-import { SESSIONS, apiAs, expect, test } from './support/test';
+import { SESSIONS, apiAs, expect, test, unfoldMenu } from './support/test';
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const notice = (page: Page) => page.getByRole('main').getByRole('status').first();
@@ -94,8 +94,10 @@ test.describe('a head of list', () => {
 
   test('opens its own list and the messages about its school, and nothing else', async ({ page }) => {
     await page.goto('/admin');
-    const screens = page.getByRole('region', { name: 'Vos écrans' }).getByRole('heading', { level: 3 });
-    await expect(screens).toHaveText(['Messages', 'Élections']);
+    await unfoldMenu(page);
+    // Folded sections included.
+    const menu = page.getByRole('navigation', { name: 'Administration' }).filter({ visible: true });
+    await expect(menu.getByRole('listitem', { includeHidden: true })).toHaveText(['Messages', 'Élections']);
 
     await page.goto('/admin/elections');
     await expect(page.getByRole('list', { name: /^Listes / }).getByRole('listitem')).toHaveCount(1);
