@@ -49,6 +49,8 @@ test.describe('the menu', () => {
     // Opening one folds the other.
     await menu.getByText('Contenu', { exact: true }).click();
     await expect(mandates).toHaveCount(0);
+    // A title is a button, not a text: the browser puts no text cursor in it.
+    expect(await page.evaluate(() => Boolean(getSelection()?.anchorNode?.parentElement?.closest('summary')))).toBe(false);
     await pages.click();
     await expect(title(page)).toHaveText('Pages');
     await unfoldMenu(page);
