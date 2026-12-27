@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -60,32 +61,30 @@ function ParentFields({ values, errors, idPrefix }: Pick<ParentFormState, 'value
   const id = (name: string) => `${idPrefix}-${name}`;
   return (
     <>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         <Input label="Prénom" id={id('firstName')} name="firstName" defaultValue={values.firstName} error={errors.firstName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
         <Input label="Nom de famille" id={id('lastName')} name="lastName" defaultValue={values.lastName} error={errors.lastName} autoComplete="off" maxLength={MAX_NAME_LENGTH} />
-      </div>
-      <Input
-        label="Adresse e-mail"
-        id={id('email')} name="email"
-        type="email"
-        defaultValue={values.email}
-        error={errors.email}
-        autoComplete="off"
-        maxLength={MAX_EMAIL_LENGTH}
-        optional
-      />
-      <Input
-        label="Téléphone"
-        id={id('phone')} name="phone"
-        type="tel"
-        hint="Sert aux groupes WhatsApp de l’association. Exemple&nbsp;: 06 12 34 56 78"
-        defaultValue={values.phone}
-        error={errors.phone}
-        autoComplete="off"
-        maxLength={MAX_PHONE_LENGTH}
-        optional
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
+        <Input
+          label="Adresse e-mail"
+          id={id('email')} name="email"
+          type="email"
+          defaultValue={values.email}
+          error={errors.email}
+          autoComplete="off"
+          maxLength={MAX_EMAIL_LENGTH}
+          optional
+        />
+        <Input
+          label="Téléphone"
+          id={id('phone')} name="phone"
+          type="tel"
+          hint="Sert aux groupes WhatsApp de l’association. Exemple&nbsp;: 06 12 34 56 78"
+          defaultValue={values.phone}
+          error={errors.phone}
+          autoComplete="off"
+          maxLength={MAX_PHONE_LENGTH}
+          optional
+        />
         <Input
           label="Métier"
           id={id('occupation')} name="occupation"
@@ -105,7 +104,7 @@ function ParentFields({ values, errors, idPrefix }: Pick<ParentFormState, 'value
           error={errors.careersForum}
           optional
         />
-      </div>
+      </Fields>
     </>
   );
 }
@@ -195,7 +194,7 @@ export function ChildForm({
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
       <FormError message={errors.form} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <Fields>
         <Select
           id={`${idPrefix}-school`}
           label="Établissement"
@@ -215,18 +214,18 @@ export function ChildForm({
           error={errors.level}
           optional
         />
-      </div>
-      <Input
-        id={`${idPrefix}-other`}
-        label="Autre établissement"
-        name="otherSchool"
-        hint="Seulement s’il n’est pas dans la liste&nbsp;: son nom et sa commune."
-        defaultValue={values.otherSchool}
-        error={errors.otherSchool}
-        autoComplete="off"
-        maxLength={MAX_TEXT_LENGTH}
-        optional
-      />
+        <Input
+          id={`${idPrefix}-other`}
+          label="Autre établissement"
+          name="otherSchool"
+          hint="Seulement s’il n’est pas dans la liste&nbsp;: son nom et sa commune."
+          defaultValue={values.otherSchool}
+          error={errors.otherSchool}
+          autoComplete="off"
+          maxLength={MAX_TEXT_LENGTH}
+          optional
+        />
+      </Fields>
       <Button type="submit" variant="outline" size="lg" disabled={isPending} className="self-start">
         {submitLabel}
       </Button>

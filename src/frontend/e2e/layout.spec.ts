@@ -27,9 +27,9 @@ function misaligned(page: Page): Promise<string[]> {
 test.describe('fields side by side', () => {
   test.use({ storageState: SESSIONS.admin });
 
-  for (const path of ['/contact', '/admin/agenda/nouveau', '/admin/familles/nouvelle', '/admin/actions/nouvelle', '/admin/reglages']) {
+  for (const path of ['/contact', '/admin/agenda/nouveau', '/admin/familles/nouvelle', '/admin/actions/nouvelle', '/admin/reglages', '/admin/etablissements/nouveau', '/admin/mandats/nouveau', '/admin/comptes/nouveau']) {
     test(`start at the same height on ${path}`, async ({ page }) => {
-      for (const width of [768, 1280]) {
+      for (const width of [768, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         await expect(page.locator('form .grid label').first()).toBeVisible();
@@ -109,6 +109,49 @@ test.describe('tables of the administration', () => {
           .map((table) => [...table.querySelectorAll('thead th')].map((cell) => Math.round(cell.getBoundingClientRect().left))),
       );
       expect(board, `${width} px`).toEqual(bureau);
+    }
+  });
+});
+
+test.describe('records and forms of the administration', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  for (const path of [
+    '/admin/reglages',
+    '/admin/familles/nouvelle',
+    '/admin/etablissements/nouveau',
+    '/admin/redirections/nouvelle',
+    '/admin/mandats/demo-dominique-2026',
+    '/admin/mandats/personnes/demo-dominique',
+    '/admin/elections/demo-liste-daudet',
+    '/admin/messages/demo-message-1',
+    '/admin/mediatheque/demo-media-son',
+  ]) {
+    test(`fill the width of a large screen on ${path}`, async ({ page }) => {
+      for (const width of [1280, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const unused = await page.locator('main').evaluate((main) => {
+          const right = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight);
+          const blocks = [...main.querySelectorAll('section, article')].map((block) => block.getBoundingClientRect().right);
+          return right - Math.max(...blocks);
+        });
+        expect(Math.abs(unused), `${width} px`).toBeLessThan(1);
+      }
+    });
+  }
+
+  test('put the panels of a family side by side, one below the other on a small screen', async ({ page }) => {
+    const top = async (name: RegExp) => (await page.getByRole('heading', { level: 2, name }).first().boundingBox())?.y ?? NaN;
+    for (const width of [1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/familles/demo-famille-demo');
+      expect(await top(/^Parent 1/), `${width} px`).toBe(await top(/^Enfants/));
+    }
+    for (const width of [320, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await top(/^Enfants/), `${width} px`).toBeGreaterThan(await top(/^Parent 1/));
     }
   });
 });

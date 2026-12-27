@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { PanelColumns } from '@/components/admin/PanelColumns';
 import { buttonClasses } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
 import { formatDay } from '@/lib/dates';
@@ -41,71 +42,77 @@ export default async function PersonPage({ params }: Props) {
         </Callout>
       ) : null}
 
-      <Panel title="Identité">
-        {canChange ? (
-          <PersonForm
-            key={[firstName, lastName, email].join('\u0000')}
-            action={updatePerson.bind(null, id)}
-            initial={{ firstName, lastName, email: email ?? '' }}
-          />
-        ) : (
-          <p className="m-0 wrap-anywhere">
-            {firstName} {lastName}
-            {email ? `, ${email}` : ''}
-          </p>
-        )}
-      </Panel>
+      <PanelColumns
+        aside={
+          <>
+            <Panel title="Mandats">
+              {mandates.length > 0 ? (
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {mandates.map((mandate) => (
+                    <li key={mandate.id}>
+                      <Link href={`/admin/mandats/${encodeURIComponent(mandate.id)}`}>
+                        {labelOf(FUNCTIONS, mandate.function)}
+                        {mandate.school ? ` ${mandate.school.shortName}` : ''}, {mandate.schoolYear.label}
+                      </Link>{' '}
+                      <span className="text-sm text-muted">
+                        ({labelOf(BODIES, mandate.body).toLowerCase()}
+                        {mandate.endedAt ? `, terminé le ${formatDay(mandate.endedAt)}` : ''})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="m-0">Aucun mandat.</p>
+              )}
+            </Panel>
 
-      <Panel title="Mandats">
-        {mandates.length > 0 ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {mandates.map((mandate) => (
-              <li key={mandate.id}>
-                <Link href={`/admin/mandats/${encodeURIComponent(mandate.id)}`}>
-                  {labelOf(FUNCTIONS, mandate.function)}
-                  {mandate.school ? ` ${mandate.school.shortName}` : ''}, {mandate.schoolYear.label}
-                </Link>{' '}
-                <span className="text-sm text-muted">
-                  ({labelOf(BODIES, mandate.body).toLowerCase()}
-                  {mandate.endedAt ? `, terminé le ${formatDay(mandate.endedAt)}` : ''})
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="m-0">Aucun mandat.</p>
-        )}
-      </Panel>
+            <Panel title="Présences">
+              {person.attendances.length > 0 ? (
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {person.attendances.map((event) => (
+                    <li key={event.id}>
+                      <Link href={`/admin/presences/${encodeURIComponent(event.id)}`}>{event.title}</Link>{' '}
+                      <span className="text-sm text-muted">({formatDay(event.startsAt)})</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="m-0">Aucune présence à un événement interne.</p>
+              )}
+            </Panel>
 
-      <Panel title="Présences">
-        {person.attendances.length > 0 ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {person.attendances.map((event) => (
-              <li key={event.id}>
-                <Link href={`/admin/presences/${encodeURIComponent(event.id)}`}>{event.title}</Link>{' '}
-                <span className="text-sm text-muted">({formatDay(event.startsAt)})</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="m-0">Aucune présence à un événement interne.</p>
-        )}
-      </Panel>
-
-      {canChange ? (
-        <Panel title="Suppression">
-          <p className="m-0">
-            Supprimer la fiche efface le nom et l’adresse de la personne. Ses fonctions restent
-            dans l’archive, sans nom.
-          </p>
-          <Link
-            href={`/admin/mandats/personnes/${encodeURIComponent(id)}/supprimer`}
-            className={`self-start ${buttonClasses({ variant: 'outline', size: 'lg' })}`}
-          >
-            Supprimer la personne
-          </Link>
+            {canChange ? (
+              <Panel title="Suppression">
+                <p className="m-0">
+                  Supprimer la fiche efface le nom et l’adresse de la personne. Ses fonctions restent
+                  dans l’archive, sans nom.
+                </p>
+                <Link
+                  href={`/admin/mandats/personnes/${encodeURIComponent(id)}/supprimer`}
+                  className={`self-start ${buttonClasses({ variant: 'outline', size: 'lg' })}`}
+                >
+                  Supprimer la personne
+                </Link>
+              </Panel>
+            ) : null}
+          </>
+        }
+      >
+        <Panel title="Identité">
+          {canChange ? (
+            <PersonForm
+              key={[firstName, lastName, email].join('\u0000')}
+              action={updatePerson.bind(null, id)}
+              initial={{ firstName, lastName, email: email ?? '' }}
+            />
+          ) : (
+            <p className="m-0 wrap-anywhere">
+              {firstName} {lastName}
+              {email ? `, ${email}` : ''}
+            </p>
+          )}
         </Panel>
-      ) : null}
+      </PanelColumns>
     </>
   );
 }

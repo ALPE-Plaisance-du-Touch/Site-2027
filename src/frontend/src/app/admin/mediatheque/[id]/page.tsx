@@ -17,9 +17,7 @@ export default async function MediaPage({ params }: Props) {
       <Link href={PATH} className="self-start py-2 font-bold">
         ← Médiathèque
       </Link>
-      <div className="max-w-narrow">
-        <MediaDetail media={media} list={null} headingLevel={1} />
-      </div>
+      <MediaDetail media={media} list={null} headingLevel={1} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -22,23 +23,25 @@ export function ArchiveForm({ action, initial, breakdowns }: { action: Action; i
           <Callout tone="danger" title={errors.form} />
         </div>
       ) : null}
-      <div className="grid gap-5 sm:grid-cols-3">
+      <Fields>
         <Input label="Familles adhérentes" name="memberFamilies" inputMode="numeric" defaultValue={values.memberFamilies} error={errors.memberFamilies} autoComplete="off" maxLength={6} />
         <Input label="Cotisations, en euros" name="fees" inputMode="decimal" defaultValue={values.fees} error={errors.fees} autoComplete="off" maxLength={12} />
         <Input label="Dons, en euros" name="donations" inputMode="decimal" defaultValue={values.donations} error={errors.donations} autoComplete="off" maxLength={12} optional />
-      </div>
-      {breakdowns.map(({ name, title }) => (
-        <Textarea
-          key={name}
-          label={title}
-          name={name}
-          hint="Une ligne par valeur&nbsp;: «&nbsp;Libellé&nbsp;: nombre&nbsp;». Moins de 5&nbsp;: regroupé dans «&nbsp;Autres&nbsp;»."
-          defaultValue={values[name]}
-          error={errors[name]}
-          rows={4}
-          optional
-        />
-      ))}
+      </Fields>
+      <Fields>
+        {breakdowns.map(({ name, title }) => (
+          <Textarea
+            key={name}
+            label={title}
+            name={name}
+            hint="Une ligne par valeur&nbsp;: «&nbsp;Libellé&nbsp;: nombre&nbsp;». Moins de 5&nbsp;: regroupé dans «&nbsp;Autres&nbsp;»."
+            defaultValue={values[name]}
+            error={errors[name]}
+            rows={4}
+            optional
+          />
+        ))}
+      </Fields>
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         Enregistrer l’archive
       </Button>

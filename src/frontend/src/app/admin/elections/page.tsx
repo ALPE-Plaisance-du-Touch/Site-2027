@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { Fields } from '@/components/admin/Fields';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -68,7 +69,9 @@ export default async function ElectionsPage({ searchParams }: PageProps<'/admin/
         <Panel title="Nouvelle liste">
           <form action={createList} className="flex flex-col gap-5">
             <input type="hidden" name="firstYear" value={year} />
-            <Select label="Établissement" name="schoolId" placeholder="Choisissez" options={withoutList} />
+            <Fields>
+              <Select label="Établissement" name="schoolId" placeholder="Choisissez" options={withoutList} />
+            </Fields>
             <Button type="submit" size="lg" className="self-start">
               Créer la liste
             </Button>

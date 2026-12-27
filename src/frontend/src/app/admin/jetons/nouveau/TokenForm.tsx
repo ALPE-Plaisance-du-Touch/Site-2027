@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { Fields } from '@/components/admin/Fields';
 import { useFocusOnError } from '@/components/admin/useFocusOnError';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -52,43 +53,49 @@ export function TokenForm() {
   const errors = state?.errors ?? {};
   return (
     <form ref={form} action={submit} noValidate className="flex flex-col gap-5">
-      <Input
-        label="Nom du jeton"
-        name="label"
-        defaultValue={values?.label}
-        error={errors.label}
-        hint="Dites à quoi il sert, sans nom de personne."
-        autoComplete="off"
-        maxLength={80}
-        required
-      />
+      <Fields>
+        <Input
+          label="Nom du jeton"
+          name="label"
+          defaultValue={values?.label}
+          error={errors.label}
+          hint="Dites à quoi il sert, sans nom de personne."
+          autoComplete="off"
+          maxLength={80}
+          required
+        />
+      </Fields>
       <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
         <legend className="pb-2 text-sm font-bold text-strong">Ce que le jeton peut faire</legend>
-        {Array.from(SCOPES, ([scope, label]) => (
-          <Checkbox
-            key={scope}
-            id={`scope-${scope.replace(':', '-')}`}
-            name="scopes"
-            value={scope}
-            label={label}
-            defaultChecked={values?.scopes.includes(scope)}
-            aria-invalid={errors.scopes ? true : undefined}
-            aria-describedby={errors.scopes ? 'scopes-error' : undefined}
-          />
-        ))}
+        <div className="grid gap-3 @fields-2:grid-cols-2 @fields-3:grid-cols-3">
+          {Array.from(SCOPES, ([scope, label]) => (
+            <Checkbox
+              key={scope}
+              id={`scope-${scope.replace(':', '-')}`}
+              name="scopes"
+              value={scope}
+              label={label}
+              defaultChecked={values?.scopes.includes(scope)}
+              aria-invalid={errors.scopes ? true : undefined}
+              aria-describedby={errors.scopes ? 'scopes-error' : undefined}
+            />
+          ))}
+        </div>
         {errors.scopes ? <FieldError id="scopes">{errors.scopes}</FieldError> : null}
       </fieldset>
-      <Select
-        key={values?.lifetime}
-        label="Durée"
-        name="lifetime"
-        placeholder="Choisissez une durée"
-        options={LIFETIMES}
-        defaultValue={values?.lifetime ?? ''}
-        error={errors.lifetime}
-        hint="Choisissez la plus courte qui convient."
-        required
-      />
+      <Fields>
+        <Select
+          key={values?.lifetime}
+          label="Durée"
+          name="lifetime"
+          placeholder="Choisissez une durée"
+          options={LIFETIMES}
+          defaultValue={values?.lifetime ?? ''}
+          error={errors.lifetime}
+          hint="Choisissez la plus courte qui convient."
+          required
+        />
+      </Fields>
       <Button type="submit" size="lg" disabled={isPending} className="self-start">
         Créer le jeton
       </Button>

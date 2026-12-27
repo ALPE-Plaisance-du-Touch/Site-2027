@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { PanelColumns } from '@/components/admin/PanelColumns';
 import { PhotoForm } from '@/components/admin/PhotoForm';
 import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
@@ -48,50 +49,23 @@ export default async function AccountPage({ params }: Props) {
         }
       />
 
-      <Panel title="Identité et rôle">
-        <AccountForm
-          // A new form after each change, so that it starts from what is stored.
-          key={[name, email, role].join()}
-          action={updateAccount.bind(null, id)}
-          initial={{ name, email, role }}
-          submitLabel="Enregistrer"
-        />
-      </Panel>
-
-      <Panel title="Personne de l’association">
-        <LinkForm
-          key={account.guardianId ?? ''}
-          action={linkAccount.bind(null, id)}
-          guardianId={account.guardianId ?? ''}
-          people={people.items.map((person) => [
-            person.id,
-            `${person.lastName} ${person.firstName}`,
-          ])}
-        />
-        {account.guardianId ? (
-          <Link
-            href={`/admin/mandats/personnes/${encodeURIComponent(account.guardianId)}`}
-            className="self-start"
-          >
-            Voir la fiche et les mandats de cette personne
-          </Link>
-        ) : null}
-      </Panel>
-
-      <Panel title="Photo">
-        {hasMandate ? (
+      <PanelColumns
+        aside={
           <>
-            <p className="m-0">
-              La page «&nbsp;L’équipe&nbsp;» la montre avec l’accord d’affichage de la personne seulement. Elle peut aussi la changer
-              elle-même, dans «&nbsp;Mon compte&nbsp;».
-            </p>
-            <PhotoForm
-              key={photo?.id ?? ''}
-              name={name}
-              photo={photo}
-              save={saveAccountPhoto.bind(null, id)}
-              remove={removeAccountPhoto.bind(null, id)}
-            />
+            <Panel title="Photo">
+              {hasMandate ? (
+                <>
+                  <p className="m-0">
+                    La page «&nbsp;L’équipe&nbsp;» la montre avec l’accord d’affichage de la personne seulement. Elle peut aussi la changer
+                    elle-même, dans «&nbsp;Mon compte&nbsp;».
+                  </p>
+                  <PhotoForm
+                    key={photo?.id ?? ''}
+                    name={name}
+                    photo={photo}
+                    save={saveAccountPhoto.bind(null, id)}
+                    remove={removeAccountPhoto.bind(null, id)}
+                  />
           </>
         ) : (
           <p className="m-0">
@@ -114,40 +88,73 @@ export default async function AccountPage({ params }: Props) {
             download={`donnees-personnelles-${id}.json`}
             className={SECONDARY_LINK}
           >
-            Exporter ses données
-          </a>
-        </div>
-      </Panel>
+              Exporter ses données
+            </a>
+          </div>
+        </Panel>
 
-      <Panel title="Accès">
-        {status === 'active' ? (
-          <>
-            <p className="m-0">
-              Désactiver le compte empêche la personne de se connecter. Vous pourrez le réactiver.
-            </p>
-            <Link href={`${path}/desactiver`} className={`self-start ${SECONDARY_LINK}`}>
-              Désactiver le compte
-            </Link>
-          </>
-        ) : (
-          <>
-            <p className="m-0">
-              Ce compte est désactivé&nbsp;: la personne ne peut plus se connecter. Vous pouvez le
-              réactiver, ou le supprimer définitivement.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <form action={enableAccount.bind(null, id)}>
-                <Button type="submit" variant="outline" size="lg">
-                  Réactiver le compte
-                </Button>
-              </form>
-              <Link href={`${path}/supprimer`} className={SECONDARY_LINK}>
-                Supprimer le compte
+        <Panel title="Accès">
+          {status === 'active' ? (
+            <>
+              <p className="m-0">
+                Désactiver le compte empêche la personne de se connecter. Vous pourrez le réactiver.
+              </p>
+              <Link href={`${path}/desactiver`} className={`self-start ${SECONDARY_LINK}`}>
+                Désactiver le compte
               </Link>
-            </div>
-          </>
-        )}
-      </Panel>
+            </>
+          ) : (
+            <>
+              <p className="m-0">
+                Ce compte est désactivé&nbsp;: la personne ne peut plus se connecter. Vous pouvez le
+                réactiver, ou le supprimer définitivement.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <form action={enableAccount.bind(null, id)}>
+                  <Button type="submit" variant="outline" size="lg">
+                    Réactiver le compte
+                  </Button>
+                </form>
+                <Link href={`${path}/supprimer`} className={SECONDARY_LINK}>
+                  Supprimer le compte
+                </Link>
+              </div>
+            </>
+          )}
+        </Panel>
+            </>
+          }
+        >
+        <Panel title="Identité et rôle">
+          <AccountForm
+            // A new form after each change, so that it starts from what is stored.
+            key={[name, email, role].join()}
+            action={updateAccount.bind(null, id)}
+            initial={{ name, email, role }}
+            submitLabel="Enregistrer"
+          />
+        </Panel>
+
+        <Panel title="Personne de l’association">
+          <LinkForm
+            key={account.guardianId ?? ''}
+            action={linkAccount.bind(null, id)}
+            guardianId={account.guardianId ?? ''}
+            people={people.items.map((person) => [
+              person.id,
+              `${person.lastName} ${person.firstName}`,
+            ])}
+          />
+          {account.guardianId ? (
+            <Link
+              href={`/admin/mandats/personnes/${encodeURIComponent(account.guardianId)}`}
+              className="self-start"
+            >
+              Voir la fiche et les mandats de cette personne
+            </Link>
+          ) : null}
+        </Panel>
+      </PanelColumns>
     </>
   );
 }

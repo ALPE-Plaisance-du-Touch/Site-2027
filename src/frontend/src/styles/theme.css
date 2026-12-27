@@ -87,6 +87,10 @@
   --container-files-3: 400px;
   --container-files-4: 580px;
   --container-files-6: 880px;
+  /* The administration: fields per row of a panel, and panels side by side. */
+  --container-fields-2: 560px;
+  --container-fields-3: 1100px;
+  --container-panels: 920px;
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
