@@ -14,6 +14,8 @@ const PUBLIC_PAGES = [
   '/une-adresse-qui-n-existe-pas',
   '/association',
   '/association/informations-pratiques',
+  // Holds a document and a recording.
+  '/association/statuts',
   '/association/equipe',
   '/actions',
   '/actions/bourse-aux-vetements',
@@ -68,6 +70,7 @@ const ADMIN_PAGES = [
   '/admin/mediatheque?type=sans-texte&recherche=affiche',
   '/admin/mediatheque?recherche=bourse&fichier=demo-media-bourse',
   '/admin/mediatheque?type=documents&recherche=programme&fichier=demo-media-programme&fait=fichier-modifie',
+  '/admin/mediatheque?type=audio&recherche=carillon&fichier=demo-media-son',
   '/admin/mediatheque/demo-media-affiche',
   '/admin/mediatheque/demo-media-cour?erreur=media_in_use',
   '/admin/mediatheque/demo-media-programme/supprimer',

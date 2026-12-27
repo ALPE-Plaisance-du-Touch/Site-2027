@@ -1,10 +1,10 @@
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
+import { formatIcon, formatName } from '@/components/content/file-formats';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import type { Media } from '@/lib/api-types';
 import { formatSize } from './limits';
-import { PATH, imageSources, lacksAltText } from './read';
+import { PATH, imageSources, lacksAltText, lacksTranscript } from './read';
 
 interface MediaCardProps {
   media: Media;
@@ -18,7 +18,7 @@ const SIZES = '(min-width: 64rem) 190px, (min-width: 40rem) 25vw, 50vw';
 
 /** One file of the grid. Its name opens it: beside the list on a wide screen, alone on a phone. */
 export function MediaCard({ media, selectHref, isSelected }: MediaCardProps) {
-  const { id, kind, fileName, size, width, height } = media;
+  const { id, kind, fileName, contentType, size, width, height } = media;
   const isImage = kind === 'IMAGE';
   // Two lines at most: the file once open gives its whole name.
   const linkClass = 'text-sm font-bold wrap-anywhere';
@@ -43,7 +43,7 @@ export function MediaCard({ media, selectHref, isSelected }: MediaCardProps) {
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <Icon icon={faFilePdf} className="h-8 text-muted" />
+          <Icon icon={formatIcon(contentType)} className="h-8 text-muted" />
         )}
       </div>
       <div className="flex flex-col items-start gap-2 p-3">
@@ -59,11 +59,16 @@ export function MediaCard({ media, selectHref, isSelected }: MediaCardProps) {
           {name}
         </Link>
         <p className="m-0 text-xs text-muted">
-          {isImage ? 'Image' : 'PDF'} · <span className="whitespace-nowrap">{formatSize(size)}</span>
+          <span className="inline-block first-letter:uppercase">{isImage ? 'Image' : formatName(contentType)}</span> · <span className="whitespace-nowrap">{formatSize(size)}</span>
         </p>
         {lacksAltText(media) ? (
           <Badge tone="warning">
             À décrire<span className="sr-only">&nbsp;: texte alternatif manquant</span>
+          </Badge>
+        ) : null}
+        {lacksTranscript(media) ? (
+          <Badge tone="warning">
+            À transcrire<span className="sr-only">&nbsp;: transcription manquante</span>
           </Badge>
         ) : null}
       </div>

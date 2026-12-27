@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import type { Media } from '@/lib/api-types';
+import type { Media, MediaKind } from '@/lib/api-types';
 import { callAsAccount } from '@/lib/session';
 import {
   MAX_ALT_TEXT_LENGTH,
@@ -9,6 +9,7 @@ import {
   MAX_CREDIT_LENGTH,
   MAX_FILES,
   MAX_FILE_BYTES,
+  MAX_TRANSCRIPT_LENGTH,
   formatSize,
 } from './limits';
 
@@ -22,7 +23,9 @@ export interface UploadState {
 }
 
 const REASONS: Record<string, string> = {
-  unsupported_file: 'ce n’est ni une image JPEG, PNG ou WebP, ni un document PDF',
+  unsupported_file: 'ce n’est pas une image, un document ou un enregistrement sonore que le site accepte',
+  heic_image: 'le site ne lit pas les photos HEIC\u00a0: convertissez-la en JPEG, ou envoyez-la depuis le téléphone',
+  document_with_macros: 'il contient des macros\u00a0: enregistrez-le sans elles (.docx, .xlsx, .pptx) ou en PDF',
   file_too_large: `il dépasse ${formatSize(MAX_FILE_BYTES)}`,
   no_file: 'le fichier est vide',
 };
@@ -70,7 +73,7 @@ export async function uploadFiles(_previous: UploadState | null, form: FormData)
   };
 }
 
-type TextField = 'altText' | 'caption' | 'credit';
+type TextField = 'altText' | 'transcript' | 'caption' | 'credit';
 
 export interface TextsState {
   values: Record<TextField, string> & { peopleConsent: boolean };
@@ -79,6 +82,7 @@ export interface TextsState {
 
 const LENGTHS: Record<TextField, number> = {
   altText: MAX_ALT_TEXT_LENGTH,
+  transcript: MAX_TRANSCRIPT_LENGTH,
   caption: MAX_CAPTION_LENGTH,
   credit: MAX_CREDIT_LENGTH,
 };
@@ -99,14 +103,16 @@ function backTo(id: string, list: string | null): string {
  */
 export async function updateTexts(
   id: string,
-  isImage: boolean,
+  kind: MediaKind,
   list: string | null,
   _previous: TextsState | null,
   form: FormData,
 ): Promise<TextsState> {
-  const read = (name: TextField) => String(form.get(name) ?? '').trim();
+  // A browser sends the line breaks of a field as two characters, and counts one.
+  const read = (name: TextField) => String(form.get(name) ?? '').replace(/\r\n/g, '\n').trim();
   const values = {
     altText: read('altText'),
+    transcript: read('transcript'),
     caption: read('caption'),
     credit: read('credit'),
     peopleConsent: form.get('peopleConsent') === 'on',
@@ -121,7 +127,8 @@ export async function updateTexts(
     method: 'PATCH',
     body: {
       // A document has no alt text: its link names it.
-      ...(isImage && { altText: values.altText || null }),
+      ...(kind === 'IMAGE' && { altText: values.altText || null }),
+      ...(kind === 'AUDIO' && { transcript: values.transcript || null }),
       caption: values.caption || null,
       credit: values.credit || null,
       peopleConsent: values.peopleConsent,

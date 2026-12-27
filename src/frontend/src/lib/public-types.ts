@@ -15,9 +15,9 @@ export interface PublicSettings {
 /** A file of the library as a page shows it, without who sent it nor when. */
 export type PublicFile = Pick<
   Media,
-  'id' | 'kind' | 'contentType' | 'size' | 'width' | 'height' | 'altText' | 'caption' | 'credit' | 'versions'
+  'id' | 'kind' | 'contentType' | 'size' | 'width' | 'height' | 'altText' | 'transcript' | 'caption' | 'credit' | 'versions'
 > & {
-  /** Documents only: the name it is downloaded under. */
+  /** The name it is downloaded under; null for an image. */
   fileName: string | null;
 };
 

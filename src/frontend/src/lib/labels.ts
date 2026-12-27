@@ -306,6 +306,7 @@ export const FIELDS = new Map([
   ['firstName', 'Prénom'],
   ['lastName', 'Nom de famille'],
   ['altText', 'Texte alternatif'],
+  ['transcript', 'Transcription'],
   ['caption', 'Légende'],
   ['credit', 'Crédit'],
   ['peopleConsent', 'Accord des personnes'],

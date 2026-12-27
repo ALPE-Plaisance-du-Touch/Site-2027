@@ -9,7 +9,7 @@ import { uploadFiles, type UploadState } from './actions';
 import { ACCEPTED_TYPES, MAX_FILES, MAX_FILE_BYTES, MAX_SEND_BYTES, formatSize } from './limits';
 
 const ID = 'fichiers';
-const HINT = `Images JPEG, PNG ou WebP, et documents PDF\u00a0: ${formatSize(MAX_FILE_BYTES)} au plus chacun, ${MAX_FILES} fichiers et ${formatSize(MAX_SEND_BYTES)} au plus par envoi. Les images perdent leurs métadonnées (lieu, appareil)\u00a0; un PDF garde les siennes, comme son auteur.`;
+const HINT = `Images (JPEG, PNG, WebP, GIF, AVIF, TIFF), documents (PDF, Word, Excel, PowerPoint, LibreOffice) et enregistrements sonores (MP3, M4A, Ogg, WAV)\u00a0: ${formatSize(MAX_FILE_BYTES)} au plus chacun, ${MAX_FILES} fichiers et ${formatSize(MAX_SEND_BYTES)} au plus par envoi. Les images perdent leurs métadonnées (lieu, appareil), et une image animée son mouvement\u00a0; les documents et les enregistrements gardent les leurs, comme leur auteur.`;
 
 /** A form of its own, which works without JavaScript. Each file is added or refused on its own. */
 /** `list` holds the filters of the list, to come back to once the files are added. */

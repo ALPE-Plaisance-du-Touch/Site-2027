@@ -15,7 +15,7 @@ import {
   accountOf,
   checkContentFiles,
   recordUses,
-  refuseMissingAltText,
+  refuseUndescribedFiles,
   type ContentFiles,
 } from './publication.js';
 import type { RichContent } from './rich-content.js';
@@ -323,7 +323,7 @@ export function updateEvent(
 
     const files = await checkFields(tx, after, reach, id);
     // A published event stays publishable at each save.
-    if (before.state === 'PUBLISHED') await refuseMissingAltText(tx, files);
+    if (before.state === 'PUBLISHED') await refuseUndescribedFiles(tx, files);
 
     const event = await tx.event.update({
       where: { id },
@@ -358,7 +358,7 @@ export function publishEvent(
 ): Promise<EventRecord> {
   return writeEvents(db, author, async (tx, audit) => {
     const before = await findEvent(tx, id, reach);
-    await refuseMissingAltText(tx, filesOf(currentInput(before)));
+    await refuseUndescribedFiles(tx, filesOf(currentInput(before)));
     const event = await tx.event.update({
       where: { id },
       data: { state: 'PUBLISHED', publishedAt, updatedById: await accountOf(tx, author) },

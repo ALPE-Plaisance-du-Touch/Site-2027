@@ -5,7 +5,7 @@ import {
   faArrowRotateRight,
   faBold,
   faCircleInfo,
-  faFilePdf,
+  faFileLines,
   faHandPointer,
   faHeading,
   faImage,
@@ -16,6 +16,7 @@ import {
   faQuoteRight,
   faTable,
   faTableColumns,
+  faVolumeHigh,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEditorState, type Editor } from '@tiptap/react';
@@ -135,6 +136,8 @@ export function Toolbar({ editor, library, editorId }: ToolbarProps) {
   function pick(media: Media) {
     if (media.kind === 'IMAGE') {
       chain().insertContent({ type: 'image', attrs: { mediaId: media.id, caption: null, decorative: false } }).run();
+    } else if (media.kind === 'AUDIO') {
+      chain().insertContent({ type: 'audio', attrs: { mediaId: media.id, title: null } }).run();
     } else {
       chain().insertContent({ type: 'document', attrs: { mediaId: media.id, label: null } }).run();
     }
@@ -154,7 +157,8 @@ export function Toolbar({ editor, library, editorId }: ToolbarProps) {
     ],
     [
       { label: 'Image', icon: faImage, run: () => setPicker('IMAGE') },
-      { label: 'Document à télécharger', icon: faFilePdf, run: () => setPicker('DOCUMENT') },
+      { label: 'Document à télécharger', icon: faFileLines, run: () => setPicker('DOCUMENT') },
+      { label: 'Enregistrement sonore', icon: faVolumeHigh, run: () => setPicker('AUDIO') },
       { label: 'Encadré', icon: faCircleInfo, run: () => chain().insertContent(CALLOUT).run() },
       { label: 'Tableau', icon: faTable, run: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
       { label: 'Deux colonnes', icon: faTableColumns, disabled: !state.canColumns, run: () => chain().insertContent(COLUMNS).run() },

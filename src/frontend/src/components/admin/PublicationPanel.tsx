@@ -15,6 +15,8 @@ interface PublicationPanelProps {
   previewHref: string;
   /** Images that kept the last publication from going through, from the address. */
   missingAltText: string[];
+  /** Recordings that did, likewise. */
+  missingTranscript: string[];
 }
 
 export function PublicationBadge({ status }: { status: PublicationStatus }) {
@@ -23,9 +25,21 @@ export function PublicationBadge({ status }: { status: PublicationStatus }) {
   return <Badge>Brouillon</Badge>;
 }
 
+function FileLinks({ ids }: { ids: string[] }) {
+  return (
+    <ul className="m-0 mt-2 list-disc pl-5">
+      {ids.map((id) => (
+        <li key={id}>
+          <Link href={`/admin/mediatheque/${encodeURIComponent(id)}`}>Ouvrir le fichier {id}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** State, preview and publication of a content. Forms of their own: they work without JavaScript. */
 export function PublicationPanel(props: PublicationPanelProps) {
-  const { status, publishedAt, missingAltText } = props;
+  const { status, publishedAt, missingAltText, missingTranscript } = props;
   const isDraft = status === 'DRAFT';
   return (
     <section
@@ -50,13 +64,13 @@ export function PublicationPanel(props: PublicationPanelProps) {
       {missingAltText.length > 0 ? (
         <Callout tone="danger" title="Ces images n’ont pas de texte alternatif">
           <p className="m-0">Écrivez-le dans la médiathèque, ou marquez l’image décorative dans le contenu.</p>
-          <ul className="m-0 mt-2 list-disc pl-5">
-            {missingAltText.map((id) => (
-              <li key={id}>
-                <Link href={`/admin/mediatheque/${encodeURIComponent(id)}`}>Ouvrir le fichier {id}</Link>
-              </li>
-            ))}
-          </ul>
+          <FileLinks ids={missingAltText} />
+        </Callout>
+      ) : null}
+      {missingTranscript.length > 0 ? (
+        <Callout tone="danger" title="Ces enregistrements sonores n’ont pas de transcription">
+          <p className="m-0">Écrivez-la dans la médiathèque, pour qui ne peut pas les entendre.</p>
+          <FileLinks ids={missingTranscript} />
         </Callout>
       ) : null}
 

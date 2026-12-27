@@ -148,12 +148,13 @@ async function recordCreations(
   return created.length;
 }
 
-/** Plain images and a one-page PDF: enough to try the library without anyone's photo. */
+/** Plain images, a one-page PDF and three notes: enough to try the library without anyone's photo. */
 const DEMO_FILES: {
   id: string;
   fileName: string;
   make: () => Promise<Buffer>;
   altText?: string;
+  transcript?: string;
   caption?: string;
 }[] = [
   {
@@ -175,6 +176,12 @@ const DEMO_FILES: {
     make: () => plainImage(800, 1100, '#3f8f5a', 'png'),
   },
   { id: 'demo-media-programme', fileName: 'programme-forum.pdf', make: async () => demoPdf() },
+  {
+    id: 'demo-media-son',
+    fileName: 'carillon.wav',
+    make: async () => demoSound(),
+    transcript: 'Trois notes de carillon, de la plus grave à la plus aiguë. Personne ne parle.',
+  },
   // Plain squares in place of faces: no real person's photo in the demonstration.
   {
     id: 'demo-media-portrait-1',
@@ -249,6 +256,36 @@ function plainImage(width: number, height: number, colour: string, format: 'jpeg
   return (format === 'jpeg' ? image.jpeg() : image.png()).toBuffer();
 }
 
+/** Three notes, one after the other: enough to try the player without anyone's voice. */
+function demoSound(): Buffer {
+  const rate = 8000;
+  const notes = [523.25, 659.25, 783.99];
+  const noteLength = rate;
+  const samples = Buffer.alloc(notes.length * noteLength * 2);
+  notes.forEach((frequency, note) => {
+    for (let at = 0; at < noteLength; at += 1) {
+      const loudness = 8000 * Math.exp((-4 * at) / noteLength);
+      const sample = loudness * Math.sin((2 * Math.PI * frequency * at) / rate);
+      samples.writeInt16LE(Math.round(sample), (note * noteLength + at) * 2);
+    }
+  });
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0, 'latin1');
+  header.writeUInt32LE(36 + samples.length, 4);
+  header.write('WAVEfmt ', 8, 'latin1');
+  header.writeUInt32LE(16, 16);
+  // Whole samples, one channel, 16 bits each.
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36, 'latin1');
+  header.writeUInt32LE(samples.length, 40);
+  return Buffer.concat([header, samples]);
+}
+
 /** One empty A4 page. */
 function demoPdf(): Buffer {
   const objects = [
@@ -312,7 +349,12 @@ const DEMO_ACTIONS: (NewAction & { publish: boolean })[] = [
 ];
 
 /** A small tree of background pages. Parents come before their children. */
-const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSlug?: string })[] = [
+const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & {
+  body: string;
+  /** Played after the text: Markdown has no recording. */
+  recording?: { mediaId: string; title: string };
+  parentSlug?: string;
+})[] = [
   {
     title: 'L’association',
     slug: 'association',
@@ -333,6 +375,7 @@ const DEMO_PAGES: (Omit<NewPage, 'body' | 'parentId'> & { body: string; parentSl
     slug: 'statuts',
     parentSlug: 'association',
     body: 'Texte de démonstration.\n\n[Le programme du forum](/api/media/demo-media-programme/file)',
+    recording: { mediaId: 'demo-media-son', title: 'Le carillon de démonstration' },
   },
   // The drafts of lot 7, to be completed with the association's details before the go-live.
   { title: 'Mentions légales', slug: 'mentions-legales', body: LEGAL_PAGES['mentions-legales']! },
@@ -528,13 +571,15 @@ export async function seedDemoContent(
     if (publish) await publishAction(db, SYSTEM, action.id);
     count += 1;
   }
-  for (const { parentSlug, body, ...input } of DEMO_PAGES) {
+  for (const { parentSlug, body, recording, ...input } of DEMO_PAGES) {
     const parent = parentSlug
       ? await db.page.findFirst({ where: { slug: parentSlug, parentId: null } })
       : null;
     const parentId = parent?.id ?? null;
     if (await db.page.findFirst({ where: { slug: input.slug, parentId } })) continue;
-    const page = await createPage(db, SYSTEM, { ...input, parentId, body: markdownToRichContent(body) });
+    const content = markdownToRichContent(body);
+    if (recording) content.content.push({ type: 'audio', attrs: recording });
+    const page = await createPage(db, SYSTEM, { ...input, parentId, body: content });
     await publishPage(db, SYSTEM, page.id);
     count += 1;
   }
@@ -552,11 +597,15 @@ export async function seedDemoMedia(db: Database, config: AppConfig): Promise<nu
     select: { id: true },
   });
   let count = 0;
-  for (const { id, fileName, make, altText, caption } of DEMO_FILES) {
+  for (const { id, fileName, make, altText, transcript, caption } of DEMO_FILES) {
     if (existing.some((media) => media.id === id)) continue;
     await storeFile(db, SYSTEM, fileName, await cleanFile(await make()), id);
-    if (altText || caption) {
-      await updateTexts(db, SYSTEM, id, { altText: altText ?? null, caption: caption ?? null });
+    if (altText || transcript || caption) {
+      await updateTexts(db, SYSTEM, id, {
+        altText: altText ?? null,
+        transcript: transcript ?? null,
+        caption: caption ?? null,
+      });
     }
     count += 1;
   }

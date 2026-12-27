@@ -6,7 +6,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import type { Media } from '@/lib/api-types';
 import { isAllowedHref } from '@/lib/rich-content';
-import { ButtonView, CalloutView, DocumentView, ImageView } from './NodeViews';
+import { AudioView, ButtonView, CalloutView, DocumentView, ImageView } from './NodeViews';
 
 /**
  * The editor's schema is the closed list of blocks of the API (src/backend/src/content/
@@ -55,6 +55,19 @@ const Document = Node.create<LibraryOptions>({
   parseHTML: () => [{ tag: 'p[data-document-id]' }],
   renderHTML: ({ HTMLAttributes }) => ['p', { 'data-document-id': HTMLAttributes.mediaId }],
   addNodeView: () => ReactNodeViewRenderer(DocumentView),
+});
+
+/** A recording of the library, played in the page, under a title of its own. */
+const Audio = Node.create<LibraryOptions>({
+  name: 'audio',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addOptions: () => ({ library: [] }),
+  addAttributes: () => ({ mediaId: { default: null }, title: { default: null } }),
+  parseHTML: () => [{ tag: 'p[data-audio-id]' }],
+  renderHTML: ({ HTMLAttributes }) => ['p', { 'data-audio-id': HTMLAttributes.mediaId }],
+  addNodeView: () => ReactNodeViewRenderer(AudioView),
 });
 
 const Callout = Node.create({
@@ -135,6 +148,7 @@ export function editorExtensions(library: Media[]): Extensions {
     TableHeader.extend({ content: TEXT_BLOCKS, addAttributes: cellAttributes }),
     Image.configure({ library }),
     Document.configure({ library }),
+    Audio.configure({ library }),
     Callout,
     Button,
     Columns,

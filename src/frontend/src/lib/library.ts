@@ -1,6 +1,6 @@
 import 'server-only';
 import { callApi } from './api';
-import type { Media, Page } from './api-types';
+import type { Media, MediaKind, Page } from './api-types';
 import { mediaIdsOf, type RichContent } from './rich-content';
 import { readAsAccount } from './session';
 
@@ -25,10 +25,10 @@ export function filesOfContent(content: RichContent, others: (string | null)[] =
 
 /** What the editor and the image fields offer: the latest files, and those the content already uses. */
 export async function readLibrary(used: (string | null)[] = []): Promise<Media[]> {
-  const read = (kind: 'IMAGE' | 'DOCUMENT') =>
+  const read = (kind: MediaKind) =>
     readAsAccount<Page<Media>>(`/api/media?kind=${kind}&pageSize=${OFFERED}`);
-  const [images, documents] = await Promise.all([read('IMAGE'), read('DOCUMENT')]);
-  const offered = [...images.items, ...documents.items];
+  const lists = await Promise.all((['IMAGE', 'DOCUMENT', 'AUDIO'] as const).map(read));
+  const offered = lists.flatMap(({ items }) => items);
   const missing = used.filter((id): id is string => Boolean(id) && !offered.some((media) => media.id === id));
   return [...offered, ...Object.values(await readFiles(missing))];
 }

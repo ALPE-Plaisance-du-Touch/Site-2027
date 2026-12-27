@@ -123,6 +123,25 @@ describe('pages', () => {
     expect((await change(page.id, { shareImageId: 'with-alt' })).statusCode).toBe(200);
   });
 
+  it('cannot be published while they play a recording without transcript', async () => {
+    await insertMedia(context, 'interview', { kind: 'AUDIO' });
+    const body = { type: 'doc', content: [{ type: 'audio', attrs: { mediaId: 'interview', title: 'Interview' } }] };
+    const page = await created({ title: 'Interview', slug: 'interview', body });
+
+    const refused = await post(page.id, 'publish');
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ error: 'missing_transcript' });
+    expect(refused.json<{ message: string }>().message).toContain('interview');
+
+    await context.app.db.media.update({ where: { id: 'interview' }, data: { transcript: 'Bonjour.' } });
+    expect((await post(page.id, 'publish')).statusCode).toBe(200);
+    // The public page gets what it needs to play it, and to say it.
+    const shown = await call(context, null, { url: '/api/public/pages', query: { path: '/interview' } });
+    expect(shown.json()).toMatchObject({
+      files: { interview: { kind: 'AUDIO', fileName: 'interview.mp3', transcript: 'Bonjour.' } },
+    });
+  });
+
   it('take Markdown, store checked JSON and record the files they use', async () => {
     const page = await created({
       title: 'Infos pratiques',

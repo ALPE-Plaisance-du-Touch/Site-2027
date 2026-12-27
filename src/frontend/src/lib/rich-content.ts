@@ -61,7 +61,7 @@ export function* walk(nodes: RichNode[] = []): Generator<RichNode> {
 /** The files a content shows or offers, each once. */
 export function mediaIdsOf(content: RichContent): string[] {
   const ids = [...walk(content.content)]
-    .filter(({ type }) => type === 'image' || type === 'document')
+    .filter(({ type }) => type === 'image' || type === 'document' || type === 'audio')
     .map(({ attrs }) => attrs?.mediaId)
     .filter((id): id is string => typeof id === 'string');
   return [...new Set(ids)];

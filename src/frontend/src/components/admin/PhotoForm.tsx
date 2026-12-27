@@ -9,7 +9,7 @@ import { ACCEPTED_IMAGES, type PhotoFormState } from './photo-form';
 import { useFocusOnError } from './useFocusOnError';
 
 const ID = 'photo';
-const HINT = 'Une image JPEG, PNG ou WebP, de 10\u00a0Mo au plus. Le site la recadre en carré et retire ses métadonnées (lieu, appareil).';
+const HINT = 'Une image JPEG, PNG, WebP, GIF, AVIF ou TIFF, de 10\u00a0Mo au plus. Le site la recadre en carré et retire ses métadonnées (lieu, appareil).';
 
 interface PhotoFormProps {
   name: string;

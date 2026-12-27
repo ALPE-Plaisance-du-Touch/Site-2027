@@ -211,7 +211,7 @@ export async function pageRoutes(app: FastifyInstance): Promise<void> {
       config: CONTENT_WRITE,
       schema: {
         summary: 'Publish a page now, or schedule it',
-        description: 'Refused with missing_alt_text while it shows an image without alt text',
+        description: 'Refused with missing_alt_text while it shows an image without alt text, and with missing_transcript while it plays a recording without transcript',
         tags: ['pages'],
         params: idParamsSchema,
         body: publishBodySchema,

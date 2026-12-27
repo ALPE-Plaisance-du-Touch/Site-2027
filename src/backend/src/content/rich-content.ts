@@ -108,6 +108,7 @@ const FLOW = [
   'table',
   'button',
   'document',
+  'audio',
 ] as const;
 
 const NODES: Record<string, NodeRule> = {
@@ -168,6 +169,9 @@ const NODES: Record<string, NodeRule> = {
   },
   document: {
     attrs: { mediaId: { check: mediaId, required: true }, label: { check: optional(text(200)) } },
+  },
+  audio: {
+    attrs: { mediaId: { check: mediaId, required: true }, title: { check: optional(text(200)) } },
   },
 };
 

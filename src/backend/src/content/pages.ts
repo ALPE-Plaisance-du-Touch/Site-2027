@@ -14,7 +14,7 @@ import {
   accountOf,
   checkContentFiles,
   recordUses,
-  refuseMissingAltText,
+  refuseUndescribedFiles,
   type ContentFiles,
 } from './publication.js';
 import type { RichContent } from './rich-content.js';
@@ -168,7 +168,7 @@ export function updatePage(
     const files = filesOf(after);
     await checkContentFiles(tx, files);
     // A published page stays publishable at each save.
-    if (before.state === 'PUBLISHED') await refuseMissingAltText(tx, files);
+    if (before.state === 'PUBLISHED') await refuseUndescribedFiles(tx, files);
 
     const { body, ...others } = input;
     const page = await tx.page.update({
@@ -245,7 +245,7 @@ export function publishPage(
   return writePages(db, author, async (tx, audit) => {
     const before = await findPage(tx, id);
     const files = filesOf({ body: bodyOf(before), shareImageId: before.shareImageId });
-    await refuseMissingAltText(tx, files);
+    await refuseUndescribedFiles(tx, files);
     const page = await tx.page.update({
       where: { id },
       data: { state: 'PUBLISHED', publishedAt, updatedById: await accountOf(tx, author) },

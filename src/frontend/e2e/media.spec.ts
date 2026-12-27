@@ -74,7 +74,7 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(page.getByRole('status').getByText('Fichiers ajoutés à la médiathèque')).toBeVisible();
 
       // The PDF, last added, is open, with what it keeps of its properties.
-      await expect(page.getByRole('region', { name: pdf })).toContainText('Un PDF est gardé tel quel');
+      await expect(page.getByRole('region', { name: pdf })).toContainText('Un document est gardé tel quel');
 
       await page.getByRole('link', { name: photo, exact: true }).click();
       const detail = page.getByRole('region', { name: photo });
@@ -90,7 +90,7 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(page.getByRole('region', { name: photo }).getByLabel('Légende')).toHaveValue(caption);
 
       await page.goto(`/admin/mediatheque?recherche=${tag}`);
-      await page.getByLabel('Nom, légende ou texte alternatif').fill(caption);
+      await page.getByLabel('Nom, légende, texte alternatif ou transcription').fill(caption);
       await press(page, 'Filtrer');
       const files = page.getByRole('list', { name: 'Fichiers' }).getByRole('listitem');
       await expect(files).toHaveCount(1);
@@ -105,6 +105,33 @@ for (const javaScriptEnabled of [true, false]) {
       ]);
     });
 
+    test('adds a Word document and a recording, writes what the recording says and finds it again', async ({ page }) => {
+      const word = `${tag}-ordre-du-jour.docx`;
+      const sound = `${tag}-note.wav`;
+      await page.goto(`/admin/mediatheque?recherche=${tag}`);
+      await page.getByLabel('Fichiers à ajouter').setInputFiles([
+        { name: word, mimeType: '', buffer: fixture('ordre-du-jour.docx') },
+        { name: sound, mimeType: 'audio/wav', buffer: fixture('note.wav') },
+      ]);
+      await press(page, 'Ajouter les fichiers');
+      await expect(page.getByRole('status').getByText('Fichiers ajoutés à la médiathèque')).toBeVisible();
+
+      const detail = page.getByRole('region', { name: sound });
+      await expect(detail).toContainText('Enregistrement sonore, WAV');
+      await expect(detail.getByText('Transcription manquante')).toBeVisible();
+      await detail.getByLabel('Transcription').fill('Une seule note.\n\nPersonne ne parle.');
+      await detail.getByRole('button', { name: 'Enregistrer' }).click();
+      await expect(page.getByRole('status').getByText('Fichier enregistré')).toBeVisible();
+      await expect(detail.getByText('Transcription manquante')).toHaveCount(0);
+      await expect(detail.getByLabel('Transcription')).toHaveValue('Une seule note.\n\nPersonne ne parle.');
+
+      const files = page.getByRole('list', { name: 'Fichiers' }).getByRole('listitem');
+      await page.goto(`/admin/mediatheque?type=audio&recherche=${tag}`);
+      await expect(files).toHaveText([new RegExp(sound)]);
+      await page.goto(`/admin/mediatheque?type=documents&recherche=${tag}`);
+      await expect(files).toHaveText([new RegExp(`${word}.*Word`)]);
+    });
+
     test('is told next to the field that a disguised file was refused', async ({ page, playwright, baseURL }) => {
       await page.goto(`/admin/mediatheque?recherche=${tag}`);
       await expect(title(page)).toHaveText('Médiathèque');
@@ -115,7 +142,7 @@ for (const javaScriptEnabled of [true, false]) {
       });
       await press(page, 'Ajouter les fichiers');
       await expect(page.getByLabel('Fichiers à ajouter')).toHaveAccessibleDescription(
-        /ce n’est ni une image JPEG, PNG ou WebP, ni un document PDF/,
+        /ce n’est pas une image, un document ou un enregistrement sonore que le site accepte/,
       );
 
       const api = await apiAs(playwright, baseURL, 'editeur');

@@ -3,6 +3,7 @@ import { writeWithAudit, type AuditAuthor, type AuditRecorder, type Transaction 
 import { isStillReferenced, type Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { MediaKind, Prisma } from '../generated/prisma/client.js';
+import { FORMATS, isImage, recognise, type Format, type ImageFormat } from './formats.js';
 
 /** The largest file accepted, documents included. */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -20,30 +21,25 @@ const PORTRAIT_SIDE = 800;
 const JPEG_QUALITY = 82;
 const WEBP_QUALITY = 78;
 
-type Format = 'jpeg' | 'png' | 'webp' | 'pdf';
-
-const CONTENT_TYPES: Record<Format, string> = {
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  pdf: 'application/pdf',
-};
-
-const startsWith = (data: Buffer, bytes: number[], offset = 0) =>
-  data.length >= offset + bytes.length && bytes.every((byte, index) => data[offset + index] === byte);
-const ascii = (text: string) => [...text].map((character) => character.charCodeAt(0));
-
-/** What the file is, read from its first bytes: its name and declared type prove nothing. */
-export function recognise(data: Buffer): Format | null {
-  if (startsWith(data, [0xff, 0xd8, 0xff])) return 'jpeg';
-  if (startsWith(data, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
-  if (startsWith(data, ascii('RIFF')) && startsWith(data, ascii('WEBP'), 8)) return 'webp';
-  if (startsWith(data, ascii('%PDF-'))) return 'pdf';
-  return null;
-}
-
 const unsupported = () =>
-  new ApiError(400, 'unsupported_file', 'Send a JPEG, PNG or WebP image, or a PDF document');
+  new ApiError(
+    400,
+    'unsupported_file',
+    'Send an image (JPEG, PNG, WebP, GIF, AVIF, TIFF), a document (PDF, Word, Excel, PowerPoint, OpenDocument) or a recording (MP3, M4A, Ogg, WAV)',
+  );
+
+/** The format of a file the site takes, or the reason why it does not. */
+function acceptedFormat(data: Buffer): Format {
+  const format = recognise(data);
+  if (format === 'heic') {
+    throw new ApiError(400, 'heic_image', 'HEIC images cannot be read here: convert this one to JPEG');
+  }
+  if (format === 'macros') {
+    throw new ApiError(400, 'document_with_macros', 'This document holds macros: save it without them, or as a PDF');
+  }
+  if (!format) throw unsupported();
+  return format;
+}
 
 /** The name without its folders or control characters, never empty. */
 export function cleanFileName(name: string | undefined): string {
@@ -51,6 +47,19 @@ export function cleanFileName(name: string | undefined): string {
   // eslint-disable-next-line no-control-regex
   const clean = base.replace(/[\u0000-\u001f\u007f]/g, '').trim();
   return (clean || 'fichier').slice(0, MAX_FILE_NAME_LENGTH);
+}
+
+/**
+ * The name a document or a recording is saved under: it ends as its format does, so that no file
+ * opens as something else on the computer of whoever saves it.
+ */
+function nameToSave(fileName: string, contentType: string): string {
+  const format = Object.values(FORMATS).find((each) => each.contentType === contentType);
+  if (!format || format.kind === 'IMAGE') return fileName;
+  const ending = fileName.split('.').pop()?.toLowerCase() ?? '';
+  if (fileName.includes('.') && (format.extensions as readonly string[]).includes(ending)) return fileName;
+  const extension = `.${format.extensions[0]}`;
+  return `${fileName.slice(0, MAX_FILE_NAME_LENGTH - extension.length)}${extension}`;
 }
 
 export interface CleanedFile {
@@ -62,7 +71,18 @@ export interface CleanedFile {
   versions: { width: number; height: number; data: Buffer }[];
 }
 
-async function cleanImage(data: Buffer, format: Exclude<Format, 'pdf'>): Promise<CleanedFile> {
+/** What an image is stored as: formats that phones, or the sites where a page is shared, do not show are changed. */
+const STORED_AS: Record<ImageFormat, 'jpeg' | 'png' | 'webp'> = {
+  jpeg: 'jpeg',
+  png: 'png',
+  webp: 'webp',
+  // Its first picture only: a movement that cannot be stopped is a barrier (WCAG 2.2.2).
+  gif: 'png',
+  avif: 'webp',
+  tiff: 'jpeg',
+};
+
+async function cleanImage(data: Buffer, format: ImageFormat): Promise<CleanedFile> {
   // The output keeps no metadata: no place, no device, no ICC profile. The orientation is applied
   // to the pixels first, since its tag goes too.
   const image = () =>
@@ -70,12 +90,14 @@ async function cleanImage(data: Buffer, format: Exclude<Format, 'pdf'>): Promise
       .autoOrient()
       .resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true });
 
+  const stored = STORED_AS[format];
   let original;
   try {
     const encoder =
-      format === 'jpeg'
-        ? image().jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-        : format === 'png'
+      stored === 'jpeg'
+        ? // A transparent TIFF would turn black.
+          image().flatten({ background: '#ffffff' }).jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+        : stored === 'png'
           ? image().png({ compressionLevel: 9 })
           : image().webp({ quality: WEBP_QUALITY });
     original = await encoder.toBuffer({ resolveWithObject: true });
@@ -97,7 +119,7 @@ async function cleanImage(data: Buffer, format: Exclude<Format, 'pdf'>): Promise
 
   return {
     kind: 'IMAGE',
-    contentType: CONTENT_TYPES[format],
+    contentType: FORMATS[stored].contentType,
     data: original.data,
     width,
     height,
@@ -107,14 +129,13 @@ async function cleanImage(data: Buffer, format: Exclude<Format, 'pdf'>): Promise
 
 /** Checks a file and returns what is stored of it. */
 export async function cleanFile(data: Buffer): Promise<CleanedFile> {
-  const format = recognise(data);
-  if (!format) throw unsupported();
-  if (format !== 'pdf') return cleanImage(data, format);
-  // A PDF cannot be re-encoded: it is kept as sent, its own properties included.
-  if (!data.subarray(-1024).includes('%%EOF')) throw unsupported();
+  const format = acceptedFormat(data);
+  if (isImage(format)) return cleanImage(data, format);
+  // Documents and recordings are not re-encoded: they are kept as sent, their properties included.
+  if (format === 'pdf' && !data.subarray(-1024).includes('%%EOF')) throw unsupported();
   return {
-    kind: 'DOCUMENT',
-    contentType: CONTENT_TYPES.pdf,
+    kind: FORMATS[format].kind,
+    contentType: FORMATS[format].contentType,
     data,
     width: null,
     height: null,
@@ -124,8 +145,7 @@ export async function cleanFile(data: Buffer): Promise<CleanedFile> {
 
 /** A portrait: any image, cut to a square and no larger than the site needs. */
 export async function cleanPortrait(data: Buffer): Promise<CleanedFile> {
-  const format = recognise(data);
-  if (!format || format === 'pdf') throw unsupported();
+  if (!isImage(acceptedFormat(data))) throw unsupported();
   let square: Buffer;
   try {
     const upright = await sharp(data, { limitInputPixels: MAX_INPUT_PIXELS, failOn: 'error' })
@@ -154,6 +174,7 @@ export const MEDIA_FIELDS = {
   width: true,
   height: true,
   altText: true,
+  transcript: true,
   caption: true,
   credit: true,
   peopleConsent: true,
@@ -168,6 +189,12 @@ const bytes = (data: Buffer): Uint8Array<ArrayBuffer> => new Uint8Array(data);
 
 export type MediaRecord = Prisma.MediaGetPayload<{ select: typeof MEDIA_FIELDS }>;
 
+const ADDED: Record<MediaKind, string> = {
+  IMAGE: 'Image ajoutée à la médiathèque',
+  DOCUMENT: 'Document ajouté à la médiathèque',
+  AUDIO: 'Enregistrement sonore ajouté à la médiathèque',
+};
+
 /** Adds a cleaned file to the library, within a larger write. */
 export async function insertFile(
   tx: Transaction,
@@ -181,6 +208,7 @@ export async function insertFile(
   const media = await tx.media.create({
     data: {
       ...given,
+      fileName: nameToSave(given.fileName, file.contentType),
       ...fields,
       data: bytes(file.data),
       size: file.data.length,
@@ -200,7 +228,7 @@ export async function insertFile(
     action: 'CREATE',
     objectType: 'MEDIA',
     objectId: media.id,
-    summary: file.kind === 'IMAGE' ? 'Image ajoutée à la médiathèque' : 'Document ajouté à la médiathèque',
+    summary: ADDED[file.kind],
   });
   return media;
 }
@@ -220,6 +248,8 @@ export function storeFile(
 
 export interface MediaTexts {
   altText: string | null;
+  /** What a recording says, for whoever cannot hear it. */
+  transcript: string | null;
   caption: string | null;
   credit: string | null;
   peopleConsent: boolean;
@@ -228,6 +258,7 @@ export interface MediaTexts {
 /** How the audit log names each field. Their values may describe someone: never logged. */
 const TEXT_FIELDS: Record<keyof MediaTexts, string> = {
   altText: 'texte alternatif',
+  transcript: 'transcription',
   caption: 'légende',
   credit: 'crédit',
   peopleConsent: 'accord des personnes',

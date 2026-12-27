@@ -31,7 +31,7 @@ export function readBody(form: FormData): BodyRead {
   return { body: '' };
 }
 
-/** The identifiers at the end of a refusal for missing alt text, as the API lists them. */
+/** The identifiers at the end of a refusal for a missing alt text or transcript, as the API lists them. */
 export function filesOf(message: string): string[] {
   const list = message.slice(message.lastIndexOf(':') + 1);
   return list
@@ -66,6 +66,11 @@ export function contentRefusal(error: string, message: string): [string, string]
         'form',
         `Ce contenu est publié\u00a0: il ne peut pas montrer une image sans texte alternatif (${filesOf(message).join(', ')}). Écrivez-le dans la médiathèque, ou marquez l’image décorative.`,
       ];
+    case 'missing_transcript':
+      return [
+        'form',
+        `Ce contenu est publié\u00a0: il ne peut pas proposer un enregistrement sonore sans transcription (${filesOf(message).join(', ')}). Écrivez-la dans la médiathèque.`,
+      ];
     case 'invalid_content':
       if (message.includes('.href')) {
         return [
@@ -73,7 +78,7 @@ export function contentRefusal(error: string, message: string): [string, string]
           'Une adresse de lien ou de bouton n’est pas acceptée\u00a0: utilisez https://, mailto: ou une page du site qui commence par /.',
         ];
       }
-      if (message.includes('media library') || message.includes('is a document') || message.includes('is an image')) {
+      if (/media library|this file is an? /.test(message)) {
         return ['body', 'Un fichier du contenu n’est plus dans la médiathèque, ou n’est pas du bon type.'];
       }
       return ['body', 'Le contenu contient un élément que le site n’accepte pas. Vérifiez les derniers blocs ajoutés.'];

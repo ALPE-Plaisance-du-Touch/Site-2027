@@ -1,7 +1,7 @@
 'use client';
 
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
+import { formatIcon } from '@/components/content/file-formats';
 import { mediaSources } from '@/components/content/media-sources';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
@@ -15,6 +15,12 @@ interface MediaPickerProps {
   onClose: () => void;
 }
 
+const TITLES: Record<MediaKind, string> = {
+  IMAGE: 'Choisir une image',
+  DOCUMENT: 'Choisir un document',
+  AUDIO: 'Choisir un enregistrement sonore',
+};
+
 /** Chooses a file of the library, the latest first. New files are added from « Médiathèque ». */
 export function MediaPicker({ kind, library, onPick, onClose }: MediaPickerProps) {
   const [search, setSearch] = useState('');
@@ -27,7 +33,7 @@ export function MediaPicker({ kind, library, onPick, onClose }: MediaPickerProps
   const isImage = kind === 'IMAGE';
 
   return (
-    <Dialog title={isImage ? 'Choisir une image' : 'Choisir un document'} open={kind !== null} onClose={onClose}>
+    <Dialog title={kind ? TITLES[kind] : ''} open={kind !== null} onClose={onClose}>
       <p className="m-0 text-sm">
         Un fichier absent de la liste s’ajoute d’abord dans la{' '}
         <a href="/admin/mediatheque" target="_blank">
@@ -63,11 +69,12 @@ export function MediaPicker({ kind, library, onPick, onClose }: MediaPickerProps
                     // eslint-disable-next-line @next/next/no-img-element
                     <img {...mediaSources(media)} sizes="240px" alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <Icon icon={faFilePdf} className="h-10 text-muted" />
+                    <Icon icon={formatIcon(media.contentType)} className="h-10 text-muted" />
                   )}
                 </span>
                 <span className="text-sm font-bold wrap-anywhere text-strong">{media.fileName}</span>
                 {isImage && !media.altText ? <Badge tone="warning">Texte alternatif manquant</Badge> : null}
+                {media.kind === 'AUDIO' && !media.transcript ? <Badge tone="warning">Transcription manquante</Badge> : null}
               </button>
             </li>
           ))}

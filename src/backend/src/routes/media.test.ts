@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   disguisedText,
   formWithFile,
+  mp3Sound,
+  officeFile,
   onePagePdf,
   phonePhoto,
   smallPng,
@@ -20,6 +22,7 @@ interface Media {
   width: number | null;
   height: number | null;
   altText: string | null;
+  transcript: string | null;
   caption: string | null;
   credit: string | null;
   peopleConsent: boolean;
@@ -103,6 +106,73 @@ describe('media library', () => {
       "attachment; filename*=UTF-8''Compte%20rendu%20AG.pdf",
     );
     expect(Buffer.compare(file.rawPayload, onePagePdf())).toBe(0);
+  });
+
+  it('take a Word document, saved under a name that says what it is', async () => {
+    const data = officeFile('word/document.xml');
+    const media = await uploaded('Compte rendu.html', data);
+
+    expect(media).toMatchObject({
+      kind: 'DOCUMENT',
+      fileName: 'Compte rendu.html.docx',
+      contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const file = await call(context, null, { url: `${URL}/${media.id}/file` });
+    expect(file.headers['content-disposition']).toMatch(/^attachment; .*\.docx$/);
+    expect(Buffer.compare(file.rawPayload, data)).toBe(0);
+    expect((await uploaded('Ordre du jour.DOCX', data)).fileName).toBe('Ordre du jour.DOCX');
+  });
+
+  it('take a recording, played whole or by parts', async () => {
+    const data = mp3Sound();
+    const media = await uploaded('interview.mp3', data);
+    expect(media).toMatchObject({ kind: 'AUDIO', contentType: 'audio/mpeg', transcript: null });
+    expect((await auditLines())[0]?.summary).toBe('Enregistrement sonore ajouté à la médiathèque');
+    const read = (range?: string) =>
+      call(context, null, { url: `${URL}/${media.id}/file`, headers: range ? { range } : {} });
+
+    const whole = await read();
+    expect(whole.statusCode).toBe(200);
+    expect(whole.headers).toMatchObject({
+      'content-type': 'audio/mpeg',
+      'accept-ranges': 'bytes',
+      'content-disposition': "inline; filename*=UTF-8''interview.mp3",
+    });
+    expect(Buffer.compare(whole.rawPayload, data)).toBe(0);
+
+    const last = data.length - 1;
+    for (const [range, start, end] of [
+      ['bytes=0-1', 0, 1],
+      ['bytes=100-', 100, last],
+      ['bytes=100-999999', 100, last],
+      ['bytes=-10', last - 9, last],
+    ] as const) {
+      const part = await read(range);
+      expect(part.statusCode, range).toBe(206);
+      expect(part.headers['content-range']).toBe(`bytes ${start}-${end}/${data.length}`);
+      expect(Number(part.headers['content-length'])).toBe(end - start + 1);
+      expect(Buffer.compare(part.rawPayload, data.subarray(start, end + 1))).toBe(0);
+    }
+
+    for (const range of [`bytes=${data.length}-`, 'bytes=-0']) {
+      const beyond = await read(range);
+      expect(beyond.statusCode, range).toBe(416);
+      expect(beyond.headers['content-range']).toBe(`bytes */${data.length}`);
+      expect(beyond.headers['cache-control']).toBeUndefined();
+    }
+    // What is not understood, or asks for several parts, gets the whole file.
+    for (const range of ['bytes=5-2', 'bytes=0-1,4-5', 'lines=1-2']) expect((await read(range)).statusCode, range).toBe(200);
+  });
+
+  it('keep the transcript of a recording, found again by its words', async () => {
+    const { id } = await uploaded('interview.mp3', mp3Sound());
+    expect((await change(id, { transcript: 'Bonjour à toutes et à tous.' })).json()).toMatchObject({
+      transcript: 'Bonjour à toutes et à tous.',
+    });
+    expect((await list({ kind: 'AUDIO', search: 'toutes' })).total).toBe(1);
+    const update = (await auditLines()).find(({ action }) => action === 'UPDATE');
+    expect(update?.summary).toBe('Fichier modifié : transcription');
+    expect((await change(id, { transcript: 'x'.repeat(20_001) })).statusCode).toBe(400);
   });
 
   it('refuse a file that is not what it claims, and keep nothing of it', async () => {

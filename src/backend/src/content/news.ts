@@ -14,7 +14,7 @@ import {
   accountOf,
   checkContentFiles,
   recordUses,
-  refuseMissingAltText,
+  refuseUndescribedFiles,
   type ContentFiles,
 } from './publication.js';
 import type { RichContent } from './rich-content.js';
@@ -176,7 +176,7 @@ export function updateNews(
     const files = filesOf(after);
     await checkContentFiles(tx, files);
     // A published news item stays publishable at each save.
-    if (before.state === 'PUBLISHED') await refuseMissingAltText(tx, files);
+    if (before.state === 'PUBLISHED') await refuseUndescribedFiles(tx, files);
 
     const news = await tx.news.update({
       where: { id },
@@ -216,7 +216,7 @@ export function publishNews(
 ): Promise<NewsRecord> {
   return writeNews(db, author, async (tx, audit) => {
     const before = await findNews(tx, id);
-    await refuseMissingAltText(tx, filesOf(currentInput(before)));
+    await refuseUndescribedFiles(tx, filesOf(currentInput(before)));
     const news = await tx.news.update({
       where: { id },
       data: { state: 'PUBLISHED', publishedAt, updatedById: await accountOf(tx, author) },

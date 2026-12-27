@@ -44,6 +44,7 @@ export default async function EditActionPage({ params, searchParams }: Props) {
             unpublish={unpublishAction.bind(null, action.id)}
             previewHref={`${SCREEN}/${key}/apercu`}
             missingAltText={idsParam(await searchParams, 'fichiers')}
+            missingTranscript={idsParam(await searchParams, 'enregistrements')}
           />
         }
       />

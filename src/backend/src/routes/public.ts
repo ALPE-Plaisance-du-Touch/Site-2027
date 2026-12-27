@@ -48,13 +48,14 @@ const objectOf = <Properties extends Record<string, unknown>>(properties: Proper
 
 export const fileSchema = objectOf({
   id: text,
-  kind: { type: 'string', enum: ['IMAGE', 'DOCUMENT'] },
-  fileName: { ...optional, description: 'Documents only: the name it is downloaded under' },
+  kind: { type: 'string', enum: ['IMAGE', 'DOCUMENT', 'AUDIO'] },
+  fileName: { ...optional, description: 'The name it is downloaded under; null for an image' },
   contentType: text,
   size: { type: 'integer', description: 'In bytes' },
   width: { type: ['integer', 'null'] },
   height: { type: ['integer', 'null'] },
   altText: { ...optional, description: 'Empty where the content marks the image decorative' },
+  transcript: { ...optional, description: 'What a recording says' },
   caption: optional,
   credit: optional,
   versions: {

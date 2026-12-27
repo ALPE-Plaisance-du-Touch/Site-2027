@@ -1,9 +1,9 @@
 'use client';
 
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
 import { useId, type KeyboardEvent } from 'react';
-import { mediaSources } from '@/components/content/media-sources';
+import { formatIcon } from '@/components/content/file-formats';
+import { fileUrl, mediaSources } from '@/components/content/media-sources';
 import { Icon } from '@/components/ui/Icon';
 import type { Media } from '@/lib/api-types';
 import { CALLOUT_TONES } from '@/lib/rich-content';
@@ -114,7 +114,7 @@ export function DocumentView(props: ReactNodeViewProps) {
     <Frame selected={props.selected}>
       <div contentEditable={false} className="flex flex-col">
         <p className="m-0 flex items-center gap-2 rounded-t-md border border-b-0 border-line-subtle p-3 font-bold">
-          <Icon icon={faFilePdf} className="h-5 text-muted" />
+          <Icon icon={formatIcon(media?.contentType)} className="h-5 text-muted" />
           {media?.fileName ?? `Fichier absent de la médiathèque (${mediaId})`}
         </p>
         <div className={STRIP}>
@@ -130,6 +130,51 @@ export function DocumentView(props: ReactNodeViewProps) {
               maxLength={200}
               onKeyDown={keepEnter}
               onChange={(event) => props.updateAttributes({ label: textOrNull(event.target.value) })}
+            />
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+export function AudioView(props: ReactNodeViewProps) {
+  const id = useId();
+  const { mediaId, title } = props.node.attrs as { mediaId: string; title: string | null };
+  const media = libraryOf(props).find((each) => each.id === mediaId);
+  return (
+    <Frame selected={props.selected}>
+      <div contentEditable={false} className="flex flex-col">
+        <div className="flex flex-col gap-3 rounded-t-md border border-b-0 border-line-subtle p-3">
+          <p className="m-0 flex items-center gap-2 font-bold">
+            <Icon icon={formatIcon(media?.contentType)} className="h-5 text-muted" />
+            {media?.fileName ?? `Fichier absent de la médiathèque (${mediaId})`}
+          </p>
+          {media ? (
+            <audio controls preload="none" src={fileUrl(mediaId)} aria-label={`Écouter ${media.fileName}`} className="w-full" />
+          ) : null}
+        </div>
+        <div className={STRIP}>
+          <p className="m-0 text-sm">
+            <span className="font-bold text-strong">Transcription&nbsp;: </span>
+            {media?.transcript ? 'écrite.' : <span className="font-bold text-warning">manquante.</span>}{' '}
+            <a href={`/admin/mediatheque/${encodeURIComponent(mediaId)}`} target="_blank">
+              {media?.transcript ? 'La modifier dans la médiathèque' : 'L’écrire dans la médiathèque'}
+              <span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          </p>
+          <div className="flex flex-col gap-1">
+            <label htmlFor={`${id}-title`} className={LABEL}>
+              Titre <span className="font-regular text-muted">(facultatif)</span>
+            </label>
+            <input
+              id={`${id}-title`}
+              className={FIELD}
+              value={title ?? ''}
+              placeholder={media?.fileName}
+              maxLength={200}
+              onKeyDown={keepEnter}
+              onChange={(event) => props.updateAttributes({ title: textOrNull(event.target.value) })}
             />
           </div>
         </div>

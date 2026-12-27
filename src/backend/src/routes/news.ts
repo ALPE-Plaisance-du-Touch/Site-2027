@@ -242,7 +242,7 @@ export async function newsRoutes(app: FastifyInstance): Promise<void> {
       config: CONTENT_WRITE,
       schema: {
         summary: 'Publish a news item now, at a past date, or schedule it',
-        description: 'Refused with missing_alt_text while it shows an image without alt text',
+        description: 'Refused with missing_alt_text while it shows an image without alt text, and with missing_transcript while it plays a recording without transcript',
         tags: ['news'],
         params: idParamsSchema,
         body: publishBodySchema,

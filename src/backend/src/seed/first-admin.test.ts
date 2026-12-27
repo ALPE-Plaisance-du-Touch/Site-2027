@@ -96,10 +96,11 @@ describe('seeds', () => {
   it('adds the demonstration files once, some without alt text', async () => {
     const config = testConfig({ DEMO_DATA: 'true' });
 
-    expect(await seedDemoMedia(app.db, config)).toBe(6);
+    expect(await seedDemoMedia(app.db, config)).toBe(7);
     expect(await seedDemoMedia(app.db, config)).toBe(0);
     const files = await app.db.media.findMany({ select: { kind: true, altText: true } });
     expect(files.filter(({ kind }) => kind === 'DOCUMENT')).toHaveLength(1);
+    expect(files.filter(({ kind }) => kind === 'AUDIO')).toHaveLength(1);
     expect(files.filter(({ kind, altText }) => kind === 'IMAGE' && !altText)).toHaveLength(1);
   });
 

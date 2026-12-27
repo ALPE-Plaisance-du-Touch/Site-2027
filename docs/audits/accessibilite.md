@@ -47,7 +47,7 @@ C : conforme. NC : non conforme. NA : non applicable. Attente : écoute au lecte
 | 3.1 | C | Les états sont écrits, la couleur aide seulement à lire |
 | 3.2 | C | Jetons sémantiques conformes (v1.2), axe sans erreur de contraste |
 | 3.3 | C | Bordure des champs 4,5:1 sur blanc, anneau de focus visible |
-| 4.1 à 4.13 | NA | Ni vidéo ni son |
+| 4.1 à 4.13 | NA | Ni vidéo ni son au jour de la revue. Depuis le 27 décembre 2026, un contenu peut proposer un enregistrement sonore : jamais lancé tout seul, avec le lecteur du navigateur et une transcription sans laquelle il ne se publie pas. À revoir à l'écoute au lecteur d'écran |
 | 5.1, 5.2, 5.3 | NA | Pas de tableau complexe ni de tableau de mise en forme |
 | 5.4, 5.5 | C | Tableaux de l'administration titrés (`caption`) |
 | 5.6, 5.7 | C | En-têtes `th scope="col"` et `scope="row"` |

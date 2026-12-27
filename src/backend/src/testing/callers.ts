@@ -1,6 +1,6 @@
 import type { FastifyInstance, InjectOptions } from 'fastify';
 import type { Scope } from '../auth/scopes.js';
-import type { GoverningBody, MandateFunction, Prisma, Role } from '../generated/prisma/client.js';
+import type { GoverningBody, MandateFunction, MediaKind, Prisma, Role } from '../generated/prisma/client.js';
 import { currentFirstYear } from '../reference/school-years.js';
 import { MemoryMailer, SITE_ORIGIN, buildTestApp, resetDatabase } from './test-app.js';
 
@@ -129,19 +129,25 @@ export function callWithToken({ app }: TestContext, token: string, request: Inje
   });
 }
 
+const INSERTED: Record<MediaKind, [extension: string, contentType: string]> = {
+  IMAGE: ['png', 'image/png'],
+  DOCUMENT: ['pdf', 'application/pdf'],
+  AUDIO: ['mp3', 'audio/mpeg'],
+};
+
 /** A file of the library, written straight to the database: its bytes do not matter here. */
 export function insertMedia(
   { app }: TestContext,
   id: string,
-  { kind = 'IMAGE', altText = null }: { kind?: 'IMAGE' | 'DOCUMENT'; altText?: string | null } = {},
+  { kind = 'IMAGE', altText = null }: { kind?: MediaKind; altText?: string | null } = {},
 ) {
   return app.db.media.create({
     data: {
       id,
       kind,
       altText,
-      fileName: `${id}.${kind === 'IMAGE' ? 'png' : 'pdf'}`,
-      contentType: kind === 'IMAGE' ? 'image/png' : 'application/pdf',
+      fileName: `${id}.${INSERTED[kind][0]}`,
+      contentType: INSERTED[kind][1],
       size: 1,
       data: new Uint8Array([1]),
     },

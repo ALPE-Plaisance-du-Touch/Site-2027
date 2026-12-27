@@ -153,7 +153,7 @@ export interface AuditLine {
   changes: { field: string; from?: string | null; to?: string | null }[];
 }
 
-export type MediaKind = 'IMAGE' | 'DOCUMENT';
+export type MediaKind = 'IMAGE' | 'DOCUMENT' | 'AUDIO';
 export type ContentKind = 'PAGE' | 'ACTION' | 'NEWS' | 'EVENT' | 'SCHOOL' | 'MANDATE';
 
 export interface Media {
@@ -166,6 +166,8 @@ export interface Media {
   width: number | null;
   height: number | null;
   altText: string | null;
+  /** What a recording says. */
+  transcript: string | null;
   caption: string | null;
   credit: string | null;
   peopleConsent: boolean;
