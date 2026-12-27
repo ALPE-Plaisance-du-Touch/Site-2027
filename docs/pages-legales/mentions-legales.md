@@ -2,13 +2,13 @@
 
 Le site est édité par l'ALPE, Association Locale de Parents d'Élèves de Plaisance du Touch, association régie par la loi du 1er juillet 1901, fondée en 1987.
 
-- Siège : [à compléter : adresse du siège]
-- Numéro RNA : [à compléter : W…]
+- Siège : Mairie, rue Maubec, 31830 Plaisance-du-Touch
+- Numéro RNA : W313003451
 - Pour nous écrire : le [formulaire de contact](/contact).
 
-## Directeur de la publication
+## Directrice de la publication
 
-[à compléter : prénom et nom], président de l'association.
+Charlotte WATIER, présidente de l'association.
 
 ## Hébergement
 
