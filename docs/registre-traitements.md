@@ -4,7 +4,7 @@ Registre de l'ALPE au sens de l'article 30 du RGPD, pour l'usage interne de l'as
 
 ## Responsable du traitement
 
-- ALPE, Association Locale de Parents d'Élèves de Plaisance du Touch, association loi 1901. Siège : [à compléter].
+- ALPE, Association Locale de Parents d'Élèves de Plaisance du Touch, association loi 1901. Siège : Mairie, rue Maubec, 31830 Plaisance-du-Touch.
 - Représentant : [à compléter : président de l'année].
 - Délégué à la protection des données : aucun, l'association n'y est pas tenue. Les demandes passent par le formulaire de contact du site.
 
