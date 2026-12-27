@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './support/test';
+import { SESSIONS, expect, test } from './support/test';
 
 const MENU = ['L’association', 'Les établissements', 'Nos actions', 'Actualités', 'Agenda'];
 
@@ -110,4 +110,30 @@ test.describe('phone menu', () => {
       await expect(header(page).getByRole('link', { name: 'Agenda', exact: true })).toBeVisible();
     });
   });
+});
+
+for (const [who, session, label, href] of [
+  ['an administrator', 'admin', 'Administration', '/admin'],
+  ['a member of the bureau', 'bureau', 'Administration', '/admin'],
+  // No screen of the administration would open.
+  ['a parent', 'lecteur', 'Mon compte', '/mon-compte'],
+] as const) {
+  test.describe(`${who}, signed in`, () => {
+    test.use({ storageState: SESSIONS[session] });
+
+    test('finds their own way in where « Connexion » was', async ({ page }) => {
+      await page.goto('/plan-du-site');
+      const map = page.getByRole('region', { name: 'Informations' });
+      for (const place of [footer(page), map]) {
+        await expect(place.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
+        await expect(place.getByRole('link', { name: 'Connexion', exact: true })).toHaveCount(0);
+      }
+    });
+  });
+}
+
+test('a closed session shows « Connexion » again', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'better-auth.session_token', value: 'closed', url: baseURL ?? '' }]);
+  await page.goto('/');
+  await expect(footer(page).getByRole('link', { name: 'Connexion', exact: true })).toHaveAttribute('href', '/connexion');
 });
