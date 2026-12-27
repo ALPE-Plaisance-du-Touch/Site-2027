@@ -136,6 +136,13 @@ const FAILED = new Map([
     },
   ],
   [
+    'missing_transcript',
+    {
+      title: 'Publication impossible\u00a0: un enregistrement sonore n’a pas de transcription',
+      text: 'Les enregistrements en cause sont listés dans le panneau «\u00a0Publication\u00a0». Rien n’a été publié.',
+    },
+  ],
+  [
     'page_has_children',
     {
       title: 'Suppression impossible\u00a0: cette page a des sous-pages',

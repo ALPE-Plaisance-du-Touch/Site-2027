@@ -2,7 +2,13 @@ import type { AuditAuthor, Transaction } from '../audit/audit.js';
 import { ApiError } from '../errors.js';
 import type { ContentKind, PublicationState } from '../generated/prisma/client.js';
 import { markdownToRichContent } from './markdown.js';
-import { checkFiles, imagesWithoutAltText, mediaIdsOf, replaceMediaUses } from './media-uses.js';
+import {
+  checkFiles,
+  imagesWithoutAltText,
+  mediaIdsOf,
+  recordingsWithoutTranscript,
+  replaceMediaUses,
+} from './media-uses.js';
 import { checkRichContent, type RichContent } from './rich-content.js';
 
 /** The rule every kind of content follows, from draft to publication. */
@@ -56,8 +62,11 @@ export async function checkContentFiles(tx: Transaction, files: ContentFiles): P
   for (const content of files.contents) await checkFiles(tx, content);
 }
 
-/** A published content shows no image without alt text, unless it is decorative where shown. */
-export async function refuseMissingAltText(tx: Transaction, files: ContentFiles): Promise<void> {
+/**
+ * A published content shows no image without alt text, unless it is decorative where shown, and
+ * plays no recording without transcript.
+ */
+export async function refuseUndescribedFiles(tx: Transaction, files: ContentFiles): Promise<void> {
   const fromContents = await imagesWithoutAltText(tx, files.contents);
   const fields = Object.values(files.images).filter((id): id is string => Boolean(id));
   const fromFields = (
@@ -69,6 +78,14 @@ export async function refuseMissingAltText(tx: Transaction, files: ContentFiles)
       409,
       'missing_alt_text',
       `Give these images an alt text in the media library, or mark them decorative, before publishing: ${missing.join(', ')}`,
+    );
+  }
+  const silent = await recordingsWithoutTranscript(tx, files.contents);
+  if (silent.length > 0) {
+    throw new ApiError(
+      409,
+      'missing_transcript',
+      `Give these recordings a transcript in the media library before publishing: ${silent.join(', ')}`,
     );
   }
 }

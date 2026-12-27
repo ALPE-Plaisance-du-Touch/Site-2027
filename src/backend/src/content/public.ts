@@ -38,6 +38,7 @@ const FILE_FIELDS = {
   width: true,
   height: true,
   altText: true,
+  transcript: true,
   caption: true,
   credit: true,
   versions: { select: { width: true, height: true }, orderBy: { width: 'asc' } },
@@ -63,8 +64,8 @@ export async function filesOf(
   return Object.fromEntries(
     found.map((file) => [
       file.id,
-      // A document is offered under its name; an image's name may say who is in it.
-      { ...file, fileName: file.kind === 'DOCUMENT' ? file.fileName : null },
+      // Documents and recordings are offered under their name; an image's name may say who is in it.
+      { ...file, fileName: file.kind === 'IMAGE' ? null : file.fileName },
     ]),
   );
 }

@@ -68,6 +68,7 @@ const EVERYTHING: RichContent = {
       ],
     },
     { type: 'document', attrs: { mediaId: 'programme', label: 'Le programme' } },
+    { type: 'audio', attrs: { mediaId: 'interview', title: 'Une interview' } },
     { type: 'paragraph' },
   ],
 };
@@ -170,7 +171,7 @@ describe('the files of a rich content', () => {
   });
   beforeEach(async () => {
     await resetDatabase(app.db);
-    const file = (id: string, kind: 'IMAGE' | 'DOCUMENT', altText: string | null = null) => ({
+    const file = (id: string, kind: 'IMAGE' | 'DOCUMENT' | 'AUDIO', altText: string | null = null) => ({
       id,
       kind,
       altText,
@@ -184,6 +185,7 @@ describe('the files of a rich content', () => {
         file('photo', 'IMAGE', 'Un stand de la bourse'),
         file('frise', 'IMAGE'),
         file('programme', 'DOCUMENT'),
+        file('interview', 'AUDIO'),
         file('affiche', 'IMAGE'),
       ],
     });
@@ -201,7 +203,7 @@ describe('the files of a rich content', () => {
   };
 
   it('are listed once each, in their order', () => {
-    expect(mediaIdsOf(twice)).toEqual(['photo', 'frise', 'programme', 'affiche']);
+    expect(mediaIdsOf(twice)).toEqual(['photo', 'frise', 'programme', 'interview', 'affiche']);
   });
 
   it('must exist, and be an image where an image is shown', async () => {
@@ -219,6 +221,10 @@ describe('the files of a rich content', () => {
     const photo = withBlock({ type: 'document', attrs: { mediaId: 'photo' } }) as RichContent;
     await expect(checkFiles(app.db, photo)).rejects.toMatchObject({
       message: expect.stringContaining('is an image, not a document'),
+    });
+    const silent = withBlock({ type: 'audio', attrs: { mediaId: 'programme' } }) as RichContent;
+    await expect(checkFiles(app.db, silent)).rejects.toMatchObject({
+      message: expect.stringContaining('is a document, not a recording'),
     });
   });
 

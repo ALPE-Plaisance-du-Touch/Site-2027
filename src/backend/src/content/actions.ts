@@ -14,7 +14,7 @@ import {
   accountOf,
   checkContentFiles,
   recordUses,
-  refuseMissingAltText,
+  refuseUndescribedFiles,
   type ContentFiles,
 } from './publication.js';
 import type { RichContent } from './rich-content.js';
@@ -171,7 +171,7 @@ export function updateAction(
     const files = filesOf(after);
     await checkContentFiles(tx, files);
     // A published action stays publishable at each save.
-    if (before.state === 'PUBLISHED') await refuseMissingAltText(tx, files);
+    if (before.state === 'PUBLISHED') await refuseUndescribedFiles(tx, files);
 
     const action = await tx.contentAction.update({
       where: { id },
@@ -241,7 +241,7 @@ export function publishAction(
 ): Promise<ActionRecord> {
   return writeActions(db, author, async (tx, audit) => {
     const before = await findAction(tx, id);
-    await refuseMissingAltText(tx, filesOf(currentInput(before)));
+    await refuseUndescribedFiles(tx, filesOf(currentInput(before)));
     const action = await tx.contentAction.update({
       where: { id },
       data: { state: 'PUBLISHED', publishedAt, updatedById: await accountOf(tx, author) },

@@ -47,6 +47,12 @@ export async function saveContent<Field extends string>(
   return { values, errors: { [field]: message } as ContentFormState<Field>['errors'], autosave };
 }
 
+/** Where the address lists the files that kept a content from being published, by refusal. */
+const UNDESCRIBED = new Map([
+  ['missing_alt_text', 'fichiers'],
+  ['missing_transcript', 'enregistrements'],
+]);
+
 /** Publishes now, or at the date typed in Paris. Refusals come back in the address. */
 export async function publishContent(screen: string, api: string, id: string, form: FormData) {
   const record = `${screen}/${encodeURIComponent(id)}`;
@@ -59,7 +65,8 @@ export async function publishContent(screen: string, api: string, id: string, fo
     body: publishedAt ? { publishedAt } : {},
   });
   if (result.ok) redirect(`${record}?fait=publie`);
-  const files = result.error === 'missing_alt_text' ? `&fichiers=${filesOf(result.message).join(',')}` : '';
+  const list = UNDESCRIBED.get(result.error);
+  const files = list ? `&${list}=${filesOf(result.message).join(',')}` : '';
   redirect(`${record}?erreur=${result.error}${files}`);
 }
 

@@ -9,6 +9,7 @@ export const TABS = new Map<string, { label: string; query: Record<string, strin
   ['', { label: 'Tous', query: {} }],
   ['images', { label: 'Images', query: { kind: 'IMAGE' } }],
   ['documents', { label: 'Documents', query: { kind: 'DOCUMENT' } }],
+  ['audio', { label: 'Audio', query: { kind: 'AUDIO' } }],
   ['sans-texte', { label: 'Sans texte alternatif', query: { withoutAltText: 'true' } }],
 ]);
 
@@ -24,3 +25,7 @@ export { fileUrl, mediaSources as imageSources } from '@/components/content/medi
 /** True when the image needs an alt text before a content can show it. */
 export const lacksAltText = ({ kind, altText }: Pick<Media, 'kind' | 'altText'>) =>
   kind === 'IMAGE' && !altText;
+
+/** True when the recording needs a transcript before a content can play it. */
+export const lacksTranscript = ({ kind, transcript }: Pick<Media, 'kind' | 'transcript'>) =>
+  kind === 'AUDIO' && !transcript;

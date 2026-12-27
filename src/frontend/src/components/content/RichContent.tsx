@@ -7,6 +7,8 @@ import type { PublicFile } from '@/lib/public-types';
 import { isAllowedHref, type RichContent as Content, type RichNode } from '@/lib/rich-content';
 import { CalloutBlock, type CalloutTone } from './blocks/Callout';
 import { Figure } from './blocks/Figure';
+import { Recording } from './blocks/Recording';
+import { formatName } from './file-formats';
 import { fileUrl, formatSize } from './media-sources';
 
 interface RichContentProps {
@@ -121,11 +123,21 @@ function renderNode(node: RichNode, key: number, files: Record<string, PublicFil
         <p key={key}>
           <a href={fileUrl(media.id)} className="inline-flex items-center gap-2 font-bold">
             <Icon icon={faFileArrowDown} />
-            {text(attrs.label) ?? media.fileName}
-            <span className="font-regular text-muted"> (PDF, {formatSize(media.size)})</span>
+            {/* One text, so that it breaks as one on a phone. */}
+            <span>
+              {text(attrs.label) ?? media.fileName}{' '}
+              <span className="font-regular text-muted">
+                ({formatName(media.contentType)}, {formatSize(media.size)})
+              </span>
+            </span>
           </a>
         </p>
       );
+    }
+    case 'audio': {
+      const media = files[String(attrs.mediaId)];
+      if (!media) return skip('audio', 'its file is not in the library');
+      return <Recording key={key} media={media} title={text(attrs.title)} />;
     }
     case 'callout':
       return (

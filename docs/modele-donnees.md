@@ -129,22 +129,28 @@ Décidé le 10 décembre 2026, pour les pages, les actions, les actualités et l
 
 - **Publication** : un contenu publié avec une date à venir est **programmé** ; il paraît à cette date. Repasser en brouillon efface la date.
 - **Texte alternatif** : un contenu ne se publie pas tant qu'il montre une image sans texte alternatif dans la médiathèque, image de carte ou de partage comprise, sauf si le bloc image y est marqué décoratif. Un contenu publié reste soumis à cette règle à chaque enregistrement ; un brouillon, non.
+- **Transcription** : un contenu ne se publie pas tant qu'il propose un enregistrement sonore sans transcription dans la médiathèque (décidé le 27 décembre 2026, critère 4.1 du RGAA).
 - **Contenu riche** : JSON contrôlé par le serveur contre la liste fermée des blocs ; le Markdown est accepté et converti.
 - **Journal** : une ligne par écriture, qui nomme les champs changés sans reprendre les textes.
 
 ### Média
 
 - fichier, type, dimensions, poids
-- **texte alternatif** (obligatoire pour publier une image informative), légende, crédit
+- **texte alternatif** (obligatoire pour publier une image informative), **transcription** (obligatoire pour publier un enregistrement sonore), légende, crédit
 - téléversé par, le
 
 Les images sont réencodées et leurs métadonnées retirées à l'arrivée.
 
 Décidé le 10 décembre 2026 :
 
-- **Fichiers acceptés** : images JPEG, PNG et WebP, et documents PDF, reconnus à leurs premiers octets et non à leur nom ; 10 Mo au plus.
-- **Images** : l'orientation de la prise de vue est appliquée, puis toutes les métadonnées sont retirées (lieu, appareil, profil de couleur). Largeur ramenée à 2 400 px au plus, et copies WebP de 480, 960 et 1 600 px quand l'image est plus large.
-- **PDF** : gardé tel quel. Ses propriétés (auteur, logiciel) restent, l'écran le signale à l'envoi.
+- **Fichiers acceptés** (liste élargie le 27 décembre 2026), reconnus à leur contenu et non à leur nom ; 10 Mo au plus :
+  - images : JPEG, PNG, WebP, GIF, AVIF et TIFF ;
+  - documents : PDF, Word, Excel et PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument (`.odt`, `.ods`, `.odp`) ;
+  - enregistrements sonores : MP3, M4A (AAC), Ogg (Vorbis ou Opus) et WAV.
+- **Fichiers refusés avec leur raison** : photos HEIC, que la bibliothèque d'images ne sait pas lire (un iPhone les convertit de lui-même en JPEG à l'envoi), et documents qui contiennent des macros. Sont aussi refusés les SVG, qui peuvent contenir des programmes, les anciens formats de Microsoft Office (`.doc`, `.xls`, `.ppt`), dont le contenu se contrôle mal, et les vidéos.
+- **Images** : l'orientation de la prise de vue est appliquée, puis toutes les métadonnées sont retirées (lieu, appareil, profil de couleur). Largeur ramenée à 2 400 px au plus, et copies WebP de 480, 960 et 1 600 px quand l'image est plus large. Une image GIF est gardée en PNG, sans son mouvement, qu'un visiteur ne pourrait pas arrêter ; une image AVIF devient WebP, une image TIFF devient JPEG.
+- **Documents et enregistrements** : gardés tels quels. Leurs propriétés (auteur, logiciel) restent, l'écran le signale à l'envoi. Leur nom finit toujours par l'extension de leur format. Un document se télécharge, un enregistrement s'écoute dans la page.
+- **Transcription** : champ propre aux enregistrements sonores, 20 000 caractères au plus.
 - **Stockage** : dans la base, avec les copies, pour qu'une seule sauvegarde contienne tout. Un fichier ne change jamais : le remplacer, c'est en choisir un autre.
 - **Accord des personnes reconnaissables** : une case par fichier.
 - **Fichier utilisé** : chaque contenu note, à chaque enregistrement, les fichiers qu'il montre ou propose. Un fichier utilisé ne se supprime pas.

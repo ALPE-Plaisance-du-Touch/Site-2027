@@ -90,7 +90,7 @@ export default async function MediaLibraryPage({ searchParams }: PageProps<'/adm
       <FilterBar path={PATH} isFiltered={Boolean(filters.recherche)}>
         {tab ? <input type="hidden" name="type" value={tab} /> : null}
         <Input
-          label="Nom, légende ou texte alternatif"
+          label="Nom, légende, texte alternatif ou transcription"
           name="recherche"
           type="search"
           defaultValue={filters.recherche}

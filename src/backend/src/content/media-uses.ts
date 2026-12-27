@@ -12,13 +12,23 @@ export interface FileUse {
   decorative: boolean;
 }
 
+/** The blocks that show or offer a file, and the kind each needs. */
+const FILE_BLOCKS = new Map<string, MediaKind>([
+  ['image', 'IMAGE'],
+  ['document', 'DOCUMENT'],
+  ['audio', 'AUDIO'],
+]);
+
+const NAMES: Record<MediaKind, string> = { IMAGE: 'an image', DOCUMENT: 'a document', AUDIO: 'a recording' };
+
 export function filesUsed(content: RichContent): FileUse[] {
   const uses: FileUse[] = [];
   for (const { node, path } of walk(content)) {
-    if (node.type !== 'image' && node.type !== 'document') continue;
+    const kind = FILE_BLOCKS.get(node.type);
+    if (!kind) continue;
     uses.push({
       mediaId: String(node.attrs?.mediaId),
-      kind: node.type === 'image' ? 'IMAGE' : 'DOCUMENT',
+      kind,
       path,
       decorative: node.attrs?.decorative === true,
     });
@@ -31,7 +41,7 @@ export function mediaIdsOf(content: RichContent): string[] {
   return [...new Set(filesUsed(content).map(({ mediaId }) => mediaId))];
 }
 
-/** Refuses a content that shows a file missing from the library, or a document as an image. */
+/** Refuses a content that shows a file missing from the library, or one of another kind than its block. */
 export async function checkFiles(db: Database | Transaction, content: RichContent): Promise<void> {
   const uses = filesUsed(content);
   if (uses.length === 0) return;
@@ -45,9 +55,7 @@ export async function checkFiles(db: Database | Transaction, content: RichConten
     const fault = !kind
       ? 'this file is not in the media library'
       : kind !== use.kind
-        ? use.kind === 'IMAGE'
-          ? 'this file is a document, not an image'
-          : 'this file is an image, not a document'
+        ? `this file is ${NAMES[kind]}, not ${NAMES[use.kind]}`
         : null;
     if (fault) {
       throw new ApiError(400, 'invalid_content', `Content refused at ${use.path}.attrs.mediaId: ${fault}`);
@@ -77,6 +85,23 @@ export async function imagesWithoutAltText(
   });
   const ids = new Set(missing.map(({ id }) => id));
   return [...informative].filter((id) => ids.has(id));
+}
+
+/** The recordings a content plays while the library holds no transcript for them. */
+export async function recordingsWithoutTranscript(
+  db: Database | Transaction,
+  contents: RichContent[],
+): Promise<string[]> {
+  const played = contents
+    .flatMap(filesUsed)
+    .filter(({ kind }) => kind === 'AUDIO')
+    .map(({ mediaId }) => mediaId);
+  if (played.length === 0) return [];
+  const missing = await db.media.findMany({
+    where: { id: { in: played }, transcript: null },
+    select: { id: true },
+  });
+  return missing.map(({ id }) => id);
 }
 
 /**

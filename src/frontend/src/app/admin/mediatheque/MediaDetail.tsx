@@ -1,5 +1,5 @@
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
+import { formatIcon, formatName } from '@/components/content/file-formats';
 import { Badge } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -9,7 +9,7 @@ import { CONTENT_KINDS, labelOf } from '@/lib/labels';
 import { TextsForm } from './TextsForm';
 import { updateTexts } from './actions';
 import { formatSize } from './limits';
-import { PATH, fileUrl, imageSources, lacksAltText } from './read';
+import { PATH, fileUrl, imageSources, lacksAltText, lacksTranscript } from './read';
 
 /** Where the record of each kind of content is, once it has a screen. */
 const RECORDS = new Map([
@@ -31,8 +31,10 @@ interface MediaDetailProps {
 
 /** One file: its preview, its texts, where it is used, and its deletion. */
 export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
-  const { id, kind, fileName, size, width, height, uses } = media;
+  const { id, kind, fileName, contentType, size, width, height, uses } = media;
   const isImage = kind === 'IMAGE';
+  const isAudio = kind === 'AUDIO';
+  const nature = isAudio ? 'Enregistrement sonore' : 'Document';
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const Subheading = headingLevel === 1 ? 'h2' : 'h3';
   const key = encodeURIComponent(id);
@@ -55,16 +57,19 @@ export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
             className="h-full w-full object-contain"
           />
         ) : (
-          <Icon icon={faFilePdf} className="h-16 text-muted" />
+          <Icon icon={formatIcon(contentType)} className="h-16 text-muted" />
         )}
       </div>
+      {isAudio ? (
+        <audio controls preload="none" src={fileUrl(id)} aria-label={`Écouter ${fileName}`} className="w-full" />
+      ) : null}
 
       <div className="flex flex-col gap-1">
         <Heading id="media-detail-title" className="m-0 font-heading text-xl wrap-anywhere">
           {fileName}
         </Heading>
         <p className="m-0 text-sm text-muted">
-          {isImage ? `Image ${width} × ${height} px` : 'Document PDF'} · {formatSize(size)} · ajouté
+          {isImage ? `Image ${width} × ${height} px` : `${nature}, ${formatName(contentType)}`} · {formatSize(size)} · ajouté
           le {formatDay(media.createdAt)}
           {media.uploadedBy ? ` par ${media.uploadedBy.name}` : ''}
         </p>
@@ -73,25 +78,32 @@ export function MediaDetail({ media, list, headingLevel }: MediaDetailProps) {
             <Badge tone="warning">Texte alternatif manquant</Badge>
           </p>
         ) : null}
-        <a href={fileUrl(id)} className="self-start py-1 text-sm font-bold">
+        {lacksTranscript(media) ? (
+          <p className="m-0">
+            <Badge tone="warning">Transcription manquante</Badge>
+          </p>
+        ) : null}
+        <a href={fileUrl(id)} download={isAudio ? fileName : undefined} className="self-start py-1 text-sm font-bold">
           {isImage ? 'Ouvrir l’image en taille réelle' : `Télécharger ${fileName}`}
         </a>
       </div>
 
       {isImage ? null : (
         <p className="m-0 text-sm">
-          Un PDF est gardé tel quel&nbsp;: ses propriétés, comme son auteur ou le logiciel qui l’a fait,
-          restent lisibles par qui le télécharge.
+          {isAudio ? 'Un enregistrement' : 'Un document'} est gardé tel quel&nbsp;: ses propriétés, comme son
+          auteur, {isAudio ? 'son titre' : 'ses commentaires'} ou le logiciel qui l’a fait, restent lisibles
+          par qui le télécharge.
         </p>
       )}
 
       <TextsForm
         // A new form after each save, so that it starts from what is stored.
         key={`${media.updatedAt}`}
-        action={updateTexts.bind(null, id, isImage, list)}
-        isImage={isImage}
+        action={updateTexts.bind(null, id, kind, list)}
+        kind={kind}
         initial={{
           altText: media.altText ?? '',
+          transcript: media.transcript ?? '',
           caption: media.caption ?? '',
           credit: media.credit ?? '',
           peopleConsent: media.peopleConsent,

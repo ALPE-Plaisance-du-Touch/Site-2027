@@ -21,6 +21,8 @@ import { UPLOAD_BODY_LIMIT, acceptUploads, readUpload } from './uploads.js';
 const MAX_ID_LENGTH = 64;
 const MAX_SEARCH_LENGTH = 200;
 const MAX_ALT_TEXT_LENGTH = 300;
+// About twenty minutes of speech.
+const MAX_TRANSCRIPT_LENGTH = 20_000;
 const MAX_CAPTION_LENGTH = 500;
 const MAX_CREDIT_LENGTH = 200;
 // A file never changes once stored: a new one gets a new identifier.
@@ -31,7 +33,7 @@ const EDITORS = { access: 'EDITOR' } as const;
 const SENDERS = { access: 'EDITOR', scope: 'media:write' } as const;
 const EVERYONE = { access: 'public' } as const;
 
-const kindSchema = { type: 'string', enum: ['IMAGE', 'DOCUMENT'] } as const;
+const kindSchema = { type: 'string', enum: ['IMAGE', 'DOCUMENT', 'AUDIO'] } as const;
 
 const mediaProperties = {
   id: { type: 'string' },
@@ -42,6 +44,7 @@ const mediaProperties = {
   width: { type: ['integer', 'null'] },
   height: { type: ['integer', 'null'] },
   altText: { type: ['string', 'null'] },
+  transcript: { type: ['string', 'null'], description: 'What a recording says' },
   caption: { type: ['string', 'null'] },
   credit: { type: ['string', 'null'] },
   peopleConsent: { type: 'boolean', description: 'The people who can be recognised agreed' },
@@ -105,6 +108,7 @@ const textsSchema = {
   additionalProperties: false,
   properties: {
     altText: optionalText(MAX_ALT_TEXT_LENGTH),
+    transcript: optionalText(MAX_TRANSCRIPT_LENGTH),
     caption: optionalText(MAX_CAPTION_LENGTH),
     credit: optionalText(MAX_CREDIT_LENGTH),
     peopleConsent: { type: 'boolean' },
@@ -139,17 +143,44 @@ function trimTexts(input: Partial<MediaTexts>): Partial<MediaTexts> {
   );
 }
 
-function sendFile(
-  reply: FastifyReply,
-  file: { data: Uint8Array; contentType: string },
-  download?: string,
-) {
+const named = (disposition: 'attachment' | 'inline', fileName: string) =>
+  `${disposition}; filename*=UTF-8''${encodeURIComponent(fileName)}`;
+
+function sendFile(reply: FastifyReply, file: { data: Uint8Array; contentType: string }) {
   void reply.header('cache-control', FOREVER).header('content-type', file.contentType);
-  if (download) {
-    // A document is saved, never opened inside the site's origin.
-    void reply.header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(download)}`);
-  }
   return reply.send(Buffer.from(file.data));
+}
+
+/** The first and last bytes asked for; null for the whole file, 'invalid' when it holds none. */
+function rangeOf(header: string | undefined, size: number): [number, number] | 'invalid' | null {
+  // Several ranges at once may be answered with the whole file (RFC 9110).
+  const [, first, last] = /^bytes=(\d*)-(\d*)$/.exec(header ?? '') ?? [];
+  if (first === undefined || last === undefined || (!first && !last)) return null;
+  if (first && last && Number(last) < Number(first)) return null;
+  // « -500 »: the last 500 bytes.
+  const start = first ? Number(first) : Math.max(0, size - Number(last));
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  return start > end ? 'invalid' : [start, end];
+}
+
+/** A recording, whole or by parts: Safari plays none otherwise, and no browser could move in it. */
+function sendRecording(
+  reply: FastifyReply,
+  file: { data: Uint8Array; contentType: string; fileName: string },
+  rangeHeader: string | undefined,
+) {
+  const size = file.data.length;
+  const range = rangeOf(rangeHeader, size);
+  void reply.header('accept-ranges', 'bytes');
+  if (range === 'invalid') {
+    void reply.header('content-range', `bytes */${size}`);
+    throw new ApiError(416, 'invalid_range', 'The file has no such bytes');
+  }
+  void reply.header('content-disposition', named('inline', file.fileName));
+  if (!range) return sendFile(reply, file);
+  const [start, end] = range;
+  void reply.code(206).header('content-range', `bytes ${start}-${end}/${size}`);
+  return sendFile(reply, { ...file, data: file.data.subarray(start, end + 1) });
 }
 
 /** The title of each content that uses a file, as its editors know it. */
@@ -198,7 +229,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
             search: {
               type: 'string',
               maxLength: MAX_SEARCH_LENGTH,
-              description: 'File name, caption or alt text',
+              description: 'File name, caption, alt text or transcript',
             },
             kind: kindSchema,
             withoutAltText: { type: 'boolean', description: 'Images without alt text only' },
@@ -230,7 +261,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
         ...(kind && { kind }),
         ...(withoutAltText && MISSING_ALT_TEXT),
         ...(term && {
-          OR: [{ fileName: matches }, { caption: matches }, { altText: matches }],
+          OR: [{ fileName: matches }, { caption: matches }, { altText: matches }, { transcript: matches }],
         }),
       };
       const [items, total, imagesWithoutAltText] = await Promise.all([
@@ -288,7 +319,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
       schema: {
         summary: 'Add a file to the library',
         description:
-          'A multipart form with one file: a JPEG, PNG or WebP image, re-encoded without its metadata, or a PDF document, kept as sent. 10 MB at most.',
+          'A multipart form with one file, 10 MB at most: an image (JPEG, PNG, WebP, GIF, AVIF, TIFF), re-encoded without its metadata; a document (PDF, Word, Excel, PowerPoint, OpenDocument, without macros) or a recording (MP3, M4A, Ogg, WAV), kept as sent.',
         tags: ['media'],
         consumes: ['multipart/form-data'],
         response: {
@@ -316,7 +347,7 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
     {
       config: SENDERS,
       schema: {
-        summary: 'Change the alt text, caption, credit or consent of a file',
+        summary: 'Change the alt text, transcript, caption, credit or consent of a file',
         tags: ['media'],
         params: idParamsSchema,
         body: textsSchema,
@@ -360,10 +391,14 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
       config: { ...EVERYONE, isFile: true },
       schema: {
         summary: 'Download a file as stored',
-        description: 'Images are served as they are shown; documents as an attachment.',
+        description: 'Images are served as they are shown; documents as an attachment; recordings by parts when a range is asked for.',
         tags: ['media'],
         params: idParamsSchema,
-        response: fileAnswer,
+        response: {
+          ...fileAnswer,
+          206: { description: 'The part of a recording asked for' },
+          416: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -372,7 +407,12 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
         select: { kind: true, contentType: true, fileName: true, data: true },
       });
       if (!media) throw new ApiError(404, 'not_found', 'File not found');
-      return sendFile(reply, media, media.kind === 'DOCUMENT' ? media.fileName : undefined);
+      if (media.kind === 'AUDIO') return sendRecording(reply, media, request.headers.range);
+      if (media.kind === 'DOCUMENT') {
+        // Saved, never opened inside the site's origin.
+        void reply.header('content-disposition', named('attachment', media.fileName));
+      }
+      return sendFile(reply, media);
     },
   );
 

@@ -50,6 +50,7 @@ export default async function EditNewsPage({ params, searchParams }: Props) {
             unpublish={unpublishNews.bind(null, news.id)}
             previewHref={`${SCREEN}/${key}/apercu`}
             missingAltText={idsParam(await searchParams, 'fichiers')}
+            missingTranscript={idsParam(await searchParams, 'enregistrements')}
           />
         }
       />

@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { SESSIONS, apiAs, expect, test } from './support/test';
 
@@ -11,7 +13,7 @@ const tool = (page: Page, name: string) =>
 const ALLOWED = new Set([
   'doc', 'paragraph', 'heading', 'text', 'hardBreak', 'bulletList', 'orderedList', 'listItem',
   'blockquote', 'image', 'callout', 'table', 'tableRow', 'tableHeader', 'tableCell', 'columns',
-  'column', 'button', 'document',
+  'column', 'button', 'document', 'audio',
 ]);
 
 interface Node {
@@ -62,6 +64,62 @@ test.describe('an editor with JavaScript', () => {
 
   test.afterEach(async ({ playwright, baseURL }) => {
     await removeContents(playwright, baseURL, tag);
+  });
+
+  test('adds a recording to a page, published once it has a transcript, and played by a visitor', async ({
+    page,
+    playwright,
+    baseURL,
+  }) => {
+    const api = await apiAs(playwright, baseURL, 'editeur');
+    const file = { name: `${tag}.wav`, mimeType: 'audio/wav', buffer: readFileSync(join(__dirname, 'fixtures', 'note.wav')) };
+    const uploaded = await api.post('/api/media', { multipart: { file } });
+    expect(uploaded.status()).toBe(201);
+    const { id } = (await uploaded.json()) as { id: string };
+    try {
+      await page.goto('/admin/pages/nouvelle');
+      await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+      await page.getByLabel('Titre', { exact: true }).fill(`Page ${tag}`);
+      await page.getByLabel('Adresse de la page').fill(tag);
+      await tool(page, 'Enregistrement sonore').click();
+      const picker = page.getByRole('dialog', { name: 'Choisir un enregistrement sonore' });
+      await picker.getByLabel('Rechercher').fill(tag);
+      await picker.getByRole('button', { name: new RegExp(tag) }).click();
+      await expect(page.getByText('manquante.')).toBeVisible();
+      await page.getByLabel('Titre (facultatif)').fill('Une note');
+      await press(page, 'Créer la page');
+      await expect(title(page)).toHaveText(`Page ${tag}`);
+
+      await press(page, 'Publier');
+      await expect(page.getByRole('status').getByText(/^Publication impossible.*transcription/)).toBeVisible();
+      await expect(page.getByRole('link', { name: `Ouvrir le fichier ${id}` })).toHaveAttribute('href', `/admin/mediatheque/${id}`);
+      expect((await api.patch(`/api/media/${id}`, { data: { transcript: 'Une seule note.' } })).status()).toBe(200);
+      await press(page, 'Publier');
+      // Shown once published only: the notice before also speaks of publication.
+      await expect(page.getByRole('button', { name: 'Repasser en brouillon' })).toBeVisible();
+
+      await page.goto(`/${tag}`);
+      const player = page.getByLabel('Une note', { exact: true });
+      await expect(player).toBeVisible();
+      // Muted: a browser plays no sound before the visitor has clicked.
+      await player.evaluate((audio: HTMLAudioElement) => {
+        audio.muted = true;
+        return audio.play();
+      });
+      await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+      await expect(page.getByRole('link', { name: 'Télécharger Une note (WAV, 16 ko)' })).toHaveAttribute('download', `${tag}.wav`);
+      await page.getByText('Transcription de Une note').click();
+      await expect(page.getByText('Une seule note.')).toBeVisible();
+
+      // The site relays a part of the file as the API gives it: Safari plays nothing otherwise.
+      const part = await page.request.get(`/api/media/${id}/file`, { headers: { range: 'bytes=0-1' } });
+      expect(part.status()).toBe(206);
+      expect(part.headers()['content-range']).toBe('bytes 0-1/16044');
+    } finally {
+      await removeContents(playwright, baseURL, tag);
+      expect((await api.delete(`/api/media/${id}`)).status()).toBe(204);
+      await api.dispose();
+    }
   });
 
   test('writes a page with the toolbar, sees it saved by itself, previews, publishes and orders it', async ({

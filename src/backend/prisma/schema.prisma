@@ -443,10 +443,11 @@ model AuditLog {
 enum MediaKind {
   IMAGE
   DOCUMENT
+  AUDIO
 }
 
-/// A file of the library. An image is re-encoded without metadata on arrival; a PDF is kept as
-/// sent. The bytes stay in the database, so that one backup holds everything.
+/// A file of the library. An image is re-encoded without metadata on arrival; documents and
+/// recordings are kept as sent. The bytes stay in the database, so that one backup holds everything.
 model Media {
   id            String         @id @default(uuid())
   kind          MediaKind
@@ -459,6 +460,8 @@ model Media {
   height        Int?
   /// Required to publish a content that shows the image, unless it is decorative there.
   altText       String?
+  /// What a recording says. Required to publish a content that plays it.
+  transcript    String?
   caption       String?
   credit        String?
   /// The people who can be recognised agreed to be shown.
