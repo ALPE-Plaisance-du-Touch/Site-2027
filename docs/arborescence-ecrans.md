@@ -108,7 +108,7 @@ Les trois profils déduits (bureau, responsable d'action, tête de liste) ont é
 | Pages | Arborescence des pages de fond, édition |
 | Actions | Page descriptive, chiffres clés, adresses de contact, commission |
 | Établissements | Fiche publique : noms, coordonnées, horaires, photo |
-| Médiathèque | Téléversement, texte alternatif, légende, crédit, recherche |
+| Médiathèque | Téléversement, texte alternatif, légende, crédit, recherche. Sur ordinateur, six fichiers par ligne, quatre quand un fichier est ouvert à côté ; deux sur téléphone (décidé le 27 décembre 2026) |
 | Messages de contact | Boîte de réception, marquer comme traité |
 
 L'**éditeur de contenu** est commun aux actualités, pages, actions et événements : titres, gras, liens, listes, image avec légende, encart, tableau, colonnes.

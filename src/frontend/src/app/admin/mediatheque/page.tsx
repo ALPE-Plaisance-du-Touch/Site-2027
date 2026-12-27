@@ -15,7 +15,8 @@ import { PATH, TABS, readMedia } from './read';
 
 export const metadata: Metadata = { title: 'Médiathèque' };
 
-const PAGE_SIZE = 12;
+// Full rows by 6, 4, 3 and 2.
+const PAGE_SIZE = 24;
 const MAX_SEARCH_LENGTH = 200;
 
 type Library = Page<Media> & { imagesWithoutAltText: number };
@@ -105,7 +106,7 @@ export default async function MediaLibraryPage({ searchParams }: PageProps<'/adm
             <ul
               aria-label="Fichiers"
               // By the room left beside the detail, not by the width of the screen.
-              className="m-0 grid list-none gap-4 p-0 @two-cards:grid-cols-2 @three-cards:grid-cols-3"
+              className={`m-0 grid list-none grid-cols-2 gap-3 p-0 @files-3:grid-cols-3 @files-4:grid-cols-4 ${selected ? '' : '@files-6:grid-cols-6'}`}
             >
               {library.items.map((media) => (
                 <MediaCard
@@ -120,7 +121,7 @@ export default async function MediaLibraryPage({ searchParams }: PageProps<'/adm
           <Pagination list={library} path={PATH} filters={filters} unit="Fichiers" />
         </div>
         {selected ? (
-          <div className="lg:w-form lg:shrink-0">
+          <div className="lg:w-1/3 lg:shrink-0">
             <MediaDetail media={selected} list={listQuery} headingLevel={2} />
           </div>
         ) : null}

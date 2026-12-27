@@ -107,6 +107,32 @@ test.describe('contact messages', () => {
   });
 });
 
+test.describe('the media library', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('shows six files per row on a computer, four beside an open file', async ({ page }) => {
+    const columns = () =>
+      page.getByRole('list', { name: 'Fichiers' }).evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(' ').length);
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/mediatheque');
+      expect(await columns(), `${width} px`).toBe(6);
+      await page.goto('/admin/mediatheque?fichier=demo-media-bourse');
+      expect(await columns(), `${width} px, a file open`).toBe(4);
+    }
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/admin/mediatheque');
+    expect(await columns(), 'phone').toBe(2);
+    // A portrait and a landscape image are framed alike.
+    const ratios = await page
+      .getByRole('list', { name: 'Fichiers' })
+      .getByRole('presentation', { includeHidden: true })
+      .evaluateAll((images) => images.map((image) => image.clientWidth / image.clientHeight));
+    expect(ratios.length).toBeGreaterThan(1);
+    for (const ratio of ratios) expect(ratio).toBeCloseTo(4 / 3, 1);
+  });
+});
+
 test('a news item with a long address fits a phone', async ({
   page,
   playwright,

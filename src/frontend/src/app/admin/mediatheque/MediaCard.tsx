@@ -13,19 +13,21 @@ interface MediaCardProps {
   isSelected: boolean;
 }
 
-// Its column is about 260 px wide, twice on a dense screen.
-const SIZES = '(min-width: 64rem) 260px, (min-width: 40rem) 50vw, 100vw';
+// Two to six columns: see the page.
+const SIZES = '(min-width: 64rem) 190px, (min-width: 40rem) 25vw, 50vw';
 
 /** One file of the grid. Its name opens it: beside the list on a wide screen, alone on a phone. */
 export function MediaCard({ media, selectHref, isSelected }: MediaCardProps) {
   const { id, kind, fileName, size, width, height } = media;
   const isImage = kind === 'IMAGE';
-  const linkClass = 'font-bold wrap-anywhere';
+  // Two lines at most: the file once open gives its whole name.
+  const linkClass = 'text-sm font-bold wrap-anywhere';
+  const name = <span className="line-clamp-2">{fileName}</span>;
   return (
     <li
       className={`flex flex-col overflow-hidden rounded-lg border bg-card shadow-sm ${isSelected ? 'border-primary' : 'border-line-subtle'}`}
     >
-      <div className="flex aspect-4/3 items-center justify-center bg-page-muted">
+      <div className="relative flex aspect-4/3 items-center justify-center bg-page-muted">
         {isImage ? (
           // The alt text is the file name beside: the image itself adds nothing to read.
           // The API already stores the copies that next/image would make again.
@@ -37,27 +39,33 @@ export function MediaCard({ media, selectHref, isSelected }: MediaCardProps) {
             height={height ?? undefined}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover"
+            // Out of the flow: a portrait would stretch the frame.
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <Icon icon={faFilePdf} className="h-12 text-muted" />
+          <Icon icon={faFilePdf} className="h-8 text-muted" />
         )}
       </div>
-      <div className="flex flex-col items-start gap-2 p-4">
+      <div className="flex flex-col items-start gap-2 p-3">
         <Link
           href={selectHref}
           aria-current={isSelected ? 'true' : undefined}
-          className={`hidden lg:inline ${linkClass}`}
+          title={fileName}
+          className={`hidden lg:block ${linkClass}`}
         >
-          {fileName}
+          {name}
         </Link>
-        <Link href={`${PATH}/${encodeURIComponent(id)}`} className={`lg:hidden ${linkClass}`}>
-          {fileName}
+        <Link href={`${PATH}/${encodeURIComponent(id)}`} title={fileName} className={`lg:hidden ${linkClass}`}>
+          {name}
         </Link>
-        <p className="m-0 text-sm text-muted">
-          {isImage ? 'Image' : 'Document PDF'} · {formatSize(size)}
+        <p className="m-0 text-xs text-muted">
+          {isImage ? 'Image' : 'PDF'} · <span className="whitespace-nowrap">{formatSize(size)}</span>
         </p>
-        {lacksAltText(media) ? <Badge tone="warning">Texte alternatif manquant</Badge> : null}
+        {lacksAltText(media) ? (
+          <Badge tone="warning">
+            À décrire<span className="sr-only">&nbsp;: texte alternatif manquant</span>
+          </Badge>
+        ) : null}
       </div>
     </li>
   );
