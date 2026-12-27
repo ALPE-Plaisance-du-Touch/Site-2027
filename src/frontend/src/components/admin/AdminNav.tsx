@@ -49,7 +49,7 @@ function Section({ group, pathname, accordion, isOpen }: SectionProps) {
 
   return (
     <details ref={section} name={accordion} open={isOpen} className="group/section">
-      <summary className="flex min-h-control-lg cursor-pointer list-none items-center gap-2 rounded-md px-3 hover:bg-inverse-active [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-control-lg cursor-pointer list-none items-center gap-2 rounded-md px-3 select-none hover:bg-inverse-active [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="text-lg">
           {group.emoji}
         </span>
@@ -105,8 +105,7 @@ function Menu({ groups, footer, pathname, accordion }: AdminNavProps & { pathnam
 export function AdminNav(props: AdminNavProps) {
   const pathname = usePathname();
   return (
-    // Not selectable: a click on or beside a name would leave a text cursor in it, as in a field.
-    <header className="bg-inverse text-on-brand select-none [--focus-ring:var(--shadow-focus-orange)] md:w-sidebar md:shrink-0">
+    <header className="bg-inverse text-on-brand [--focus-ring:var(--shadow-focus-orange)] md:w-sidebar md:shrink-0">
       <nav aria-label="Administration" className="hidden flex-col gap-6 px-4 py-6 md:flex">
         <Identity />
         <Menu {...props} pathname={pathname} accordion="menu-column" />
@@ -117,7 +116,7 @@ export function AdminNav(props: AdminNavProps) {
         </div>
         {/* The key folds the menu again once a page has been chosen. */}
         <details key={pathname}>
-          <summary className="absolute top-3 right-4 flex min-h-control-lg cursor-pointer list-none items-center gap-2 rounded-pill border-2 border-white px-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
+          <summary className="absolute top-3 right-4 flex min-h-control-lg cursor-pointer list-none items-center gap-2 rounded-pill border-2 border-white px-4 text-sm font-bold select-none [&::-webkit-details-marker]:hidden">
             <Icon icon={faBars} />
             Menu
           </summary>

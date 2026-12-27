@@ -15,8 +15,7 @@ const LOGO_WIDTH = Math.round((LOGO_HEIGHT * logo.width) / logo.height);
  */
 export function SiteHeader({ menu, social, isSignedIn }: { menu: MenuEntry[]; social: MenuLink[]; isSignedIn: boolean }) {
   return (
-    // Not selectable: a click on or beside a name would leave a text cursor in it, as in a field.
-    <header className="relative border-b border-line-subtle bg-page shadow-sm select-none">
+    <header className="relative border-b border-line-subtle bg-page shadow-sm">
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-gutter py-4">
         <Link href="/" className="flex shrink-0 border-0">
           <Image
