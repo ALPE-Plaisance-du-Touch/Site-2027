@@ -48,6 +48,27 @@ test.describe('fields side by side', () => {
   });
 });
 
+test.describe('filters of the administration', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  for (const path of ['/admin/familles', '/admin/familles?recherche=a', '/admin/adhesions/nouvelle', '/admin/comptes', '/admin/mediatheque']) {
+    test(`line the button up with the field on ${path}`, async ({ page }) => {
+      for (const width of [768, 1280, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const filters = page.getByRole('search');
+        const field = await filters.locator('input:not([type=hidden]), select').last().boundingBox();
+        const button = await filters.getByRole('button', { name: 'Filtrer' }).boundingBox();
+        if (!field || !button) throw new Error('The filters are not displayed.');
+        // On a narrow screen the button may go to a line of its own.
+        if (button.x < field.x + field.width) continue;
+        const middle = (box: { y: number; height: number }) => box.y + box.height / 2;
+        expect(Math.abs(middle(button) - middle(field)), `${width} px`).toBeLessThan(1);
+      }
+    });
+  }
+});
+
 /** The cells of a same row whose contents are not centred on the same line, in pixels. */
 function offCentre(page: Page): Promise<string[]> {
   return page.evaluate(() => {
