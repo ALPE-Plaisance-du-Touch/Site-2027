@@ -44,7 +44,8 @@ Hors menu, en pied de page : Contact (`/contact`), Mentions légales, Politique 
 | « Actualités » et « Événements » présents deux fois dans le menu | Une seule fois |
 | Barre supérieure avec réseaux sociaux, liens et connexion | Supprimée : réseaux et connexion passent en pied de page |
 | « Événements » | Renommé « Agenda » |
-| Inscription libre, mot de passe perdu, « Mon compte », gestion du foyer | Supprimés : connexion par lien magique ou Google, comptes créés par un administrateur |
+| Inscription libre, mot de passe perdu, gestion du foyer | Supprimés : connexion par lien magique ou Google, comptes créés par un administrateur |
+| « Mon compte » du WordPress | Remplacé par une page « Mon compte », décrite plus bas |
 | Formulaire d'adhésion du WordPress et ses sous-pages | Supprimés : l'adhésion se fait sur HelloAsso |
 | Page « Infos têtes de listes », hors menu | Reprise en brouillon, sous `/infos-tetes-de-liste` : Julien décide de sa publication. En attendant, son ancienne adresse mène aux établissements |
 | Équipe et délégués saisis à la main dans des pages | Affichés d'après les mandats et les listes |
@@ -68,6 +69,18 @@ Un parent adhérent se connecte avec l'e-mail de son adhésion, par lien magique
 
 Un parent dont la famille n'est plus adhérente peut toujours se connecter, tant que ses données sont conservées : la page lui propose de réadhérer. Aucun autre contenu n'est réservé aux adhérents à la mise en ligne.
 
+### Mon compte
+
+Toute personne connectée, bénévole ou parent, a une page **Mon compte** (`/mon-compte`), ouverte depuis le menu de l'administration et depuis « Ma famille » (décidé le 27 décembre 2026) :
+
+- son nom, qu'elle modifie ; son adresse e-mail, que seule l'association change ;
+- ses accès, avec l'origine de chacun : rôle, mandat, liste ou famille ;
+- pour les titulaires d'un mandat de l'année ou de la suivante : l'accord d'affichage de chaque mandat et la photo de la page « L'équipe », sans validation du bureau ;
+- sa dernière connexion, « Me déconnecter » et « Me déconnecter partout » ;
+- la durée de conservation de son compte et le moyen d'exercer ses droits.
+
+Sans mandat, pas de photo : aucune page ne la montrerait.
+
 ## 2. Back-office
 
 Sous `/admin`, en français, utilisable sur téléphone. Dans l'interface, cet espace s'appelle « Administration » : le mot « back-office » n'apparaît jamais à l'écran. Le groupe d'écrans réservé à l'admin technique s'y appelle « Technique ». Le menu n'affiche que ce que la personne a le droit de faire. Chaque groupe y porte un titre précédé d'un emoji (📝 Contenu, 👪 Adhésions, 🗳️ Délégués, 🤝 Association, 🛠️ Technique), ses écrans en retrait dessous : une exception à la règle du design system sur les emojis, limitée à ce menu (décidé le 27 décembre 2026). Les groupes forment un accordéon : seul celui de la page en cours est déplié, en ouvrir un replie l'autre, et tous sont repliés sur le tableau de bord, sauf si la personne n'en a qu'un (décidé le 27 décembre 2026). La gestion s'y répartit en trois groupes : « Adhésions » (adhésions de l'année, familles, modifications proposées, doublons, relances, HelloAsso), « Délégués » (élections) et « Association » (équipe et mandats, années scolaires, présences, archive annuelle).
@@ -89,7 +102,7 @@ Les trois profils déduits (bureau, responsable d'action, tête de liste) ont é
 
 | Écran | Ce qu'on y fait |
 | --- | --- |
-| Tableau de bord | Brouillons en cours, prochains événements, messages à traiter, alertes de gestion selon les droits |
+| Tableau de bord | Dans cet ordre : messages à traiter, brouillons en cours et prochains événements, adhésions et alertes de gestion selon les droits |
 | Actualités | Liste, filtres, création, édition, publication, aperçu avant publication |
 | Agenda | Événements publics et internes, lieu, catégorie, mention d'état |
 | Pages | Arborescence des pages de fond, édition |
@@ -121,7 +134,7 @@ L'**éditeur de contenu** est commun aux actualités, pages, actions et événem
 
 | Écran | Ce qu'on y fait |
 | --- | --- |
-| Comptes | Créer un compte, attribuer un rôle, lier à un responsable, désactiver |
+| Comptes | Créer un compte, attribuer un rôle, lier à un responsable, désactiver, remplacer ou retirer la photo d'un membre de l'équipe |
 | Jetons d'API | Créer, limiter à une portée, révoquer ; adresse de notification à donner à HelloAsso |
 | Journal d'audit | Qui a fait quoi, filtres |
 | Redirections | Anciennes adresses et leur destination |

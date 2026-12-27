@@ -8,16 +8,20 @@ import {
   updateAccount,
   type AccountInput,
 } from '../accounts/accounts.js';
+import { readPhotoOf, setPhotoOf } from '../accounts/my-account.js';
 import { authorOf } from '../auth/access.js';
+import { cleanPortrait } from '../content/media.js';
 import { ApiError } from '../errors.js';
 import type { Prisma, Role, User } from '../generated/prisma/client.js';
 import { errorResponseSchema } from './errors.js';
+import { photoSchema } from './my-account.js';
 import {
   pageQueryProperties,
   pageResponseSchema,
   pageWindow,
   type PageQuery,
 } from './pagination.js';
+import { UPLOAD_BODY_LIMIT, acceptUploads, readUpload } from './uploads.js';
 
 const MAX_NAME_LENGTH = 120;
 const MAX_EMAIL_LENGTH = 254;
@@ -103,6 +107,8 @@ function trimName<Input extends Partial<AccountInput>>(input: Input): Input {
 }
 
 export async function accountRoutes(app: FastifyInstance): Promise<void> {
+  await acceptUploads(app);
+
   app.get<{ Querystring: ListQuery }>(
     '/',
     {
@@ -302,6 +308,72 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
     },
     async (request, reply) => {
       await deleteAccount(app.db, authorOf(request), request.params.id);
+      return reply.code(204).send();
+    },
+  );
+
+  const photoSaved = { 204: { type: 'null', description: 'Done' }, ...refusalsOnOne } as const;
+
+  app.get<WithId>(
+    '/:id/photo',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Read the photo of an account, which its mandates carry',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: {
+          200: {
+            type: 'object',
+            required: ['hasMandate', 'photo'],
+            additionalProperties: false,
+            properties: {
+              hasMandate: { type: 'boolean', description: 'Without one, no page shows a photo' },
+              photo: photoSchema,
+            },
+          },
+          ...refusals,
+          404: errorResponseSchema,
+        },
+      },
+    },
+    (request) => readPhotoOf(app.db, request.params.id),
+  );
+
+  app.put<WithId>(
+    '/:id/photo',
+    {
+      config: ADMIN_ONLY,
+      bodyLimit: UPLOAD_BODY_LIMIT,
+      schema: {
+        summary: 'Replace the photo of an account',
+        description: 'A multipart form with one image, cut to a square. Shown with the display consent only.',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        consumes: ['multipart/form-data'],
+        response: { ...photoSaved, 400: errorResponseSchema, 413: errorResponseSchema },
+      },
+    },
+    async (request, reply) => {
+      const { data } = await readUpload(app, request);
+      await setPhotoOf(app.db, authorOf(request), request.params.id, await cleanPortrait(data));
+      return reply.code(204).send();
+    },
+  );
+
+  app.delete<WithId>(
+    '/:id/photo',
+    {
+      config: ADMIN_ONLY,
+      schema: {
+        summary: 'Remove the photo of an account',
+        tags: ['accounts'],
+        params: idParamsSchema,
+        response: photoSaved,
+      },
+    },
+    async (request, reply) => {
+      await setPhotoOf(app.db, authorOf(request), request.params.id, null);
       return reply.code(204).send();
     },
   );

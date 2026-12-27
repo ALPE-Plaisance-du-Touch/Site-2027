@@ -1,3 +1,4 @@
+import type { PublicFile } from './public-types';
 import type { RichContent } from './rich-content';
 
 // Answers of the API that the administration reads. The reference is /api/openapi.json.
@@ -31,6 +32,32 @@ export interface Account extends Identity {
   createdAt: string;
   disabledAt: string | null;
   lastLoginAt: string | null;
+}
+
+/** « Mon compte »: what the signed-in person reads about themselves. */
+export interface MyAccount extends Identity {
+  lastLoginAt: string | null;
+  hasFamily: boolean;
+  isBureauMember: boolean;
+  isTreasurer: boolean;
+  headOfListSchools: { id: string; shortName: string }[];
+  /** Not ended, of this school year or already entered for the next. */
+  mandates: {
+    id: string;
+    function: string;
+    body: GoverningBody;
+    school: string | null;
+    schoolYear: string;
+    isCurrent: boolean;
+    displayConsent: boolean;
+  }[];
+  photo: PublicFile | null;
+}
+
+/** The photo of an account, which its mandates carry. */
+export interface AccountPhoto {
+  hasMandate: boolean;
+  photo: PublicFile | null;
 }
 
 export interface ApiToken {

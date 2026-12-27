@@ -50,6 +50,9 @@ export default async function MyFamilyPage() {
       <PageHero title="Ma famille" trail={[]} lead={`Famille ${family.name}. Ce que l’association sait de vous, à corriger vous-même.`} />
       <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-gutter py-12">
         <Notice />
+        <Link href="/mon-compte" className="self-start py-2 font-bold">
+          Mon compte&nbsp;: nom, accès, déconnexion&nbsp;→
+        </Link>
 
         <section aria-labelledby="adhesion" className={SECTION}>
           <h2 id="adhesion" className="text-xl">

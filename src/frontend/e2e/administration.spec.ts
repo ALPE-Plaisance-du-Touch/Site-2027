@@ -101,6 +101,20 @@ test.describe('an editor', () => {
   });
 });
 
+test.describe('the dashboard of an administrator', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('puts the messages, then the content, before the memberships', async ({ page }) => {
+    await page.goto('/admin');
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+      'Messages de contact',
+      'Brouillons en cours',
+      'Prochains événements',
+      /^Adhésions/,
+    ]);
+  });
+});
+
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`an administrator ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, () => {
     test.use({ storageState: SESSIONS.admin, javaScriptEnabled });

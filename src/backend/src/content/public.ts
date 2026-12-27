@@ -49,7 +49,7 @@ export type PublicFile = Omit<FileRecord, 'fileName'> & { fileName: string | nul
 export type PublicFiles = Record<string, PublicFile>;
 
 /** The files of the library a content shows, by identifier. */
-async function filesOf(
+export async function filesOf(
   db: Database,
   contents: (RichContent | null)[],
   images: (string | null)[],

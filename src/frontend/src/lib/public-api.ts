@@ -60,6 +60,9 @@ const CONTENTS_OF_WRITE: Record<string, readonly PublicTag[]> = {
   elections: ['schools'],
   mandates: ['team'],
   guardians: ['team'],
+  // The photo and the consent of a person's mandates.
+  accounts: ['team'],
+  'my-account': ['team'],
   'school-years': ['years'],
   media: ['media'],
   settings: ['settings'],

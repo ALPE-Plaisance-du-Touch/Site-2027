@@ -90,6 +90,14 @@ async function refuseWrongGuardian(
   }
 }
 
+/** Closes every session, and voids the links already sent to its address. */
+export async function closeSessions(tx: Transaction, { id, email }: Pick<User, 'id' | 'email'>): Promise<void> {
+  await tx.session.deleteMany({ where: { userId: id } });
+  await tx.verification.deleteMany({
+    where: { value: { contains: `"email":${JSON.stringify(email)}` } },
+  });
+}
+
 /**
  * Closes every open door of an account: sessions, links already sent to its address, and API
  * tokens. For good: enabling the account again does not bring them back.
@@ -99,11 +107,8 @@ async function closeAccess(
   audit: AuditRecorder,
   account: User,
 ): Promise<void> {
-  await tx.session.deleteMany({ where: { userId: account.id } });
+  await closeSessions(tx, account);
   await revokeTokens(tx, audit, { ownerId: account.id });
-  await tx.verification.deleteMany({
-    where: { value: { contains: `"email":${JSON.stringify(account.email)}` } },
-  });
 }
 
 export function createAccount(

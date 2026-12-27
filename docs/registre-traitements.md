@@ -61,7 +61,7 @@ Hébergement du site et de sa base dans l'Union européenne ; connexion par lien
 - **Personnes** : membres du bureau et du conseil d'administration.
 - **Données** : fonction, instance, année, établissement pour une vice-présidence, adresse de fonction, accord d'affichage, photo facultative, notes internes.
 - **Destinataires** : bureau ; public pour le nom et la photo avec accord.
-- **Durée** : fonctions sans limite, comme archive, sans coordonnées ; la fiche d'une personne sans famille, 3 ans après la fin de son dernier mandat.
+- **Durée** : fonctions sans limite, comme archive, sans coordonnées ; la fiche d'une personne sans famille, 3 ans après la fin de son dernier mandat ; la photo envoyée par la personne ou un admin, jusqu'à son retrait et au plus tard à la fin du mandat ou de son année.
 
 ### 5. Élections des représentants de parents
 

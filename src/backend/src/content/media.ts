@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { writeWithAudit, type AuditAuthor } from '../audit/audit.js';
+import { writeWithAudit, type AuditAuthor, type AuditRecorder, type Transaction } from '../audit/audit.js';
 import { isStillReferenced, type Database } from '../db.js';
 import { ApiError } from '../errors.js';
 import type { MediaKind, Prisma } from '../generated/prisma/client.js';
@@ -13,6 +13,9 @@ export const VERSION_WIDTHS = [480, 960, 1600] as const;
 /** About 40 megapixels: a phone photo passes, a decompression bomb does not. */
 const MAX_INPUT_PIXELS = 40_000_000;
 const MAX_FILE_NAME_LENGTH = 200;
+
+/** The side of a portrait, which the site shows small. */
+const PORTRAIT_SIDE = 800;
 
 const JPEG_QUALITY = 82;
 const WEBP_QUALITY = 78;
@@ -119,6 +122,28 @@ export async function cleanFile(data: Buffer): Promise<CleanedFile> {
   };
 }
 
+/** A portrait: any image, cut to a square and no larger than the site needs. */
+export async function cleanPortrait(data: Buffer): Promise<CleanedFile> {
+  const format = recognise(data);
+  if (!format || format === 'pdf') throw unsupported();
+  let square: Buffer;
+  try {
+    const upright = await sharp(data, { limitInputPixels: MAX_INPUT_PIXELS, failOn: 'error' })
+      .autoOrient()
+      .toBuffer({ resolveWithObject: true });
+    const side = Math.min(PORTRAIT_SIDE, upright.info.width, upright.info.height);
+    square = await sharp(upright.data)
+      .resize({ width: side, height: side, fit: 'cover', position: 'attention' })
+      // A transparent image would turn black.
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+  } catch {
+    throw unsupported();
+  }
+  return cleanFile(square);
+}
+
 /** Every field of a file except its bytes. */
 export const MEDIA_FIELDS = {
   id: true,
@@ -143,6 +168,43 @@ const bytes = (data: Buffer): Uint8Array<ArrayBuffer> => new Uint8Array(data);
 
 export type MediaRecord = Prisma.MediaGetPayload<{ select: typeof MEDIA_FIELDS }>;
 
+/** Adds a cleaned file to the library, within a larger write. */
+export async function insertFile(
+  tx: Transaction,
+  audit: AuditRecorder,
+  author: AuditAuthor,
+  file: CleanedFile,
+  /** The identifier is fixed by the demonstration data only. */
+  given: { fileName: string; id?: string } & Partial<Pick<MediaTexts, 'altText' | 'peopleConsent'>>,
+): Promise<MediaRecord> {
+  const { versions, ...fields } = file;
+  const media = await tx.media.create({
+    data: {
+      ...given,
+      ...fields,
+      data: bytes(file.data),
+      size: file.data.length,
+      uploadedById: author.type === 'ACCOUNT' ? author.id : null,
+      versions: {
+        create: versions.map(({ width, height, data }) => ({
+          width,
+          height,
+          size: data.length,
+          data: bytes(data),
+        })),
+      },
+    },
+    select: MEDIA_FIELDS,
+  });
+  await audit.record({
+    action: 'CREATE',
+    objectType: 'MEDIA',
+    objectId: media.id,
+    summary: file.kind === 'IMAGE' ? 'Image ajoutée à la médiathèque' : 'Document ajouté à la médiathèque',
+  });
+  return media;
+}
+
 export function storeFile(
   db: Database,
   author: AuditAuthor,
@@ -151,35 +213,9 @@ export function storeFile(
   /** Fixed by the demonstration data only. */
   id?: string,
 ): Promise<MediaRecord> {
-  return writeWithAudit(db, author, async (tx, audit) => {
-    const { versions, ...fields } = file;
-    const media = await tx.media.create({
-      data: {
-        ...(id && { id }),
-        ...fields,
-        data: bytes(file.data),
-        fileName,
-        size: file.data.length,
-        uploadedById: author.type === 'ACCOUNT' ? author.id : null,
-        versions: {
-          create: versions.map(({ width, height, data }) => ({
-            width,
-            height,
-            size: data.length,
-            data: bytes(data),
-          })),
-        },
-      },
-      select: MEDIA_FIELDS,
-    });
-    await audit.record({
-      action: 'CREATE',
-      objectType: 'MEDIA',
-      objectId: media.id,
-      summary: file.kind === 'IMAGE' ? 'Image ajoutée à la médiathèque' : 'Document ajouté à la médiathèque',
-    });
-    return media;
-  });
+  return writeWithAudit(db, author, (tx, audit) =>
+    insertFile(tx, audit, author, file, { fileName, ...(id && { id }) }),
+  );
 }
 
 export interface MediaTexts {

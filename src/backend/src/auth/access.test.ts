@@ -29,6 +29,8 @@ const bureauAndAdmin = (status: number) => ({
   bureau: status,
   admin: status,
 });
+/** Whoever is signed in, about themselves; never a token. */
+const everySession = (status: number) => ({ ...bureauAndAdmin(status), reader: status, editor: status });
 const bureauAndTokens = (status: number) => ({ ...bureauAndAdmin(status), token: status });
 const editorsOnly = (status: number) => ({
   ...REFUSED_TO_ALL_BUT_ADMIN,
@@ -47,9 +49,18 @@ const EDITORS_AND_TOKENS = {
   token: 404,
 };
 
+/** Out of the table: calling it there would sign out the callers of the routes that follow. */
+const SIGN_OUT_EVERYWHERE = 'POST /api/my-account/sign-out-everywhere';
+
 /** Expected status of every protected route, for every caller. The token holds every scope. */
 const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['GET /api/session', {}, { ...bureauAndAdmin(200), reader: 200, editor: 200 }],
+  ['GET /api/my-account', {}, everySession(200)],
+  ['PATCH /api/my-account', { payload: {} }, everySession(400)],
+  ['PUT /api/my-account/mandates/unknown/display-consent', { payload: {} }, everySession(400)],
+  ['PUT /api/my-account/photo', {}, everySession(400)],
+  // None of them holds a mandate, but the bureau, who has no photo to remove.
+  ['DELETE /api/my-account/photo', {}, { ...everySession(409), bureau: 204 }],
   ['GET /api/accounts', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/accounts/target', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/accounts/target/export', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
@@ -59,6 +70,9 @@ const ROUTES: [string, InjectOptions, Record<Caller, number>][] = [
   ['POST /api/accounts/target/disable', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['POST /api/accounts/target/enable', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['DELETE /api/accounts/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
+  ['GET /api/accounts/target/photo', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
+  ['PUT /api/accounts/target/photo', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 400 }],
+  ['DELETE /api/accounts/unknown/photo', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
   ['GET /api/audit-log', {}, { ...OPEN_TO_TOKENS, admin: 200 }],
   ['GET /api/api-tokens', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 200 }],
   ['GET /api/api-tokens/unknown', {}, { ...REFUSED_TO_ALL_BUT_ADMIN, admin: 404 }],
@@ -320,11 +334,20 @@ describe('access rules', () => {
         (method) => `${method.toUpperCase()} ${path.replace(/\/$/, '').replace(/\{\w+\}/g, '{id}')}`,
       ),
     );
-    const tested = [...ROUTES.map(([route]) => route), ...PUBLIC_ROUTES].map((route) =>
+    const tested = [...ROUTES.map(([route]) => route), ...PUBLIC_ROUTES, SIGN_OUT_EVERYWHERE].map((route) =>
       route.replace(/\/(target|unknown)\b/g, '/{id}').replace(/\{\w+\}/g, '{id}'),
     );
 
     expect(routes.filter((route) => !tested.includes(route))).toEqual([]);
+  });
+
+  it('lets each account close its own sessions, and never a token', async () => {
+    const [method, url] = SIGN_OUT_EVERYWHERE.split(' ') as ['POST', string];
+    expect((await call(context, null, { method, url })).statusCode).toBe(401);
+    expect((await callWithToken(context, token, { method, url })).statusCode).toBe(403);
+    await insertAccount(context, 'leaving', 'READER');
+    const leaving = await signIn(context, 'leaving@example.org');
+    expect((await call(context, leaving, { method, url })).statusCode).toBe(204);
   });
 
   it('never lets a private answer be cached', async () => {

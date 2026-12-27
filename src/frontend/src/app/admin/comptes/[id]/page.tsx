@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Panel } from '@/components/admin/Panel';
+import { PhotoForm } from '@/components/admin/PhotoForm';
 import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { formatDay, formatMoment } from '@/lib/dates';
 import { ACCOUNT_STATUSES, labelOf } from '@/lib/labels';
-import type { Guardian, Page } from '@/lib/api-types';
+import type { AccountPhoto, Guardian, Page } from '@/lib/api-types';
 import { withQuery } from '@/lib/query';
 import { readAsAccount } from '@/lib/session';
 import { AccountForm } from '../AccountForm';
-import { enableAccount, linkAccount, updateAccount } from '../actions';
+import { enableAccount, linkAccount, removeAccountPhoto, saveAccountPhoto, updateAccount } from '../actions';
 import { LinkForm } from './LinkForm';
 import { readAccount } from './read-account';
 
@@ -26,7 +27,10 @@ export default async function AccountPage({ params }: Props) {
   const account = await readAccount((await params).id);
   const { id, name, email, role, status } = account;
   const path = `/admin/comptes/${encodeURIComponent(id)}`;
-  const people = await readAsAccount<Page<Guardian>>('/api/guardians?pageSize=100');
+  const [people, { hasMandate, photo }] = await Promise.all([
+    readAsAccount<Page<Guardian>>('/api/guardians?pageSize=100'),
+    readAsAccount<AccountPhoto>(`/api/accounts/${encodeURIComponent(id)}/photo`),
+  ]);
 
   return (
     <>
@@ -72,6 +76,28 @@ export default async function AccountPage({ params }: Props) {
             Voir la fiche et les mandats de cette personne
           </Link>
         ) : null}
+      </Panel>
+
+      <Panel title="Photo">
+        {hasMandate ? (
+          <>
+            <p className="m-0">
+              La page «&nbsp;L’équipe&nbsp;» la montre avec l’accord d’affichage de la personne seulement. Elle peut aussi la changer
+              elle-même, dans «&nbsp;Mon compte&nbsp;».
+            </p>
+            <PhotoForm
+              key={photo?.id ?? ''}
+              name={name}
+              photo={photo}
+              save={saveAccountPhoto.bind(null, id)}
+              remove={removeAccountPhoto.bind(null, id)}
+            />
+          </>
+        ) : (
+          <p className="m-0">
+            La photo sert à la page «&nbsp;L’équipe&nbsp;». Liez ce compte à une personne qui a un mandat cette année pour en ajouter une.
+          </p>
+        )}
       </Panel>
 
       <Panel title="Historique et données personnelles">

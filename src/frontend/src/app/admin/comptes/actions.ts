@@ -3,6 +3,8 @@
 import { redirect } from 'next/navigation';
 import type { Account } from '@/lib/api-types';
 import { ROLES } from '@/lib/labels';
+import type { PhotoFormState } from '@/components/admin/photo-form';
+import { sendPhoto } from '@/lib/photo';
 import { callAsAccount } from '@/lib/session';
 
 export interface AccountFormState {
@@ -111,4 +113,17 @@ export async function deleteAccount(id: string): Promise<void> {
   const result = await callAsAccount(`/api/accounts/${key}`, { method: 'DELETE' });
   if (result.ok) redirect('/admin/comptes?fait=compte-supprime');
   redirect(`/admin/comptes/${key}?erreur=${result.error}`);
+}
+
+export async function saveAccountPhoto(id: string, _previous: PhotoFormState | null, form: FormData): Promise<PhotoFormState> {
+  const key = encodeURIComponent(id);
+  const refusal = await sendPhoto(`/api/accounts/${key}/photo`, form);
+  if (refusal) return refusal;
+  redirect(`/admin/comptes/${key}?fait=photo-modifiee`);
+}
+
+export async function removeAccountPhoto(id: string): Promise<void> {
+  const key = encodeURIComponent(id);
+  const result = await callAsAccount(`/api/accounts/${key}/photo`, { method: 'DELETE' });
+  redirect(`/admin/comptes/${key}?${result.ok ? 'fait=photo-retiree' : `erreur=${result.error}`}`);
 }

@@ -156,28 +156,6 @@ export default async function DashboardPage() {
           </Link>
         </section>
       ) : null}
-      {memberships ? (
-        <section aria-labelledby="management-title" className={SECTION}>
-          <h2 id="management-title" className="text-xl">
-            Adhésions {memberships.firstYear}-{memberships.firstYear + 1}
-          </h2>
-          <p className="m-0">
-            {memberships.validated} {memberships.validated > 1 ? 'adhésions validées' : 'adhésion validée'}.
-            {alerts.length === 0 ? ' Rien à traiter.' : ''}
-          </p>
-          {alerts.length > 0 ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {alerts.map(({ text, href }) => (
-                <li key={href}>
-                  <Link href={href} className="font-bold">
-                    {text}&nbsp;→
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
       {isEditor && events ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <section aria-labelledby="drafts-title" className={SECTION}>
@@ -229,6 +207,28 @@ export default async function DashboardPage() {
             </Link>
           </section>
         </div>
+      ) : null}
+      {memberships ? (
+        <section aria-labelledby="management-title" className={SECTION}>
+          <h2 id="management-title" className="text-xl">
+            Adhésions {memberships.firstYear}-{memberships.firstYear + 1}
+          </h2>
+          <p className="m-0">
+            {memberships.validated} {memberships.validated > 1 ? 'adhésions validées' : 'adhésion validée'}.
+            {alerts.length === 0 ? ' Rien à traiter.' : ''}
+          </p>
+          {alerts.length > 0 ? (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {alerts.map(({ text, href }) => (
+                <li key={href}>
+                  <Link href={href} className="font-bold">
+                    {text}&nbsp;→
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
       ) : null}
     </>
   );
