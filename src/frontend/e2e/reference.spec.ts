@@ -43,7 +43,8 @@ for (const [session, opened] of Object.entries(OPENS) as [keyof typeof OPENS, st
         const menu = page.getByRole('navigation').filter({ visible: true });
         for (const [path, name] of Object.entries(SCREENS)) {
           if (path.endsWith('/nouveau') || path.endsWith('/nouvelle')) continue;
-          await expect(menu.getByRole('link', { name, exact: true })).toHaveCount(
+          // Folded sections included.
+          await expect(menu.getByRole('link', { name, exact: true, includeHidden: true })).toHaveCount(
             opened.includes(path) ? 1 : 0,
           );
         }

@@ -4,6 +4,8 @@ export interface Column<Row> {
   header: string;
   /** Keeps the cell on one line, for a date. */
   isCompact?: boolean;
+  /** Share of the table, such as `w-1/4`: gives the same columns to two tables of a page. */
+  width?: string;
   cell: (row: Row) => ReactNode;
 }
 
@@ -48,8 +50,8 @@ export function DataTable<Row>({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-page-muted">
-            {columns.map(({ header }) => (
-              <th key={header} scope="col" className="px-5 py-3 text-sm">
+            {columns.map(({ header, width = '' }) => (
+              <th key={header} scope="col" className={`px-5 py-3 text-sm ${width}`}>
                 {header}
               </th>
             ))}
@@ -57,10 +59,11 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-t border-line-subtle align-top">
+            // Centred: a text, a badge and a button of one row do not have the same height.
+            <tr key={rowKey(row)} className="border-t border-line-subtle align-middle">
               {columns.map(({ header, cell, isCompact }, index) =>
                 index === rowHeader ? (
-                  <th key={header} scope="row" className="px-5 py-4 font-regular">
+                  <th key={header} scope="row" className={`px-5 py-4 font-regular ${isCompact ? 'whitespace-nowrap' : ''}`}>
                     {cell(row)}
                   </th>
                 ) : (

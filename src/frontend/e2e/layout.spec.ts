@@ -48,6 +48,65 @@ test.describe('fields side by side', () => {
   });
 });
 
+/** The cells of a same row whose contents are not centred on the same line, in pixels. */
+function offCentre(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const middle = (cell: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      const { top, height } = range.getBoundingClientRect();
+      return top + height / 2;
+    };
+    return [...document.querySelectorAll('tbody tr')].flatMap((row) => {
+      const [first, ...others] = [...row.children].map(middle);
+      return others
+        .filter((each) => Math.abs(each - (first ?? each)) > 2)
+        .map((each) => `${row.textContent}: ${each - (first ?? each)}`);
+    });
+  });
+}
+
+test.describe('tables of the administration', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  for (const path of ['/admin/mandats', '/admin/adhesions', '/admin/pages', '/admin/actions', '/admin/helloasso']) {
+    test(`centre the cells of a row on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('tbody tr').first()).toBeVisible();
+      expect(await offCentre(page)).toEqual([]);
+    });
+  }
+
+  test('give the bureau and the board the same columns', async ({ page }) => {
+    for (const width of [1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/mandats');
+      await expect(page.getByRole('table').nth(1)).toBeVisible();
+      const [bureau, board] = await page.evaluate(() =>
+        [...document.querySelectorAll('table')]
+          .slice(0, 2)
+          .map((table) => [...table.querySelectorAll('thead th')].map((cell) => Math.round(cell.getBoundingClientRect().left))),
+      );
+      expect(board, `${width} px`).toEqual(bureau);
+    }
+  });
+});
+
+test.describe('contact messages', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('give the open message more room than the list', async ({ page }) => {
+    for (const width of [1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin/messages?message=demo-message-1');
+      const list = await page.getByRole('list', { name: 'Messages à traiter' }).boundingBox();
+      const message = await page.getByRole('article', { name: /^Message de/ }).boundingBox();
+      expect(message?.y, `${width} px`).toBe(list?.y);
+      expect(message?.width ?? 0, `${width} px`).toBeGreaterThan(1.5 * (list?.width ?? Infinity));
+    }
+  });
+});
+
 test('a news item with a long address fits a phone', async ({
   page,
   playwright,

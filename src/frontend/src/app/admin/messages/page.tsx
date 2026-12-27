@@ -70,7 +70,7 @@ export default async function MessagesPage({ searchParams }: PageProps<'/admin/m
       </FilterBar>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className={`flex min-w-0 flex-col gap-6 ${selected ? 'lg:w-1/3 lg:shrink-0' : 'flex-1'}`}>
           {inbox.items.length === 0 ? (
             <p className="m-0 rounded-lg border border-line-subtle bg-card p-6 text-md shadow-sm">
               {isHandled ? 'Aucun message traité.' : 'Aucun message à traiter.'}
@@ -110,7 +110,7 @@ export default async function MessagesPage({ searchParams }: PageProps<'/admin/m
           <Pagination list={inbox} path={PATH} filters={listFilters} unit="Messages" />
         </div>
         {selected ? (
-          <div className="lg:w-form lg:shrink-0">
+          <div className="min-w-0 flex-1">
             <MessageDetail message={selected} list={listQuery} headingLevel={2} />
           </div>
         ) : null}

@@ -31,6 +31,60 @@ test.describe('a reader', () => {
   });
 });
 
+test.describe('the menu', () => {
+  test.use({ storageState: SESSIONS.admin });
+
+  test('files the management under memberships, delegates and the association', async ({ page }) => {
+    const menu = page.getByRole('navigation', { name: 'Administration' }).filter({ visible: true });
+    const sections = {
+      Adhésions: ['Adhésions de l’année', 'Familles', 'Modifications proposées', 'Doublons', 'Relances', 'HelloAsso'],
+      Délégués: ['Élections'],
+      Association: ['Équipe et mandats', 'Années scolaires', 'Présences', 'Archive annuelle'],
+    };
+    await page.goto('/admin');
+    await unfoldMenu(page);
+    await expect(menu.getByRole('heading')).toHaveText([/Contenu/, /Adhésions/, /Délégués/, /Association/, /Technique/]);
+    for (const [name, screens] of Object.entries(sections)) {
+      await menu.getByText(name, { exact: true }).click();
+      await expect(menu.getByRole('listitem')).toHaveText(screens);
+    }
+  });
+
+  test('unfolds the section of the current page only', async ({ page }) => {
+    const menu = page.getByRole('navigation', { name: 'Administration' }).filter({ visible: true });
+    const pages = menu.getByRole('link', { name: 'Pages', exact: true });
+    const mandates = menu.getByRole('link', { name: 'Équipe et mandats' });
+    const accounts = menu.getByRole('link', { name: 'Comptes' });
+
+    await page.goto('/admin/mandats');
+    await unfoldMenu(page);
+    await expect(mandates).toHaveAttribute('aria-current', 'page');
+    await expect(pages).toHaveCount(0);
+    await expect(accounts).toHaveCount(0);
+
+    // Opening one folds the other.
+    await menu.getByText('Contenu', { exact: true }).click();
+    await expect(mandates).toHaveCount(0);
+    // A title is a button, not a text: the browser puts no text cursor in it.
+    expect(await page.evaluate(() => Boolean(getSelection()?.anchorNode?.parentElement?.closest('summary')))).toBe(false);
+    await pages.click();
+    await expect(title(page)).toHaveText('Pages');
+    await unfoldMenu(page);
+    await expect(pages).toHaveAttribute('aria-current', 'page');
+    await expect(mandates).toHaveCount(0);
+
+    // A section opened, then left through a link of the page: the current one unfolds again.
+    await menu.getByText('Technique', { exact: true }).click();
+    await expect(accounts).toBeVisible();
+    await unfoldMenu(page);
+    await page.getByRole('link', { name: 'Nouvelle page' }).click();
+    await expect(page).toHaveURL(/\/admin\/pages\/nouvelle$/);
+    await unfoldMenu(page);
+    await expect(pages).toBeVisible();
+    await expect(accounts).toHaveCount(0);
+  });
+});
+
 test.describe('an editor', () => {
   test.use({ storageState: SESSIONS.editeur });
 
@@ -55,7 +109,11 @@ for (const javaScriptEnabled of [true, false]) {
       const address = uniqueAddress();
       await page.goto('/admin');
       await unfoldMenu(page);
-      await page.getByRole('navigation').getByRole('link', { name: 'Comptes' }).click();
+      const menu = page.getByRole('navigation').filter({ visible: true });
+      // The dashboard belongs to no section: all are folded.
+      await expect(menu.getByRole('listitem')).toHaveCount(0);
+      await menu.getByText('Technique', { exact: true }).click();
+      await menu.getByRole('link', { name: 'Comptes' }).click();
       await follow(page, 'Nouveau compte', 'Nouveau compte');
 
       // Nothing is chosen in advance, and what was typed survives a refusal.

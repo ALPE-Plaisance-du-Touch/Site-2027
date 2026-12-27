@@ -107,9 +107,8 @@ const SECTION = 'flex min-w-0 flex-col gap-4 rounded-lg border border-line-subtl
 
 export default async function DashboardPage() {
   const account = await requireAccount();
-  const screens = screensFor(account).flatMap((group) => group.screens);
   // A parent's account opens no screen of the administration: its place is « Ma famille ».
-  if (screens.length === 0) redirect(account.familyId ? '/ma-famille' : '/admin/acces-refuse');
+  if (screensFor(account).length === 0) redirect(account.familyId ? '/ma-famille' : '/admin/acces-refuse');
   const isEditor = hasRole(account, 'EDITOR');
   const [drafts, events] = isEditor
     ? await Promise.all([readDrafts(), readAsAccount<Page<AgendaEvent>>(`/api/events?pageSize=${EVENTS_SHOWN}`)])
@@ -231,21 +230,6 @@ export default async function DashboardPage() {
           </section>
         </div>
       ) : null}
-      <section aria-labelledby="screens-title" className="flex flex-col gap-4">
-        <h2 id="screens-title" className="text-xl">
-          Vos écrans
-        </h2>
-        <ul className="m-0 grid list-none gap-4 p-0 lg:grid-cols-3">
-          {screens.map(({ href, label, description }) => (
-            <li key={href} className="flex flex-col gap-2 rounded-lg border border-line-subtle bg-card p-6 shadow-sm">
-              <h3 className="text-lg">
-                <Link href={href}>{label}</Link>
-              </h3>
-              <p className="m-0">{description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }
