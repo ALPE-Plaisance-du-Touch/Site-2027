@@ -34,10 +34,21 @@ Chaque année, l'association garde aussi un bilan chiffré de ses adhésions, sa
 - Les membres du bureau de l'année, chacun pour ce que sa fonction demande : la trésorerie voit les adhésions, une tête de liste voit sa liste. Les droits suivent les mandats en cours et s'arrêtent avec eux.
 - Nos sous-traitants, pour le seul service qu'ils nous rendent :
   - HelloAsso, qui encaisse les adhésions ;
-  - [à compléter : service d'envoi des e-mails], qui achemine les e-mails du site ;
-  - Google, pour les bénévoles qui choisissent de se connecter avec leur compte Google ;
-  - [à compléter : hébergeur], qui héberge le site et ses sauvegardes dans l'Union européenne.
-- Personne d'autre. Aucune donnée ne quitte l'Union européenne du fait du site.
+  - [à compléter : hébergeur], qui héberge le site et sa base de données dans l'Union européenne ;
+  - Google, dont l'association utilise le service Google Workspace : il achemine les e-mails du site, garde une copie de nos sauvegardes, et connecte les bénévoles qui choisissent leur compte Google.
+- Personne d'autre.
+
+## Les données confiées à Google
+
+Le site et sa base de données restent dans l'Union européenne. Google, lui, peut traiter hors de l'Union européenne, notamment aux États-Unis, ce que nous lui confions :
+
+- les e-mails du site : adresse du destinataire et contenu, par exemple un lien de connexion ou un message envoyé par le formulaire de contact ;
+- une copie de nos sauvegardes, gardée 90 jours. Elle est chiffrée avant l'envoi et Google n'en a pas la clé : il ne peut pas la lire ;
+- la connexion des bénévoles qui choisissent leur compte Google.
+
+Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne, prévues par le contrat de Google Workspace. Vous pouvez nous en demander une copie par le [formulaire de contact](/contact).
+
+Une donnée effacée du site disparaît des sauvegardes environ 90 jours après.
 
 ## La mesure d'audience
 

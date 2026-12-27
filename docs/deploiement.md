@@ -211,7 +211,7 @@ rm .env.essai
 | --- | --- | --- |
 | `BACKUP_DIR` | `/var/backups/alpe` | Dossier des sauvegardes |
 | `BACKUP_KEEP` | 14 | Nombre de sauvegardes gardées sur le serveur, par environnement |
-| `BACKUP_REMOTE` | vide | Destination `rclone` hors du serveur, dans l'Union européenne |
+| `BACKUP_REMOTE` | vide | Destination `rclone` hors du serveur : le Google Drive de l'association. Mettre `use_trash = false` dans la configuration `rclone` de ce Drive : sans cela, une copie effacée reste dans la corbeille au-delà de la durée annoncée dans la politique de confidentialité |
 | `BACKUP_REMOTE_KEEP_DAYS` | 90 | Durée de conservation à cette destination |
 
 5. Chaque nuit, dans `/etc/cron.d/alpe-backup` :

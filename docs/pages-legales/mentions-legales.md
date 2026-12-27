@@ -14,7 +14,7 @@ Charlotte WATIER, présidente de l'association.
 
 [à compléter : nom, adresse et téléphone de l'hébergeur].
 
-Le site, sa base de données et ses sauvegardes sont hébergés dans l'Union européenne.
+Le site et sa base de données sont hébergés dans l'Union européenne. Une copie chiffrée des sauvegardes est gardée chez Google : voir la [politique de confidentialité](/politique-de-confidentialite).
 
 ## Propriété intellectuelle
 
