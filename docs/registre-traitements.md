@@ -10,9 +10,21 @@ Registre de l'ALPE au sens de l'article 30 du RGPD, pour l'usage interne de l'as
 
 ## Mesures de sécurité communes
 
-Hébergement dans l'Union européenne ; connexion par lien reçu par e-mail ou par Google, sans mot de passe ; droits vérifiés par le serveur à chaque requête et tirés des mandats en cours ; journal d'audit de chaque écriture, sans nom ni adresse ; base de données jamais exposée ; sauvegardes chiffrées ; mises à jour de sécurité suivies en intégration continue (`objectifs-techniques.md`, « Sécurité »).
+Hébergement du site et de sa base dans l'Union européenne ; connexion par lien reçu par e-mail ou par Google, sans mot de passe ; droits vérifiés par le serveur à chaque requête et tirés des mandats en cours ; journal d'audit de chaque écriture, sans nom ni adresse ; base de données jamais exposée ; sauvegardes chiffrées avant de quitter le serveur, la clé privée restant hors du serveur et de Google ; mises à jour de sécurité suivies en intégration continue (`objectifs-techniques.md`, « Sécurité »).
 
-Aucun transfert hors de l'Union européenne du fait du site. Google ne reçoit que la connexion des bénévoles qui la choisissent.
+## Sous-traitants et transferts hors de l'Union européenne
+
+| Sous-traitant | Service | Données | Lieu |
+| --- | --- | --- | --- |
+| [à compléter : hébergeur] | Serveur du site, de sa base et des sauvegardes locales | Toutes celles du registre | Union européenne |
+| HelloAsso | Encaissement des adhésions | Traitements 1 et 2 | Selon son contrat |
+| Google (Google Workspace pour les associations) | Relais SMTP : envoi des e-mails du site | Adresse du destinataire et contenu : liens de connexion, messages de contact (traitements 7 et 8), autres e-mails du site | Union européenne ou hors de celle-ci |
+| Google (Google Workspace pour les associations) | Google Drive : copie des sauvegardes, 90 jours | Toutes celles de la base, chiffrées avant l'envoi : Google n'a pas la clé | Union européenne ou hors de celle-ci |
+| Google | Connexion des bénévoles qui la choisissent | Identité du compte Google (traitement 8) | Union européenne ou hors de celle-ci |
+
+- **Transfert** : l'édition pour les associations ne permet pas de choisir le lieu de stockage. Les données confiées à Google peuvent donc être traitées hors de l'Union européenne, notamment aux États-Unis.
+- **Garantie** : les clauses contractuelles types de la Commission européenne, prévues par l'[avenant de Google sur le traitement des données](https://cloud.google.com/terms/data-processing-addendum). Vérifier dans la console d'administration qu'il s'applique au compte de l'association, et en garder une copie.
+- **Durée dans les sauvegardes** : une donnée effacée du site y reste environ 90 jours.
 
 ## Traitements
 
@@ -74,7 +86,7 @@ Aucun transfert hors de l'Union européenne du fait du site. Google ne reçoit q
 - **Base légale** : intérêt légitime.
 - **Personnes** : visiteurs du site.
 - **Données** : nom, e-mail, sujet, message, date, état du traitement.
-- **Destinataires** : éditeurs et bureau ; les adresses de contact de l'action ou de la liste concernée.
+- **Destinataires** : éditeurs et bureau ; les adresses de contact de l'action ou de la liste concernée ; Google, qui achemine l'e-mail.
 - **Durée** : 12 mois après traitement.
 
 ### 8. Comptes du site
@@ -83,7 +95,7 @@ Aucun transfert hors de l'Union européenne du fait du site. Google ne reçoit q
 - **Base légale** : intérêt légitime.
 - **Personnes** : bénévoles et parents qui se connectent.
 - **Données** : e-mail, nom affiché, rôle, lien vers une fiche, dernière connexion, sessions ; jetons d'API des programmes.
-- **Destinataires** : admins techniques ; Google pour la connexion choisie.
+- **Destinataires** : admins techniques ; Google, qui achemine les liens de connexion et connecte les bénévoles qui choisissent leur compte Google.
 - **Durée** : compte désactivé après 2 ans sans connexion, supprimé un an plus tard ; jeton, 1 an après son expiration ou sa révocation.
 
 ### 9. Canaux WhatsApp
@@ -116,4 +128,4 @@ Aucun transfert hors de l'Union européenne du fait du site. Google ne reçoit q
 
 - L'archive annuelle ne contient que des décomptes, regroupés en dessous de 5 : aucune donnée personnelle.
 
-Dernière mise à jour : 20 décembre 2026.
+Dernière mise à jour : 27 décembre 2026.
